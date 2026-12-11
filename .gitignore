@@ -1,1 +1,5 @@
 .vscode
+VulkanLayer/build/
+VulkanLayer/build-*/
+Server/__pycache__/
+Server/report.txt
