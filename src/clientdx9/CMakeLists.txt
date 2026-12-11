@@ -33,6 +33,7 @@ add_library(igt_d3d9 SHARED
     src/dll_main.cpp
     src/hook.cpp
     src/renderer.cpp
+    d3d9.def
 )
 target_include_directories(igt_d3d9 PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/include"

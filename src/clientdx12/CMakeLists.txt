@@ -36,6 +36,7 @@ add_library(igt_d3d12 SHARED
     src/dll_main.cpp
     src/hook.cpp
     src/renderer.cpp
+    d3d12.def
 )
 target_include_directories(igt_d3d12 PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/include"

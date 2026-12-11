@@ -32,6 +32,7 @@ add_library(igt_d3d11 SHARED
     src/dll_main.cpp
     src/hook.cpp
     src/renderer.cpp
+    d3d11.def
     src/overlay_renderer.cpp
     src/imgui_overlay.cpp
 )

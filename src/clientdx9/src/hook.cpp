@@ -43,7 +43,15 @@ bool DirectX9Hook::Hook()
     HWND hwnd = CreateWindowW(wc.lpszClassName, L"IGT_DX9_Dummy", WS_OVERLAPPEDWINDOW,
                               0, 0, 100, 100, nullptr, nullptr, wc.hInstance, nullptr);
 
-    IDirect3D9* d3d9 = Direct3DCreate9(D3D_SDK_VERSION);
+    wchar_t sysDir[MAX_PATH] = {};
+    GetSystemDirectoryW(sysDir, MAX_PATH);
+    std::wstring sysD3d9 = std::wstring(sysDir) + L"\\d3d9.dll";
+    HMODULE hSysD3d9 = LoadLibraryW(sysD3d9.c_str());
+    using PFN_Direct3DCreate9 = IDirect3D9*(WINAPI*)(UINT);
+    auto fnCreate9 = hSysD3d9
+        ? reinterpret_cast<PFN_Direct3DCreate9>(GetProcAddress(hSysD3d9, "Direct3DCreate9"))
+        : nullptr;
+    IDirect3D9* d3d9 = fnCreate9 ? fnCreate9(D3D_SDK_VERSION) : nullptr;
     if (!d3d9)
     {
         IGT_LOG_ERROR("DirectX9Hook: Direct3DCreate9 failed");

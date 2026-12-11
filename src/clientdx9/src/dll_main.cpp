@@ -1,6 +1,5 @@
 #include <windows.h>
 #include "hook.h"
-#include "universal_proxy_dll.h"
 #include "renderer.h"
 #include "logger.h"
 
@@ -44,7 +43,6 @@ BOOL APIENTRY DllMain(HMODULE hModule, DWORD ul_reason_for_call, LPVOID /*lpRese
         DisableThreadLibraryCalls(hModule);
         igt::InitLogger(true, GetLogFilePath());
         IGT_LOG_INFO("DX9 DllMain DLL_PROCESS_ATTACH");
-        UPD::MuteLogging();
         CreateThread(nullptr, 0, InitThread, nullptr, 0, nullptr);
     }
     else if (ul_reason_for_call == DLL_PROCESS_DETACH)

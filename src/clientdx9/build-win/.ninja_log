@@ -1,0 +1,15 @@
+# ninja log v7
+2	436	1797013657023137822	igt_core/CMakeFiles/igt_core.dir/src/logger.cpp.obj	291607206cebd0fa
+2	671	1797013657023304607	igt_core/CMakeFiles/igt_core.dir/src/image_encoder.cpp.obj	6968504041cbff13
+2	955	1797013657022950968	igt_core/CMakeFiles/igt_core.dir/src/config.cpp.obj	440ebb37cca115f4
+3	1319	1797013657024027695	igt_core/CMakeFiles/igt_core.dir/src/input.cpp.obj	4a8a4b5fe24fc8f
+2	1568	1797013657022600048	CMakeFiles/igt_dx9_imgui.dir/third_party/imgui_backends/imgui_impl_dx9.cpp.obj	2c8b9ad2fc0a9336
+2	1617	1797013657022778392	CMakeFiles/igt_dx9_imgui.dir/third_party/imgui_backends/imgui_impl_win32.cpp.obj	3c0076beebec2a51
+3	2045	1797013657023871089	igt_core/CMakeFiles/igt_core.dir/src/translate_client.cpp.obj	ffdf250c3c375fab
+3	2119	1797013657023684025	igt_core/CMakeFiles/igt_core.dir/src/http_client.cpp.obj	57e77ef164fd9ec8
+4	2414	1797013657025193535	CMakeFiles/igt_d3d9.dir/src/renderer.cpp.obj	3958d98ed8434e16
+3	2457	1797013657023495601	igt_core/CMakeFiles/igt_core.dir/src/font_atlas.cpp.obj	a86c98c404cc8404
+1	2510	1797013657022234309	CMakeFiles/igt_dx9_imgui.dir/home/pinting/repos/InGameTranslator/src/client/third_party/imgui/imgui_tables.cpp.obj	e3cd61ffe7dbb55
+1	4055	1797013657022046215	CMakeFiles/igt_dx9_imgui.dir/home/pinting/repos/InGameTranslator/src/client/third_party/imgui/imgui_draw.cpp.obj	c90c28c659651362
+2	4941	1797013657022423533	CMakeFiles/igt_dx9_imgui.dir/home/pinting/repos/InGameTranslator/src/client/third_party/imgui/imgui_widgets.cpp.obj	30c00e3854d87226
+1	7192	1797013657020254853	CMakeFiles/igt_dx9_imgui.dir/home/pinting/repos/InGameTranslator/src/client/third_party/imgui/imgui.cpp.obj	7807d6be37d239bf
