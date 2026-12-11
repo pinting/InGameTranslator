@@ -1,6 +1,5 @@
 #include <windows.h>
 #include "hook.h"
-#include "universal_proxy_dll.h"
 #include "renderer.h"
 
 #include <memory>
@@ -21,7 +20,6 @@ BOOL APIENTRY DllMain(HMODULE hModule, DWORD ul_reason_for_call, LPVOID /*lpRese
     if (ul_reason_for_call == DLL_PROCESS_ATTACH)
     {
         DisableThreadLibraryCalls(hModule);
-        UPD::MuteLogging();
         CreateThread(nullptr, 0, InitThread, nullptr, 0, nullptr);
     }
     else if (ul_reason_for_call == DLL_PROCESS_DETACH)

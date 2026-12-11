@@ -8,7 +8,6 @@ EXPORTS
     D3D11CoreRegisterLayers=C:\Windows\System32\d3d11.D3D11CoreRegisterLayers
     D3D11CreateDevice=C:\Windows\System32\d3d11.D3D11CreateDevice
     D3D11CreateDeviceAndSwapChain=C:\Windows\System32\d3d11.D3D11CreateDeviceAndSwapChain
-    D3D11CreateDeviceForD3D12=C:\Windows\System32\d3d11.D3D11CreateDeviceForD3D12
     D3D11On12CreateDevice=C:\Windows\System32\d3d11.D3D11On12CreateDevice
     D3DKMTCloseAdapter=C:\Windows\System32\d3d11.D3DKMTCloseAdapter
     D3DKMTCreateAllocation=C:\Windows\System32\d3d11.D3DKMTCreateAllocation
@@ -44,10 +43,3 @@ EXPORTS
     D3DKMTUnlock=C:\Windows\System32\d3d11.D3DKMTUnlock
     D3DKMTWaitForSynchronizationObject=C:\Windows\System32\d3d11.D3DKMTWaitForSynchronizationObject
     D3DKMTWaitForVerticalBlankEvent=C:\Windows\System32\d3d11.D3DKMTWaitForVerticalBlankEvent
-    D3DPerformance_BeginEvent=C:\Windows\System32\d3d11.D3DPerformance_BeginEvent
-    D3DPerformance_EndEvent=C:\Windows\System32\d3d11.D3DPerformance_EndEvent
-    D3DPerformance_GetStatus=C:\Windows\System32\d3d11.D3DPerformance_GetStatus
-    D3DPerformance_SetMarker=C:\Windows\System32\d3d11.D3DPerformance_SetMarker
-    EnableFeatureLevelUpgrade=C:\Windows\System32\d3d11.EnableFeatureLevelUpgrade
-    OpenAdapter10=C:\Windows\System32\d3d11.OpenAdapter10
-    OpenAdapter10_2=C:\Windows\System32\d3d11.OpenAdapter10_2

@@ -1,6 +1,5 @@
 #include <windows.h>
 #include "hook.h"
-#include "universal_proxy_dll.h"
 #include "renderer.h"
 
 DWORD WINAPI HookThread(LPVOID /*lpParam*/) {
@@ -13,8 +12,6 @@ DWORD WINAPI HookThread(LPVOID /*lpParam*/) {
 BOOL WINAPI DllMain(HMODULE module, DWORD reason, LPVOID /*reserved*/) {
     if (reason == DLL_PROCESS_ATTACH) {
         DisableThreadLibraryCalls(module);
-        UPD::MuteLogging();
-        UPD::CreateProxy(module);
         HANDLE thread = CreateThread(nullptr, 0, &HookThread, nullptr, 0, nullptr);
         if (thread) {
             CloseHandle(thread);

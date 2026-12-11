@@ -9,7 +9,6 @@ EXPORTS
     D3DPERF_SetRegion=C:\Windows\System32\d3d9.D3DPERF_SetRegion
     DebugSetLevel=C:\Windows\System32\d3d9.DebugSetLevel
     DebugSetMute=C:\Windows\System32\d3d9.DebugSetMute
-    Direct3D9EnableMaximizedWindowedModeShim=C:\Windows\System32\d3d9.Direct3D9EnableMaximizedWindowedModeShim
     Direct3DCreate9=C:\Windows\System32\d3d9.Direct3DCreate9
     Direct3DCreate9Ex=C:\Windows\System32\d3d9.Direct3DCreate9Ex
     Direct3DCreate9On12=C:\Windows\System32\d3d9.Direct3DCreate9On12

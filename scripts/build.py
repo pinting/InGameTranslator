@@ -253,7 +253,7 @@ def copy_injected_client(target_os: str, bundle_dir: Path) -> None:
         build_dir = ROOT_DIR / "src" / "client" / "build"
         so = build_dir / "libVkLayer_ingame_translator.so"
         if not so.is_file():
-            raise RuntimeError(f"Missing {so}. Run 'make -C src/client linux' first.")
+            raise RuntimeError(f"Missing {so}. Run 'make -C src/clientvk linux' first.")
         shutil.copy2(so, client_dst / so.name)
         manifest_in = ROOT_DIR / "src" / "client" / "manifests" / "VkLayer_ingame_translator.json.in"
         manifest_txt = manifest_in.read_text(encoding="utf-8").replace(
@@ -269,11 +269,11 @@ def copy_injected_client(target_os: str, bundle_dir: Path) -> None:
         build_dir = ROOT_DIR / "src" / "client" / "build-win"
         dll = build_dir / "VkLayer_ingame_translator.dll"
         if not dll.is_file():
-            raise RuntimeError(f"Missing {dll}. Run 'make -C src/client windows' first.")
+            raise RuntimeError(f"Missing {dll}. Run 'make -C src/clientvk windows' first.")
         shutil.copy2(dll, client_dst / dll.name)
         manifest = build_dir / "VkLayer_ingame_translator.json"
         if not manifest.is_file():
-            raise RuntimeError(f"Missing {manifest}. Run 'make -C src/client windows' first.")
+            raise RuntimeError(f"Missing {manifest}. Run 'make -C src/clientvk windows' first.")
         shutil.copy2(manifest, client_dst / manifest.name)
         installer = ROOT_DIR / "src" / "client" / "scripts" / "install_layer_win.ps1"
         if installer.is_file():

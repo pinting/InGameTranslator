@@ -8,10 +8,10 @@ endif
 all: build
 
 client-linux:
-	$(MAKE) -C client linux
+	$(MAKE) -C clientvk linux
 
 client-windows:
-	$(MAKE) -C client windows
+	$(MAKE) -C clientvk windows
 
 client: client-linux client-windows
 
@@ -36,22 +36,22 @@ server:
 build: client server
 
 install: client-linux
-	$(MAKE) -C client install
+	$(MAKE) -C clientvk install
 
 uninstall:
-	$(MAKE) -C client uninstall
+	$(MAKE) -C clientvk uninstall
 
 test-server:
 	$(MAKE) -C server test
 
 test-unit:
-	$(MAKE) -C client test-unit
+	$(MAKE) -C clientvk test-unit
 
 test-e2e:
-	$(MAKE) -C client test-e2e
+	$(MAKE) -C clientvk test-e2e
 
 test-minigame:
-	$(MAKE) -C client test-minigame
+	$(MAKE) -C clientvk test-minigame
 
 test: test-server test-unit test-e2e test-minigame
 
@@ -62,7 +62,7 @@ format:
 	$(MAKE) -C server format
 
 clean:
-	$(MAKE) -C client clean
+	$(MAKE) -C clientvk clean
 	$(MAKE) -C clientdx11 clean
 	$(MAKE) -C clientdx12 clean
 	$(MAKE) -C clientdx10 clean
