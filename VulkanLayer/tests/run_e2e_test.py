@@ -9,6 +9,7 @@ End-to-end test for VK_LAYER_INGAME_TRANSLATOR v2 (Dear ImGui Live Feed + Async 
 - Verifies real X11 hotkeys (H/M/F8/F9) & control socket commands + swapchain resize recreation
 - Verifies ZERO Vulkan Validation Layer errors!
 """
+
 import os
 import socket
 import struct
@@ -57,10 +58,20 @@ def bmp_to_png(bmp_path: Path, png_path: Path):
             raw.extend((row[x * 3 + 2], row[x * 3 + 1], row[x * 3]))
 
     def chunk(tag, payload):
-        return struct.pack(">I", len(payload)) + tag + payload + struct.pack(">I", zlib.crc32(tag + payload) & 0xFFFFFFFF)
+        return (
+            struct.pack(">I", len(payload))
+            + tag
+            + payload
+            + struct.pack(">I", zlib.crc32(tag + payload) & 0xFFFFFFFF)
+        )
 
     ihdr = struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)
-    png = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", zlib.compress(bytes(raw), 6)) + chunk(b"IEND", b"")
+    png = (
+        b"\x89PNG\r\n\x1a\n"
+        + chunk(b"IHDR", ihdr)
+        + chunk(b"IDAT", zlib.compress(bytes(raw), 6))
+        + chunk(b"IEND", b"")
+    )
     png_path.write_bytes(png)
 
 
@@ -83,11 +94,15 @@ class VerifyingRawReader:
         if len(image_bytes) == 800 * 400 * 3:
             img = decode_image_bytes(image_bytes, raw_width=800, raw_height=400, raw_format="bgr24")
             white_pixels = int(((img[155:220, 120:500, 0] > 200) & (img[155:220, 120:500, 2] > 200)).sum())
-            self.received_frames.append({"format": "raw_bgr24", "shape": img.shape, "white_pixels": white_pixels})
+            self.received_frames.append(
+                {"format": "raw_bgr24", "shape": img.shape, "white_pixels": white_pixels}
+            )
         else:
             img = decode_image_bytes(image_bytes)
             white_pixels = int(((img[155:220, 120:500, 0] > 200) & (img[155:220, 120:500, 2] > 200)).sum())
-            self.received_frames.append({"format": "encoded", "shape": img.shape, "white_pixels": white_pixels})
+            self.received_frames.append(
+                {"format": "encoded", "shape": img.shape, "white_pixels": white_pixels}
+            )
 
         return [
             [[[120, 80], [520, 80], [520, 125], [120, 125]], "HOLA MUNDO", 0.99],
@@ -147,25 +162,27 @@ def main() -> int:
 
         try:
             env = os.environ.copy()
-            env.update({
-                "DISPLAY": display,
-                "VK_ICD_FILENAMES": "/usr/share/vulkan/icd.d/lvp_icd.json",
-                "VK_ADD_IMPLICIT_LAYER_PATH": str(build_dir),
-                "ENABLE_INGAME_TRANSLATOR": "1",
-                "VK_INSTANCE_LAYERS": "VK_LAYER_KHRONOS_validation",
-                "INGAME_TRANSLATOR_HOST": "127.0.0.1",
-                "INGAME_TRANSLATOR_PORT": str(port),
-                "INGAME_TRANSLATOR_CONTROL_SOCKET": sock_path,
-                "INGAME_TRANSLATOR_GUI_MODE": "imgui_feed",
-                "INGAME_TRANSLATOR_AUTO_SCAN": "1",
-                "INGAME_TRANSLATOR_INTERVAL_MS": "200",
-                "INGAME_TRANSLATOR_RAW_TRANSFER": "1",
-                "INGAME_TRANSLATOR_WIN_W": "460",
-                "INGAME_TRANSLATOR_WIN_H": "210",
-                "INGAME_TRANSLATOR_DEBUG": "1",
-                "INGAME_TRANSLATOR_DUMP_SCREENSHOT": str(captured_bmp),
-                "INGAME_TRANSLATOR_DUMP_OVERLAY": str(overlay_bmp),
-            })
+            env.update(
+                {
+                    "DISPLAY": display,
+                    "VK_ICD_FILENAMES": "/usr/share/vulkan/icd.d/lvp_icd.json",
+                    "VK_ADD_IMPLICIT_LAYER_PATH": str(build_dir),
+                    "ENABLE_INGAME_TRANSLATOR": "1",
+                    "VK_INSTANCE_LAYERS": "VK_LAYER_KHRONOS_validation",
+                    "INGAME_TRANSLATOR_HOST": "127.0.0.1",
+                    "INGAME_TRANSLATOR_PORT": str(port),
+                    "INGAME_TRANSLATOR_CONTROL_SOCKET": sock_path,
+                    "INGAME_TRANSLATOR_GUI_MODE": "imgui_feed",
+                    "INGAME_TRANSLATOR_AUTO_SCAN": "1",
+                    "INGAME_TRANSLATOR_INTERVAL_MS": "200",
+                    "INGAME_TRANSLATOR_RAW_TRANSFER": "1",
+                    "INGAME_TRANSLATOR_WIN_W": "460",
+                    "INGAME_TRANSLATOR_WIN_H": "210",
+                    "INGAME_TRANSLATOR_DEBUG": "1",
+                    "INGAME_TRANSLATOR_DUMP_SCREENSHOT": str(captured_bmp),
+                    "INGAME_TRANSLATOR_DUMP_OVERLAY": str(overlay_bmp),
+                }
+            )
 
             app = subprocess.Popen(
                 [str(app_bin), "--frames", "160", "--sleep-ms", "25", "--test-resize"],
@@ -189,7 +206,9 @@ def main() -> int:
                 print("--- APP STDERR ---\n", err)
             assert len(reader.received_frames) >= 1, "Auto-scan never captured frame #1!"
             assert overlay_bmp.exists(), "ImGui overlay BMP was never dumped!"
-            print(f"[E2E] Auto-scan captured frame #1 (zero hotkeys!): {reader.received_frames[0]}", flush=True)
+            print(
+                f"[E2E] Auto-scan captured frame #1 (zero hotkeys!): {reader.received_frames[0]}", flush=True
+            )
 
             # Wait 0.7s on static screen to verify frame-diff skips redundant OCR calls!
             count_before = len(reader.received_frames)
@@ -227,15 +246,17 @@ def main() -> int:
 
             # Verify ZERO Vulkan Validation Layer errors (including Dear ImGui Vulkan backend + swapchain resize!)
             val_errors = [
-                line for line in stderr.splitlines()
-                if "Validation Error" in line or "VUID-" in line
+                line for line in stderr.splitlines() if "Validation Error" in line or "VUID-" in line
             ]
             if val_errors:
                 print("[E2E] FAIL: Vulkan Validation Errors detected:")
                 for err in val_errors:
                     print("  ", err)
                 return 1
-            print("[E2E] PASS: ZERO Vulkan Validation Layer errors (Dear ImGui + Resize + Async Capture)!", flush=True)
+            print(
+                "[E2E] PASS: ZERO Vulkan Validation Layer errors (Dear ImGui + Resize + Async Capture)!",
+                flush=True,
+            )
 
             # Verify raw BGR24 zero-copy format was received
             f0 = reader.received_frames[0]
@@ -260,8 +281,12 @@ def main() -> int:
                 f"[E2E] Dear ImGui pixel check: translation_skyblue={imgui_skyblue}, source_green={imgui_green}",
                 flush=True,
             )
-            assert imgui_skyblue > 200, f"Expected skyblue translated text in Dear ImGui window, got {imgui_skyblue}"
-            assert imgui_green > 100, f"Expected green source/status text in Dear ImGui window, got {imgui_green}"
+            assert imgui_skyblue > 200, (
+                f"Expected skyblue translated text in Dear ImGui window, got {imgui_skyblue}"
+            )
+            assert imgui_green > 100, (
+                f"Expected green source/status text in Dear ImGui window, got {imgui_green}"
+            )
             assert "Dear ImGui Vulkan overlay initialized" in stderr
             assert "Toggled ImGui feed source display" in stderr
             assert "ImGui mouse interaction: ON" in stderr

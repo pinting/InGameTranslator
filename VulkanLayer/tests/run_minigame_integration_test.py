@@ -10,6 +10,7 @@ Full ZERO-MOCK integration test using the Vulkan mini-game (mini_game_demo):
      REAL CTranslate2 translates each scene locally into English,
      and the Dear ImGui live translation window renders the scrolling feed cleanly!
 """
+
 import os
 import struct
 import subprocess
@@ -38,10 +39,20 @@ def bmp_to_png(bmp_path: Path, png_path: Path):
             raw.extend((data[src + x * 3 + 2], data[src + x * 3 + 1], data[src + x * 3]))
 
     def chunk(tag, payload):
-        return struct.pack(">I", len(payload)) + tag + payload + struct.pack(">I", zlib.crc32(tag + payload) & 0xFFFFFFFF)
+        return (
+            struct.pack(">I", len(payload))
+            + tag
+            + payload
+            + struct.pack(">I", zlib.crc32(tag + payload) & 0xFFFFFFFF)
+        )
 
     ihdr = struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)
-    png = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", zlib.compress(bytes(raw), 6)) + chunk(b"IEND", b"")
+    png = (
+        b"\x89PNG\r\n\x1a\n"
+        + chunk(b"IHDR", ihdr)
+        + chunk(b"IDAT", zlib.compress(bytes(raw), 6))
+        + chunk(b"IEND", b"")
+    )
     png_path.write_bytes(png)
 
 
@@ -59,7 +70,9 @@ def main() -> int:
         sock_path = str(tmp / "minigame.sock")
 
         # 1. Start REAL RapidOCR PP-OCRv5 + REAL local CTranslate2 INT8 es->en backend (zero mocks!)
-        print("[INT] Preloading REAL RapidOCR PP-OCRv5 + REAL local CTranslate2 INT8 (es -> en)...", flush=True)
+        print(
+            "[INT] Preloading REAL RapidOCR PP-OCRv5 + REAL local CTranslate2 INT8 (es -> en)...", flush=True
+        )
         svc = igt_server.TranslatorService(
             source_lang="es",
             dest_lang="en",
@@ -88,25 +101,27 @@ def main() -> int:
 
         try:
             env = os.environ.copy()
-            env.update({
-                "DISPLAY": display,
-                "VK_ICD_FILENAMES": "/usr/share/vulkan/icd.d/lvp_icd.json",
-                "VK_ADD_IMPLICIT_LAYER_PATH": str(build_dir),
-                "ENABLE_INGAME_TRANSLATOR": "1",
-                "VK_INSTANCE_LAYERS": "VK_LAYER_KHRONOS_validation",
-                "INGAME_TRANSLATOR_HOST": "127.0.0.1",
-                "INGAME_TRANSLATOR_PORT": str(port),
-                "INGAME_TRANSLATOR_CONTROL_SOCKET": sock_path,
-                "INGAME_TRANSLATOR_GUI_MODE": "imgui_feed",
-                "INGAME_TRANSLATOR_AUTO_SCAN": "1",
-                "INGAME_TRANSLATOR_INTERVAL_MS": "350",
-                "INGAME_TRANSLATOR_DIFF_THRESHOLD": "1.0",
-                "INGAME_TRANSLATOR_RAW_TRANSFER": "1",
-                "INGAME_TRANSLATOR_WIN_W": "460",
-                "INGAME_TRANSLATOR_WIN_H": "275",
-                "INGAME_TRANSLATOR_DEBUG": "1",
-                "INGAME_TRANSLATOR_DUMP_OVERLAY": str(overlay_bmp),
-            })
+            env.update(
+                {
+                    "DISPLAY": display,
+                    "VK_ICD_FILENAMES": "/usr/share/vulkan/icd.d/lvp_icd.json",
+                    "VK_ADD_IMPLICIT_LAYER_PATH": str(build_dir),
+                    "ENABLE_INGAME_TRANSLATOR": "1",
+                    "VK_INSTANCE_LAYERS": "VK_LAYER_KHRONOS_validation",
+                    "INGAME_TRANSLATOR_HOST": "127.0.0.1",
+                    "INGAME_TRANSLATOR_PORT": str(port),
+                    "INGAME_TRANSLATOR_CONTROL_SOCKET": sock_path,
+                    "INGAME_TRANSLATOR_GUI_MODE": "imgui_feed",
+                    "INGAME_TRANSLATOR_AUTO_SCAN": "1",
+                    "INGAME_TRANSLATOR_INTERVAL_MS": "350",
+                    "INGAME_TRANSLATOR_DIFF_THRESHOLD": "1.0",
+                    "INGAME_TRANSLATOR_RAW_TRANSFER": "1",
+                    "INGAME_TRANSLATOR_WIN_W": "460",
+                    "INGAME_TRANSLATOR_WIN_H": "275",
+                    "INGAME_TRANSLATOR_DEBUG": "1",
+                    "INGAME_TRANSLATOR_DUMP_OVERLAY": str(overlay_bmp),
+                }
+            )
 
             # Run 3 Spanish RPG scenes (2.5s each = ~7.5s total)
             proc = subprocess.Popen(
@@ -124,8 +139,9 @@ def main() -> int:
 
             # 3. Verify ZERO Vulkan validation errors or warnings
             val_issues = [
-                l for l in stderr.splitlines()
-                if "Validation Error" in l or "Validation Warning" in l or "VUID-" in l
+                line
+                for line in stderr.splitlines()
+                if "Validation Error" in line or "Validation Warning" in line or "VUID-" in line
             ]
             if val_issues:
                 print("[INT] FAIL: Vulkan Validation issues:")
@@ -143,17 +159,21 @@ def main() -> int:
 
             low = report.lower()
             # Scene 1: Guardia del Refugio / Bienvenido / puerta / seguridad
-            assert ("welcome" in low or "shelter" in low or "refuge" in low or "door" in low), (
+            assert "welcome" in low or "shelter" in low or "refuge" in low or "door" in low, (
                 f"Scene 1 translation missing from report:\n{report}"
             )
             # Scene 2: Comerciante / suministros / medicinas / viaje
-            assert ("supplies" in low or "medicine" in low or "merchant" in low or "trader" in low or "journey" in low), (
-                f"Scene 2 translation missing from report:\n{report}"
-            )
+            assert (
+                "supplies" in low
+                or "medicine" in low
+                or "merchant" in low
+                or "trader" in low
+                or "journey" in low
+            ), f"Scene 2 translation missing from report:\n{report}"
             # Scene 3: Terminal de Seguridad / boton rojo / abrir / compuerta
-            assert ("red button" in low or "open" in low or "security" in low or "gate" in low or "hatch" in low), (
-                f"Scene 3 translation missing from report:\n{report}"
-            )
+            assert (
+                "red button" in low or "open" in low or "security" in low or "gate" in low or "hatch" in low
+            ), f"Scene 3 translation missing from report:\n{report}"
 
             # Verify HUD noise "95" was filtered out
             lines = [ln.strip() for ln in report.splitlines() if ln.strip()]
@@ -165,7 +185,10 @@ def main() -> int:
                 bmp_to_png(overlay_bmp, Path(save_png))
                 print(f"[INT] Saved live mini-game + Dear ImGui screenshot to {save_png}", flush=True)
 
-            print("[INT] ALL REAL VULKAN MINI-GAME + RAPIDOCR + CTRANSLATE2 + DEAR IMGUI CHECKS PASSED!", flush=True)
+            print(
+                "[INT] ALL REAL VULKAN MINI-GAME + RAPIDOCR + CTRANSLATE2 + DEAR IMGUI CHECKS PASSED!",
+                flush=True,
+            )
             return 0
         finally:
             xvfb.terminate()

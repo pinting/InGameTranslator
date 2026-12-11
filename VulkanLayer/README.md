@@ -62,15 +62,20 @@ cmake --build build-win
 
 ## Usage
 
-1. Start the high-speed Python backend (RapidOCR PP-OCRv5 + local CTranslate2 INT8):
+1. Start the high-speed Python backend via `uv` (`pyproject.toml` at repo root):
    ```bash
-   cd Server
-   python3 server.py --source-lang es --dest-lang en --preload
+   uv sync --dev
+   # Fastest local setup (RapidOCR PP-OCRv5 + local CTranslate2 INT8):
+   uv run python Server/server.py --source-lang es --dest-lang en --preload
+
+   # Or highest-quality local neural MT via in-process llama.cpp (HY-MT1.5-1.8B-Q4_K_M.gguf):
+   uv run python Server/server.py --source-lang es --dest-lang en --translator llamacpp --preload
    ```
    - Default uses **RapidOCR PP-OCRv5 on CUDA** (~90 ms on 1080p, **~566 MiB VRAM**, hard-capped via `--max-vram-mb 1024`, auto-falling back to 0-VRAM CPU if GPU VRAM is tight) + **CTranslate2 INT8 on CPU** (~19 ms/line, **0 MiB VRAM**, zero API rate limits).
+   - For **in-process `llama.cpp` GGUF translation** (`tencent/HY-MT1.5-1.8B-GGUF`, 1.13 GB, 33 languages): add `--translator llamacpp` (runs at 0 MiB VRAM on CPU by default, or ~1.4 GiB VRAM if rebuilt with `CMAKE_ARGS="-DGGML_CUDA=on" uv sync --reinstall-package llama-cpp-python`).
    - For **0 MiB VRAM** total (100% GPU reserved for the game): add `--cpu`.
-   - For online Google Translate instead of local CTranslate2: add `--translator online`.
-   - For local contextual LLM / VLM (Ollama / llama.cpp, <= 3 GB VRAM): add `--translator llm --llm-model qwen2.5:3b` or `--ocr-engine vlm --vlm-model qwen2.5vl:3b`.
+   - For online Google Translate instead of local translation: add `--translator online`.
+   - For an external OpenAI-compatible Ollama / `llama-server` LLM or VLM (<= 3 GB VRAM): add `--translator llm --llm-model qwen2.5:3b` or `--ocr-engine vlm --vlm-model qwen2.5vl:3b`.
 
 2. Launch any Vulkan, DXVK, or Proton/Steam game with `ENABLE_INGAME_TRANSLATOR=1`:
    ```bash
@@ -113,24 +118,28 @@ Place settings in `~/.config/ingame-translator/config.ini` (`%APPDATA%\InGameTra
 | `INGAME_TRANSLATOR_CONTROL_SOCKET` | `control_socket` | `/tmp/ingame_translator.sock` | Unix datagram control socket (Linux) |
 | `INGAME_TRANSLATOR_DEBUG` | `debug` | `false` | Print diagnostic logs to stderr |
 
-## Running Tests
+## Running Tests & Linting
 
 ```bash
+# Lint & format Python with Ruff
+uv run ruff check .
+uv run ruff format --check .
+
 # C++ unit tests
 ctest --test-dir VulkanLayer/build --output-on-failure
 
-# Python backend unit + real RapidOCR/CTranslate2 tests
-python3 -m unittest discover -s Server -p 'test_*.py' -v
+# Python backend unit + real RapidOCR/CTranslate2/llama.cpp tests
+uv run pytest -v
 
 # End-to-end Dear ImGui + Vulkan + Khronos Validation Layers + Xvfb test
-python3 VulkanLayer/tests/run_e2e_test.py
+uv run python VulkanLayer/tests/run_e2e_test.py
 
 # Zero-mock Vulkan RPG mini-game integration test (real RapidOCR + real local CTranslate2 + Dear ImGui + Validation)
-python3 VulkanLayer/tests/run_minigame_integration_test.py
+uv run python VulkanLayer/tests/run_minigame_integration_test.py
 
 # Or play the Vulkan mini-game interactively on your desktop with the live ImGui feed:
 ENABLE_INGAME_TRANSLATOR=1 ./VulkanLayer/build/mini_game_demo --interactive
 
 # Reproducible OCR + Translation latency/VRAM benchmark
-python3 Server/benchmark.py
+uv run python Server/benchmark.py --include-llama
 ```

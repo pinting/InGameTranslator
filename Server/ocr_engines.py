@@ -9,14 +9,13 @@ import glob
 import json
 import os
 import urllib.request
-from typing import Any, List, Optional, Tuple
+from typing import Any
 
 import cv2
 import numpy as np
 
-
 # Standard detection tuple: (box_4pts, text, confidence)
-OcrItem = Tuple[List[List[float]], str, float]
+OcrItem = tuple[list[list[float]], str, float]
 
 
 def preload_cuda_libraries() -> None:
@@ -45,9 +44,9 @@ def preload_cuda_libraries() -> None:
 
 def decode_image_bytes(
     data: bytes,
-    raw_width: Optional[int] = None,
-    raw_height: Optional[int] = None,
-    raw_format: Optional[str] = None,
+    raw_width: int | None = None,
+    raw_height: int | None = None,
+    raw_format: str | None = None,
 ) -> np.ndarray:
     """Decode either zero-copy raw pixel buffers or standard BMP/PNG/JPEG payloads into a BGR ndarray."""
     if raw_width and raw_height and raw_format:
@@ -88,8 +87,28 @@ def _rapidocr_rec_lang(source_lang: str):
 
     lang = source_lang.lower().split("-")[0]
     latin_langs = {
-        "es", "fr", "de", "it", "pt", "nl", "pl", "ro", "cs", "hu", "sv",
-        "da", "fi", "no", "tr", "vi", "id", "ms", "ca", "gl", "hr", "sk",
+        "es",
+        "fr",
+        "de",
+        "it",
+        "pt",
+        "nl",
+        "pl",
+        "ro",
+        "cs",
+        "hu",
+        "sv",
+        "da",
+        "fi",
+        "no",
+        "tr",
+        "vi",
+        "id",
+        "ms",
+        "ca",
+        "gl",
+        "hr",
+        "sk",
     }
     if lang == "en":
         return LangRec.EN
@@ -177,7 +196,9 @@ class RapidOCREngine:
                 # Probe with realistic text at detection resolution so BOTH det and rec ONNX
                 # sessions warm up on CUDA and any VRAM shortfall is caught at startup.
                 probe = np.full((416, 736, 3), 24, dtype=np.uint8)
-                cv2.putText(probe, "HELLO WORLD 12345", (60, 200), cv2.FONT_HERSHEY_SIMPLEX, 1.5, (255, 255, 255), 3)
+                cv2.putText(
+                    probe, "HELLO WORLD 12345", (60, 200), cv2.FONT_HERSHEY_SIMPLEX, 1.5, (255, 255, 255), 3
+                )
                 _ = eng(probe)
                 self._engine = eng
                 self.active_device = "cuda"
@@ -197,7 +218,7 @@ class RapidOCREngine:
             flush=True,
         )
 
-    def readtext(self, img: np.ndarray) -> List[OcrItem]:
+    def readtext(self, img: np.ndarray) -> list[OcrItem]:
         self.ensure_loaded()
         try:
             res = self._engine(img)
@@ -213,8 +234,8 @@ class RapidOCREngine:
                 raise
         if res is None or not getattr(res, "txts", None):
             return []
-        items: List[OcrItem] = []
-        for box, txt, score in zip(res.boxes, res.txts, res.scores):
+        items: list[OcrItem] = []
+        for box, txt, score in zip(res.boxes, res.txts, res.scores, strict=False):
             pts = [[float(p[0]), float(p[1])] for p in box]
             items.append((pts, str(txt), float(score)))
         return items
@@ -244,7 +265,7 @@ class EasyOCREngine:
             print(f"[OCR] Initializing EasyOCR (langs={langs}, gpu={self.use_gpu})...", flush=True)
             self._reader = easyocr.Reader(langs, gpu=self.use_gpu)
 
-    def readtext(self, img: np.ndarray) -> List[OcrItem]:
+    def readtext(self, img: np.ndarray) -> list[OcrItem]:
         self.ensure_loaded()
         raw = self._reader.readtext(img, batch_size=self.batch_size, workers=self.workers)
         return [([[float(p[0]), float(p[1])] for p in item[0]], str(item[1]), float(item[2])) for item in raw]
@@ -280,7 +301,7 @@ class OpenAIVLMEngine:
     def ensure_loaded(self) -> None:
         pass
 
-    def readtext_and_translate(self, img: np.ndarray) -> List[dict[str, Any]]:
+    def readtext_and_translate(self, img: np.ndarray) -> list[dict[str, Any]]:
         h, w = img.shape[:2]
         # Downscale gently to keep VLM vision tokens fast
         scale = min(1.0, 1280.0 / max(w, h))
@@ -330,17 +351,19 @@ class OpenAIVLMEngine:
             msg = str(item.get("message", "")).strip()
             tr = str(item.get("translation", "")).strip()
             if msg:
-                entries.append({
-                    "x": int(w * 0.1),
-                    "y": int(h * 0.72) + idx * 36,
-                    "w": int(w * 0.8),
-                    "h": 32,
-                    "message": msg,
-                    "translation": tr,
-                })
+                entries.append(
+                    {
+                        "x": int(w * 0.1),
+                        "y": int(h * 0.72) + idx * 36,
+                        "w": int(w * 0.8),
+                        "h": 32,
+                        "message": msg,
+                        "translation": tr,
+                    }
+                )
         return entries
 
-    def readtext(self, img: np.ndarray) -> List[OcrItem]:
+    def readtext(self, img: np.ndarray) -> list[OcrItem]:
         entries = self.readtext_and_translate(img)
         return [
             (

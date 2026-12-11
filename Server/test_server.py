@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Unit and integration tests for Server/server.py, ocr_engines.py, translators.py, and text_tracker.py."""
+
 import json
 import os
-from pathlib import Path
 import tempfile
 import threading
 import unittest
+from pathlib import Path
 from urllib.request import Request, urlopen
 
 import numpy as np
@@ -13,6 +14,7 @@ import numpy as np
 import server
 from ocr_engines import decode_image_bytes
 from text_tracker import IncrementalTextTracker, group_multiline_blocks, is_meaningful_text
+from translators import LlamaCppTranslator, language_full_name
 
 
 class FakeReader:
@@ -47,13 +49,27 @@ class TestTextTracker(unittest.TestCase):
 
     def test_multiline_subtitle_grouping(self):
         entries = [
-            {"x": 450, "y": 840, "w": 900, "h": 34, "message": "No te preocupes. En cuanto instalemos", "translation": ""},
-            {"x": 580, "y": 880, "w": 640, "h": 34, "message": "los últimos, cerraremos esa puerta.", "translation": ""},
+            {
+                "x": 450,
+                "y": 840,
+                "w": 900,
+                "h": 34,
+                "message": "No te preocupes. En cuanto instalemos",
+                "translation": "",
+            },
+            {
+                "x": 580,
+                "y": 880,
+                "w": 640,
+                "h": 34,
+                "message": "los últimos, cerraremos esa puerta.",
+                "translation": "",
+            },
             {"x": 50, "y": 100, "w": 160, "h": 28, "message": "VAULT-TEC", "translation": ""},
         ]
         grouped = group_multiline_blocks(entries)
         self.assertEqual(len(grouped), 2)
-        sub = [g for g in grouped if "No te preocupes" in g["message"]][0]
+        sub = next(g for g in grouped if "No te preocupes" in g["message"])
         self.assertEqual(
             sub["message"],
             "No te preocupes. En cuanto instalemos los últimos, cerraremos esa puerta.",
@@ -62,17 +78,25 @@ class TestTextTracker(unittest.TestCase):
     def test_short_words_preserved_before_noise_filter(self):
         # Regression test: 1-2 letter words ("La", "al", "o", "de") detected as separate
         # OCR boxes on the same line must be stitched into sentences before HUD noise filtering.
-        reader = FakeReader([
-            [[[40, 120], [180, 120], [180, 148], [40, 148]], "Bienvenido", 0.99],
-            [[[190, 120], [218, 120], [218, 148], [190, 148]], "al", 0.98],
-            [[[228, 120], [340, 120], [340, 148], [228, 148]], "Refugio!", 0.99],
-            [[[40, 160], [72, 160], [72, 188], [40, 188]], "La", 0.99],
-            [[[82, 160], [260, 160], [260, 188], [82, 188]], "puerta esta cerrada.", 0.99],
-            [[[120, 16], [148, 16], [148, 38], [120, 38]], "95", 0.99],  # standalone HUD number -> filtered
-        ])
-        translator = FakeTranslator({
-            "Bienvenido al Refugio! La puerta esta cerrada.": "Welcome to the Shelter! The door is closed.",
-        })
+        reader = FakeReader(
+            [
+                [[[40, 120], [180, 120], [180, 148], [40, 148]], "Bienvenido", 0.99],
+                [[[190, 120], [218, 120], [218, 148], [190, 148]], "al", 0.98],
+                [[[228, 120], [340, 120], [340, 148], [228, 148]], "Refugio!", 0.99],
+                [[[40, 160], [72, 160], [72, 188], [40, 188]], "La", 0.99],
+                [[[82, 160], [260, 160], [260, 188], [82, 188]], "puerta esta cerrada.", 0.99],
+                [
+                    [[120, 16], [148, 16], [148, 38], [120, 38]],
+                    "95",
+                    0.99,
+                ],  # standalone HUD number -> filtered
+            ]
+        )
+        translator = FakeTranslator(
+            {
+                "Bienvenido al Refugio! La puerta esta cerrada.": "Welcome to the Shelter! The door is closed.",
+            }
+        )
         svc = server.TranslatorService(
             source_lang="es",
             dest_lang="en",
@@ -119,16 +143,20 @@ class TestServer(unittest.TestCase):
     def test_service_reuses_reader_and_maps_entries(self):
         with tempfile.TemporaryDirectory() as td:
             report = os.path.join(td, "report.txt")
-            reader = FakeReader([
-                [[[100, 50], [300, 50], [300, 90], [100, 90]], "Hola mundo", 0.95],
-                [[[10, 10], [50, 10], [50, 30], [10, 30]], "noise", 0.05],  # below min_confidence
-                [[[100, 220], [260, 220], [260, 255], [100, 255]], "¿Cómo estás?", 0.88],
-                [[[10, 300], [30, 300], [30, 320], [10, 320]], "05", 0.99],  # HUD number noise
-            ])
-            translator = FakeTranslator({
-                "Hola mundo": "Hello world",
-                "¿Cómo estás?": "How are you?",
-            })
+            reader = FakeReader(
+                [
+                    [[[100, 50], [300, 50], [300, 90], [100, 90]], "Hola mundo", 0.95],
+                    [[[10, 10], [50, 10], [50, 30], [10, 30]], "noise", 0.05],  # below min_confidence
+                    [[[100, 220], [260, 220], [260, 255], [100, 255]], "¿Cómo estás?", 0.88],
+                    [[[10, 300], [30, 300], [30, 320], [10, 320]], "05", 0.99],  # HUD number noise
+                ]
+            )
+            translator = FakeTranslator(
+                {
+                    "Hola mundo": "Hello world",
+                    "¿Cómo estás?": "How are you?",
+                }
+            )
             svc = server.TranslatorService(
                 source_lang="es",
                 dest_lang="en",
@@ -151,16 +179,18 @@ class TestServer(unittest.TestCase):
             self.assertFalse(entries2[0]["is_new"])
             self.assertFalse(entries2[1]["is_new"])
 
-            with open(report, "r", encoding="utf-8") as f:
+            with open(report, encoding="utf-8") as f:
                 content = f.read()
             self.assertIn("Hola mundo\nHello world", content)
 
     def test_http_endpoints_and_reset(self):
         with tempfile.TemporaryDirectory() as td:
             report = os.path.join(td, "report.txt")
-            reader = FakeReader([
-                [[[120, 160], [420, 160], [420, 210], [120, 210]], "HOLA MUNDO", 0.99],
-            ])
+            reader = FakeReader(
+                [
+                    [[[120, 160], [420, 160], [420, 210], [120, 210]], "HOLA MUNDO", 0.99],
+                ]
+            )
             translator = FakeTranslator({"HOLA MUNDO": "HELLO WORLD"})
             svc = server.TranslatorService(
                 source_lang="es",
@@ -217,8 +247,8 @@ class TestServer(unittest.TestCase):
         if not screenshot.exists():
             self.skipTest("screenshot.png missing")
         try:
-            import rapidocr  # noqa: F401
             import ctranslate2  # noqa: F401
+            import rapidocr  # noqa: F401
             import transformers  # noqa: F401
         except ImportError:
             self.skipTest("rapidocr/ctranslate2/transformers not installed")
@@ -240,6 +270,112 @@ class TestServer(unittest.TestCase):
         self.assertIn("Vault-Tec", joined)
         self.assertTrue(all(e["is_new"] for e in entries))
         self.assertLess(svc.last_stats["total_ms"], 3000.0)
+
+
+class _FakeLlamaModel:
+    def __init__(self, responses):
+        self.responses = responses
+        self.calls = 0
+
+    def create_chat_completion(self, messages, **_kwargs):
+        self.calls += 1
+        user_msg = messages[-1]["content"]
+        for k, v in self.responses.items():
+            if k in user_msg:
+                return {"choices": [{"message": {"content": v}}]}
+        return {"choices": [{"message": {"content": "EN:" + user_msg}}]}
+
+
+class TestLlamaCppTranslator(unittest.TestCase):
+    def test_language_full_name(self):
+        self.assertEqual(language_full_name("es"), "Spanish")
+        self.assertEqual(language_full_name("en"), "English")
+        self.assertEqual(language_full_name("zh-CN"), "Chinese")
+        self.assertEqual(language_full_name("ja"), "Japanese")
+        self.assertEqual(language_full_name("klingon"), "klingon")
+
+    def test_prompt_templates_hymt_vs_general(self):
+        hymt = LlamaCppTranslator(source_lang="es", dest_lang="en")
+        self.assertTrue(hymt._is_hymt_model())
+        msgs = hymt._build_messages("Guardia del Refugio")
+        self.assertEqual(len(msgs), 1)
+        self.assertEqual(msgs[0]["role"], "user")
+        self.assertIn("Translate the following segment into English", msgs[0]["content"])
+        self.assertIn("Guardia del Refugio", msgs[0]["content"])
+
+        qwen = LlamaCppTranslator(
+            source_lang="es",
+            dest_lang="en",
+            repo_id="Qwen/Qwen2.5-1.5B-Instruct-GGUF",
+            filename="qwen2.5-1.5b-instruct-q4_k_m.gguf",
+        )
+        self.assertFalse(qwen._is_hymt_model())
+        qmsgs = qwen._build_messages("Hola")
+        self.assertEqual(len(qmsgs), 2)
+        self.assertEqual(qmsgs[0]["role"], "system")
+        self.assertEqual(qmsgs[1]["content"], "Hola")
+
+    def test_clean_output_strips_markdown_quotes_and_normalizes_ascii(self):
+        self.assertEqual(
+            LlamaCppTranslator._clean_output('```\n"It\u2019s safe\u2026"\n```'),
+            "It's safe...",
+        )
+        self.assertEqual(
+            LlamaCppTranslator._clean_output("\u201cHello \u2014 world\u201d"),
+            "Hello - world",
+        )
+
+    def test_inprocess_caching_and_service_wiring(self):
+        tr = LlamaCppTranslator(source_lang="es", dest_lang="en")
+        fake_llm = _FakeLlamaModel({"Comerciante": '"Merchant"'})
+        tr._llm = fake_llm
+        tr.active_gpu_layers = 0
+
+        self.assertEqual(tr.translate_batch(["Comerciante"]), ["Merchant"])
+        self.assertEqual(tr.translate_batch(["Comerciante"]), ["Merchant"])
+        self.assertEqual(fake_llm.calls, 1)
+
+        svc = server.TranslatorService(
+            source_lang="es",
+            dest_lang="en",
+            translator_engine="llamacpp",
+            llama_gpu_layers=0,
+            llama_ctx=512,
+            report_file_path="",
+            reader=FakeReader([]),
+        )
+        tr_inst = svc.ensure_translator()
+        self.assertIsInstance(tr_inst, LlamaCppTranslator)
+        self.assertEqual(tr_inst.n_gpu_layers, 0)
+        self.assertEqual(tr_inst.n_ctx, 512)
+
+        svc_alias = server.TranslatorService(
+            source_lang="es",
+            dest_lang="en",
+            translator_engine="llama",
+            report_file_path="",
+            reader=FakeReader([]),
+        )
+        self.assertIsInstance(svc_alias.ensure_translator(), LlamaCppTranslator)
+
+    def test_real_llamacpp_translation_if_cached(self):
+        """Run a real llama-cpp-python inference if the default GGUF is already cached locally."""
+        try:
+            import llama_cpp  # noqa: F401
+            from huggingface_hub import try_to_load_from_cache
+        except ImportError:
+            self.skipTest("llama_cpp or huggingface_hub not installed")
+
+        cached = try_to_load_from_cache(
+            repo_id="tencent/HY-MT1.5-1.8B-GGUF",
+            filename="HY-MT1.5-1.8B-Q4_K_M.gguf",
+        )
+        if not isinstance(cached, str) or not Path(cached).exists():
+            self.skipTest("HY-MT1.5-1.8B-Q4_K_M.gguf not in local HF cache")
+
+        tr = LlamaCppTranslator(source_lang="es", dest_lang="en", model_path=cached, n_gpu_layers=0)
+        out = tr.translate_batch(["Comerciante"])[0]
+        self.assertIn("merchant", out.lower())
 
 
 if __name__ == "__main__":

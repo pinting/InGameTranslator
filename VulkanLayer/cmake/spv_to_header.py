@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Convert compiled SPIR-V binaries (.spv) into a C++ header with uint32_t arrays."""
+
 import struct
 import sys
 from pathlib import Path

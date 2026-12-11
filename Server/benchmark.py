@@ -3,16 +3,16 @@
 Benchmark RapidOCR PP-OCRv5 (CUDA vs 0-VRAM CPU), local CTranslate2 INT8 translation,
 and raw vs BMP bridge decode overhead on a game screenshot.
 """
+
 import argparse
-from pathlib import Path
 import subprocess
 import time
+from pathlib import Path
 
 import cv2
-import numpy as np
 
 from ocr_engines import RapidOCREngine, decode_image_bytes
-from translators import CTranslate2OpusTranslator
+from translators import CTranslate2OpusTranslator, LlamaCppTranslator
 
 
 def gpu_vram_used_mb() -> int:
@@ -38,6 +38,11 @@ def main() -> int:
     parser.add_argument("--dest-lang", default="en")
     parser.add_argument("--runs", type=int, default=8)
     parser.add_argument("--max-vram-mb", type=int, default=1024)
+    parser.add_argument(
+        "--include-llama",
+        action="store_true",
+        help="Also benchmark in-process llama.cpp (HY-MT1.5-1.8B-Q4_K_M.gguf)",
+    )
     args = parser.parse_args()
 
     img = cv2.imread(args.image)
@@ -60,7 +65,9 @@ def main() -> int:
     for _ in range(20):
         decode_image_bytes(raw_bytes, raw_width=w, raw_height=h, raw_format="bgr24")
     raw_ms = (time.perf_counter() - t0) * 1000.0 / 20.0
-    print(f"\n[Bridge Decode] BMP={bmp_ms:.2f} ms ({len(bmp_bytes)/1e6:.2f} MB) | Raw zero-copy={raw_ms:.4f} ms")
+    print(
+        f"\n[Bridge Decode] BMP={bmp_ms:.2f} ms ({len(bmp_bytes) / 1e6:.2f} MB) | Raw zero-copy={raw_ms:.4f} ms"
+    )
 
     # 2. OCR benchmark (auto CUDA with VRAM cap + CPU)
     for dev in ("auto", "cpu"):
@@ -95,9 +102,28 @@ def main() -> int:
         outs = tr.translate_batch_uncached(samples)
         times.append((time.perf_counter() - t) * 1000.0)
     times.sort()
-    print(f"\n[Translator {tr.name}] batch({len(samples)} lines) median={times[len(times)//2]:.1f} ms (0 MiB VRAM)")
-    for s, o in zip(samples, outs):
+    print(
+        f"\n[Translator {tr.name}] batch({len(samples)} lines) median={times[len(times) // 2]:.1f} ms (0 MiB VRAM)"
+    )
+    for s, o in zip(samples, outs, strict=True):
         print(f"  {s!r} -> {o!r}")
+
+    if args.include_llama:
+        llama_tr = LlamaCppTranslator(source_lang=args.source_lang, dest_lang=args.dest_lang)
+        _ = llama_tr.translate_batch_uncached([samples[0]])  # warmup
+        llama_times = []
+        llama_outs = []
+        for _ in range(min(args.runs, 3)):
+            t = time.perf_counter()
+            llama_outs = llama_tr.translate_batch_uncached(samples)
+            llama_times.append((time.perf_counter() - t) * 1000.0)
+        llama_times.sort()
+        print(
+            f"\n[Translator {llama_tr.name}] batch({len(samples)} lines) "
+            f"median={llama_times[len(llama_times) // 2]:.1f} ms"
+        )
+        for s, o in zip(samples, llama_outs, strict=True):
+            print(f"  {s!r} -> {o!r}")
     return 0
 
 

@@ -1,31 +1,10 @@
-# CONFIG
-HOST                  = "0.0.0.0"
-PORT                  = 8888
-SOURCE_LANG           = "es"
-DEST_LANG             = "en"
-OCR_ENGINE            = "rapidocr"   # rapidocr | easyocr | vlm
-TRANSLATOR_ENGINE     = "auto"       # auto (local ct2 -> online) | local | online | llm
-OCR_DEVICE            = "auto"       # auto (cuda w/ cap -> cpu) | cuda | cpu
-TRANSLATOR_DEVICE     = "cpu"        # cpu (0 MiB VRAM!) | cuda
-MAX_VRAM_MB           = 1024         # Hard ORT CUDA arena cap (keeps >= 6 GB free on 12 GB GPUs)
-BATCH_SIZE            = 1
-WORKERS               = 4
-MIN_CONFIDENCE        = 0.45
-GROUP_LINES           = True
-FILTER_HUD_NOISE      = True
-# Legacy option kept for backwards compatibility
-MERGE_X_OVERLAPPING   = False
-MERGE_MAX_Y_DIFF      = 20
-REPORT_FILE_PATH      = "report.txt"
-# END OF CONFIG
-
 import argparse
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
 import threading
 import time
-from typing import Any, Dict, List, Optional, Tuple
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from typing import Any
 
 from ocr_engines import (
     EasyOCREngine,
@@ -35,12 +14,36 @@ from ocr_engines import (
 )
 from text_tracker import IncrementalTextTracker, group_multiline_blocks, is_meaningful_text
 from translators import (
+    DEFAULT_LLAMA_FILE,
+    DEFAULT_LLAMA_REPO,
     BaseTranslator,
     CTranslate2OpusTranslator,
     HybridFallbackTranslator,
+    LlamaCppTranslator,
     OnlineGoogleTranslator,
     OpenAILLMTranslator,
 )
+
+# CONFIG
+HOST = "0.0.0.0"
+PORT = 8888
+SOURCE_LANG = "es"
+DEST_LANG = "en"
+OCR_ENGINE = "rapidocr"  # rapidocr | easyocr | vlm
+TRANSLATOR_ENGINE = "auto"  # auto (local ct2 -> online) | local | llamacpp | online | llm
+OCR_DEVICE = "auto"  # auto (cuda w/ cap -> cpu) | cuda | cpu
+TRANSLATOR_DEVICE = "cpu"  # cpu (0 MiB VRAM!) | cuda
+MAX_VRAM_MB = 1024  # Hard ORT CUDA arena cap (keeps >= 6 GB free on 12 GB GPUs)
+BATCH_SIZE = 1
+WORKERS = 4
+MIN_CONFIDENCE = 0.45
+GROUP_LINES = True
+FILTER_HUD_NOISE = True
+# Legacy option kept for backwards compatibility
+MERGE_X_OVERLAPPING = False
+MERGE_MAX_Y_DIFF = 20
+REPORT_FILE_PATH = "report.txt"
+# END OF CONFIG
 
 
 class TranslatorService:
@@ -70,7 +73,13 @@ class TranslatorService:
         llm_base_url: str = "http://127.0.0.1:11434/v1",
         llm_model: str = "qwen2.5:3b",
         vlm_model: str = "qwen2.5vl:3b",
-        local_model: Optional[str] = None,
+        local_model: str | None = None,
+        llama_model: str | None = None,
+        llama_repo: str = DEFAULT_LLAMA_REPO,
+        llama_file: str = DEFAULT_LLAMA_FILE,
+        llama_gpu_layers: int = -1,
+        llama_ctx: int = 1024,
+        llama_server_bin: str | None = None,
         reader: Any = None,
         translator: Any = None,
     ):
@@ -93,13 +102,19 @@ class TranslatorService:
         self.llm_model = llm_model
         self.vlm_model = vlm_model
         self.local_model = local_model
+        self.llama_model = llama_model
+        self.llama_repo = llama_repo
+        self.llama_file = llama_file
+        self.llama_gpu_layers = 0 if not use_gpu else llama_gpu_layers
+        self.llama_ctx = llama_ctx
+        self.llama_server_bin = llama_server_bin
 
         self._reader = reader
         self._translator = translator
         self._tracker = IncrementalTextTracker()
         self._lock = threading.Lock()
         self._report_lock = threading.Lock()
-        self.last_stats: Dict[str, Any] = {
+        self.last_stats: dict[str, Any] = {
             "ocr_ms": 0.0,
             "translate_ms": 0.0,
             "total_ms": 0.0,
@@ -147,6 +162,18 @@ class TranslatorService:
                 self._translator = OnlineGoogleTranslator(
                     source_lang="auto",
                     dest_lang=self.dest_lang,
+                )
+            elif self.translator_engine_name in ("llamacpp", "llama"):
+                self._translator = LlamaCppTranslator(
+                    source_lang=self.source_lang,
+                    dest_lang=self.dest_lang,
+                    model_path=self.llama_model,
+                    repo_id=self.llama_repo,
+                    filename=self.llama_file,
+                    n_gpu_layers=self.llama_gpu_layers,
+                    n_ctx=self.llama_ctx,
+                    n_threads=self.workers,
+                    server_bin=self.llama_server_bin,
                 )
             elif self.translator_engine_name == "llm":
                 self._translator = OpenAILLMTranslator(
@@ -199,10 +226,10 @@ class TranslatorService:
                     t.ensure_loaded()
 
     @staticmethod
-    def map_item(item) -> Tuple[int, int, int, int, str, float]:
+    def map_item(item) -> tuple[int, int, int, int, str, float]:
         box = item[0]
-        xs = [int(round(p[0])) for p in box]
-        ys = [int(round(p[1])) for p in box]
+        xs = [round(p[0]) for p in box]
+        ys = [round(p[1]) for p in box]
         x = min(xs)
         y = min(ys)
         w = max(1, max(xs) - x)
@@ -210,7 +237,7 @@ class TranslatorService:
         return x, y, w, h, str(item[1]).strip(), float(item[2])
 
     @staticmethod
-    def create_entry(x: int, y: int, w: int, h: int, message: str, translation: str) -> Dict[str, Any]:
+    def create_entry(x: int, y: int, w: int, h: int, message: str, translation: str) -> dict[str, Any]:
         return {
             "x": int(x),
             "y": int(y),
@@ -220,7 +247,7 @@ class TranslatorService:
             "translation": translation,
         }
 
-    def merge_x_overlapping_entries(self, entries: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    def merge_x_overlapping_entries(self, entries: list[dict[str, Any]]) -> list[dict[str, Any]]:
         if not self.merge_x_overlapping:
             return entries
         for entry_source in entries:
@@ -237,18 +264,23 @@ class TranslatorService:
                     and entry["y"] + entry["h"] > entry_source["y"]
                 ):
                     entry_source["message"] = f"{entry_source['message']} {entry['message']}".strip()
-                    entry_source["translation"] = f"{entry_source['translation']} {entry['translation']}".strip()
+                    entry_source["translation"] = (
+                        f"{entry_source['translation']} {entry['translation']}".strip()
+                    )
                     x1 = min(entry_source["x"], entry["x"])
                     y1 = min(entry_source["y"], entry["y"])
                     x2 = max(entry_source["x"] + entry_source["w"], entry["x"] + entry["w"])
                     y2 = max(entry_source["y"] + entry_source["h"], entry["y"] + entry["h"])
                     entry_source["x"], entry_source["y"], entry_source["w"], entry_source["h"] = (
-                        x1, y1, x2 - x1, y2 - y1
+                        x1,
+                        y1,
+                        x2 - x1,
+                        y2 - y1,
                     )
                     entry["message"] = ""
         return [e for e in entries if len(e["message"]) > 0]
 
-    def dump_entries(self, entries: List[Dict[str, Any]]) -> None:
+    def dump_entries(self, entries: list[dict[str, Any]]) -> None:
         new_entries = [e for e in entries if e.get("is_new", True)]
         if not new_entries:
             return
@@ -260,7 +292,7 @@ class TranslatorService:
             for entry in new_entries:
                 print(f"[NEW] {entry['message']} -> {entry['translation']}", flush=True)
 
-    def _translate_texts(self, texts: List[str]) -> List[str]:
+    def _translate_texts(self, texts: list[str]) -> list[str]:
         if not texts:
             return []
         tr = self.ensure_translator()
@@ -271,10 +303,10 @@ class TranslatorService:
     def create_entries(
         self,
         post_body: bytes,
-        raw_width: Optional[int] = None,
-        raw_height: Optional[int] = None,
-        raw_format: Optional[str] = None,
-    ) -> List[Dict[str, Any]]:
+        raw_width: int | None = None,
+        raw_height: int | None = None,
+        raw_format: str | None = None,
+    ) -> list[dict[str, Any]]:
         t_start = time.perf_counter()
 
         with self._lock:
@@ -314,7 +346,7 @@ class TranslatorService:
                 t_tr0 = time.perf_counter()
                 texts = [e["message"] for e in entries]
                 translations = self._translate_texts(texts)
-                for e, tr in zip(entries, translations):
+                for e, tr in zip(entries, translations, strict=False):
                     e["translation"] = tr if (tr and len(tr) > 1) else ""
                 tr_ms = (time.perf_counter() - t_tr0) * 1000.0
 
@@ -341,13 +373,13 @@ class TranslatorService:
 
 
 class TranslatorRequestHandler(BaseHTTPRequestHandler):
-    service: Optional[TranslatorService] = None
+    service: TranslatorService | None = None
 
     def log_message(self, format: str, *args) -> None:
         # Keep stdout clean during high-frequency auto-scan
         pass
 
-    def _send_json(self, status_code: int, obj: Any, extra_headers: Optional[Dict[str, str]] = None) -> None:
+    def _send_json(self, status_code: int, obj: Any, extra_headers: dict[str, str] | None = None) -> None:
         body = json.dumps(obj, ensure_ascii=False).encode("utf-8")
         self.send_response(status_code)
         self.send_header("Content-Type", "application/json; charset=utf-8")
@@ -452,9 +484,9 @@ def parse_args():
     )
     parser.add_argument(
         "--translator",
-        choices=["auto", "local", "online", "llm"],
+        choices=["auto", "local", "llamacpp", "llama", "online", "llm"],
         default=os.environ.get("IGT_TRANSLATOR", TRANSLATOR_ENGINE),
-        help="Translation engine (default: auto = local CTranslate2 INT8 -> online fallback)",
+        help="Translation engine (auto=ct2->online, local=ct2, llamacpp=in-process GGUF, online=Google, llm=external API)",
     )
     parser.add_argument(
         "--ocr-device",
@@ -474,18 +506,54 @@ def parse_args():
         default=int(os.environ.get("IGT_MAX_VRAM_MB", MAX_VRAM_MB)),
         help="Hard ONNX Runtime CUDA memory arena limit in MiB (default: 1024)",
     )
-    parser.add_argument("--cpu", action="store_true", help="Force 0-VRAM CPU mode for both OCR and translation")
+    parser.add_argument(
+        "--cpu", action="store_true", help="Force 0-VRAM CPU mode for both OCR and translation"
+    )
     parser.add_argument("--workers", type=int, default=WORKERS)
     parser.add_argument("--min-confidence", type=float, default=MIN_CONFIDENCE)
     parser.add_argument("--no-group-lines", action="store_true", help="Disable multi-line subtitle grouping")
     parser.add_argument("--no-filter-noise", action="store_true", help="Keep short 1-2 char HUD elements")
     parser.add_argument("--merge-x", action="store_true", default=MERGE_X_OVERLAPPING)
     parser.add_argument("--local-model", default=None, help="Override HuggingFace model ID for CTranslate2")
+    parser.add_argument(
+        "--llama-model",
+        default=os.environ.get("IGT_LLAMA_MODEL"),
+        help="Local path to a .gguf file for --translator llamacpp",
+    )
+    parser.add_argument(
+        "--llama-repo",
+        default=os.environ.get("IGT_LLAMA_REPO", DEFAULT_LLAMA_REPO),
+        help="HuggingFace repo ID for auto-downloading GGUF (default: tencent/HY-MT1.5-1.8B-GGUF)",
+    )
+    parser.add_argument(
+        "--llama-file",
+        default=os.environ.get("IGT_LLAMA_FILE", DEFAULT_LLAMA_FILE),
+        help="GGUF filename inside --llama-repo (default: HY-MT1.5-1.8B-Q4_K_M.gguf)",
+    )
+    parser.add_argument(
+        "--llama-gpu-layers",
+        type=int,
+        default=int(os.environ.get("IGT_LLAMA_GPU_LAYERS", "-1")),
+        help="GPU layers to offload in llama.cpp (-1=all, 0=CPU 0-VRAM)",
+    )
+    parser.add_argument(
+        "--llama-ctx",
+        type=int,
+        default=int(os.environ.get("IGT_LLAMA_CTX", "1024")),
+        help="Context window size for llama.cpp (default: 1024)",
+    )
+    parser.add_argument(
+        "--llama-server-bin",
+        default=os.environ.get("IGT_LLAMA_SERVER_BIN"),
+        help="Optional path to llama-server binary (if set, Python manages it as a subprocess)",
+    )
     parser.add_argument("--llm-url", default=os.environ.get("IGT_LLM_URL", "http://127.0.0.1:11434/v1"))
     parser.add_argument("--llm-model", default=os.environ.get("IGT_LLM_MODEL", "qwen2.5:3b"))
     parser.add_argument("--vlm-model", default=os.environ.get("IGT_VLM_MODEL", "qwen2.5vl:3b"))
     parser.add_argument("--report", default=REPORT_FILE_PATH)
-    parser.add_argument("--preload", action="store_true", help="Preload OCR and translation models at startup")
+    parser.add_argument(
+        "--preload", action="store_true", help="Preload OCR and translation models at startup"
+    )
     return parser.parse_args()
 
 
@@ -516,6 +584,12 @@ def main():
         filter_hud_noise=not args.no_filter_noise,
         merge_x_overlapping=args.merge_x,
         local_model=args.local_model,
+        llama_model=args.llama_model,
+        llama_repo=args.llama_repo,
+        llama_file=args.llama_file,
+        llama_gpu_layers=args.llama_gpu_layers,
+        llama_ctx=args.llama_ctx,
+        llama_server_bin=args.llama_server_bin,
         llm_base_url=args.llm_url,
         llm_model=args.llm_model,
         vlm_model=args.vlm_model,

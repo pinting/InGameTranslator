@@ -1,4 +1,7 @@
 .vscode
+.venv/
+.ruff_cache/
+.pytest_cache/
 VulkanLayer/build/
 VulkanLayer/build-*/
 Server/__pycache__/

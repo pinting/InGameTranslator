@@ -1,0 +1,71 @@
+[project]
+name = "ingame-translator-server"
+version = "2.0.0"
+description = "High-speed low-VRAM OCR (RapidOCR PP-OCRv5) and local/online translation backend (llama.cpp GGUF, CTranslate2 INT8, Google Translate) for InGameTranslator"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "ctranslate2>=4.5.0",
+    "deep-translator>=1.11.4",
+    "huggingface-hub>=0.25.0",
+    "llama-cpp-python>=0.3.2",
+    "numpy>=1.26.0",
+    "onnxruntime-gpu>=1.24.0; sys_platform == 'linux' or sys_platform == 'win32'",
+    "onnxruntime>=1.24.0; sys_platform == 'darwin'",
+    "opencv-python-headless>=4.10.0",
+    "rapidocr>=3.4.0",
+    "sentencepiece>=0.2.0",
+    "transformers>=4.45.0",
+]
+
+[project.optional-dependencies]
+cpu = [
+    "onnxruntime>=1.24.0",
+]
+easyocr = [
+    "easyocr>=1.7.1",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0.0",
+    "ruff>=0.15.0",
+]
+
+[tool.uv]
+# Application repository (not a published wheel); run scripts with `uv run python Server/server.py`
+package = false
+
+[tool.ruff]
+target-version = "py311"
+line-length = 110
+src = ["Server", "VulkanLayer/tests", "VulkanLayer/cmake"]
+extend-exclude = ["DirectXHook", "VulkanLayer/build", "VulkanLayer/build-win", "VulkanLayer/third_party"]
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # Pyflakes
+    "I",   # isort
+    "B",   # flake8-bugbear
+    "UP",  # pyupgrade
+    "SIM", # flake8-simplify
+    "RUF", # Ruff-specific rules
+]
+ignore = [
+    "E501",   # line length handled by ruff format
+    "SIM105", # contextlib.suppress preference
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["ocr_engines", "server", "text_tracker", "translators"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+line-ending = "lf"
+
+[tool.pytest.ini_options]
+pythonpath = ["Server"]
+testpaths = ["Server"]

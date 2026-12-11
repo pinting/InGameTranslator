@@ -2,11 +2,10 @@
 
 from __future__ import annotations
 
+import re
 from collections import deque
 from difflib import SequenceMatcher
-import re
-from typing import Any, Deque, Dict, List
-
+from typing import Any
 
 _NORM_RE = re.compile(r"[^\w]+", re.UNICODE)
 
@@ -24,7 +23,9 @@ def is_meaningful_text(text: str, min_chars: int = 3) -> bool:
     return alpha_count >= 2
 
 
-def group_multiline_blocks(entries: List[Dict[str, Any]], max_line_gap_ratio: float = 0.55) -> List[Dict[str, Any]]:
+def group_multiline_blocks(
+    entries: list[dict[str, Any]], max_line_gap_ratio: float = 0.55
+) -> list[dict[str, Any]]:
     """
     2-pass spatial grouping:
       Pass 1: Assemble horizontal word/phrase fragments on the same row (left-to-right)
@@ -37,7 +38,7 @@ def group_multiline_blocks(entries: List[Dict[str, Any]], max_line_gap_ratio: fl
 
     # Pass 1: Horizontal line assembly (bucket by vertical center, then sort left-to-right)
     by_y = sorted(entries, key=lambda e: (e["y"] + e["h"] * 0.5, e["x"]))
-    row_clusters: List[List[Dict[str, Any]]] = []
+    row_clusters: list[list[dict[str, Any]]] = []
     for item in by_y:
         cy = item["y"] + item["h"] * 0.5
         placed = False
@@ -52,7 +53,7 @@ def group_multiline_blocks(entries: List[Dict[str, Any]], max_line_gap_ratio: fl
         if not placed:
             row_clusters.append([item])
 
-    lines: List[Dict[str, Any]] = []
+    lines: list[dict[str, Any]] = []
     for cluster in row_clusters:
         cluster.sort(key=lambda e: e["x"])
         for cur in cluster:
@@ -73,7 +74,7 @@ def group_multiline_blocks(entries: List[Dict[str, Any]], max_line_gap_ratio: fl
 
     # Pass 2: Vertical paragraph/subtitle merging across assembled full lines
     lines.sort(key=lambda e: (e["y"], e["x"]))
-    grouped: List[Dict[str, Any]] = []
+    grouped: list[dict[str, Any]] = []
     for cur in lines:
         merged = False
         if grouped:
@@ -88,7 +89,9 @@ def group_multiline_blocks(entries: List[Dict[str, Any]], max_line_gap_ratio: fl
             left_aligned = abs(prev["x"] - cur["x"]) <= avg_h * 1.5
             centered_together = abs(prev_cx - cur_cx) <= max(prev["w"], cur["w"]) * 0.45
 
-            if 0 <= vertical_gap <= avg_h * max_line_gap_ratio and (x_overlap > 0 or left_aligned or centered_together):
+            if 0 <= vertical_gap <= avg_h * max_line_gap_ratio and (
+                x_overlap > 0 or left_aligned or centered_together
+            ):
                 height_ratio = max(prev_line_h, cur_line_h) / max(1.0, min(prev_line_h, cur_line_h))
                 if height_ratio <= 1.35:
                     prev["message"] = f"{prev['message']} {cur['message']}".strip()
@@ -120,7 +123,7 @@ class IncrementalTextTracker:
     def __init__(self, history_size: int = 40, similarity_threshold: float = 0.84):
         self.history_size = history_size
         self.similarity_threshold = similarity_threshold
-        self._recent_norms: Deque[str] = deque(maxlen=history_size)
+        self._recent_norms: deque[str] = deque(maxlen=history_size)
         self._next_id = 1
 
     def reset(self) -> None:
@@ -132,12 +135,14 @@ class IncrementalTextTracker:
         for prev in self._recent_norms:
             if norm == prev:
                 return True
-            if abs(len(norm) - len(prev)) <= max(4, int(max(len(norm), len(prev)) * 0.25)):
-                if SequenceMatcher(None, norm, prev).ratio() >= self.similarity_threshold:
-                    return True
+            if (
+                abs(len(norm) - len(prev)) <= max(4, int(max(len(norm), len(prev)) * 0.25))
+                and SequenceMatcher(None, norm, prev).ratio() >= self.similarity_threshold
+            ):
+                return True
         return False
 
-    def annotate(self, entries: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    def annotate(self, entries: list[dict[str, Any]]) -> list[dict[str, Any]]:
         for entry in entries:
             norm = normalize_text(entry.get("message", ""))
             if not self._is_duplicate(norm):
