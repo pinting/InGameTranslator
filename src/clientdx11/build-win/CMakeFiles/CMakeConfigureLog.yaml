@@ -1,0 +1,3232 @@
+
+---
+events:
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineSystem.cmake:12 (find_program)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "program"
+    variable: "CMAKE_UNAME"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "uname"
+    candidate_directories:
+      - "/home/pinting/.gemini/antigravity-cli/bin/"
+      - "/home/pinting/.cargo/bin/"
+      - "/home/pinting/.local/bin/"
+      - "/home/pinting/venv/bin/"
+      - "/usr/local/nvidia/bin/"
+      - "/usr/local/cuda/bin/"
+      - "/usr/local/sbin/"
+      - "/usr/local/bin/"
+      - "/usr/sbin/"
+      - "/usr/bin/"
+      - "/sbin/"
+      - "/bin/"
+    searched_directories:
+      - "/home/pinting/.gemini/antigravity-cli/bin/uname"
+      - "/home/pinting/.cargo/bin/uname"
+      - "/home/pinting/.local/bin/uname"
+      - "/home/pinting/venv/bin/uname"
+      - "/usr/local/nvidia/bin/uname"
+      - "/usr/local/cuda/bin/uname"
+      - "/usr/local/sbin/uname"
+      - "/usr/local/bin/uname"
+      - "/usr/sbin/uname"
+    found: "/usr/bin/uname"
+    search_context:
+      ENV{PATH}:
+        - "/home/pinting/.gemini/antigravity-cli/bin"
+        - "/home/pinting/.cargo/bin"
+        - "/home/pinting/.local/bin"
+        - "/home/pinting/venv/bin"
+        - "/home/pinting/.local/bin"
+        - "/usr/local/nvidia/bin"
+        - "/usr/local/cuda/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/sbin"
+        - "/usr/bin"
+        - "/sbin"
+        - "/bin"
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineSystem.cmake:207 (message)"
+      - "CMakeLists.txt:2 (project)"
+    message: |
+      The target system is: Windows -  - x86_64
+      The host system is: Linux - 6.18.67-1-lts - x86_64
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/CMakeNinjaFindMake.cmake:5 (find_program)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "program"
+    variable: "CMAKE_MAKE_PROGRAM"
+    description: "Program used to build from build.ninja files."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "ninja-build"
+      - "ninja"
+      - "samu"
+    candidate_directories:
+      - "/home/pinting/.gemini/antigravity-cli/bin/"
+      - "/home/pinting/.cargo/bin/"
+      - "/home/pinting/.local/bin/"
+      - "/home/pinting/venv/bin/"
+      - "/usr/local/nvidia/bin/"
+      - "/usr/local/cuda/bin/"
+      - "/usr/local/sbin/"
+      - "/usr/local/bin/"
+      - "/usr/sbin/"
+      - "/usr/bin/"
+      - "/sbin/"
+      - "/bin/"
+    searched_directories:
+      - "/home/pinting/.gemini/antigravity-cli/bin/ninja-build"
+      - "/home/pinting/.gemini/antigravity-cli/bin/ninja"
+      - "/home/pinting/.gemini/antigravity-cli/bin/samu"
+      - "/home/pinting/.cargo/bin/ninja-build"
+      - "/home/pinting/.cargo/bin/ninja"
+      - "/home/pinting/.cargo/bin/samu"
+      - "/home/pinting/.local/bin/ninja-build"
+      - "/home/pinting/.local/bin/ninja"
+      - "/home/pinting/.local/bin/samu"
+      - "/home/pinting/venv/bin/ninja-build"
+      - "/home/pinting/venv/bin/ninja"
+      - "/home/pinting/venv/bin/samu"
+      - "/usr/local/nvidia/bin/ninja-build"
+      - "/usr/local/nvidia/bin/ninja"
+      - "/usr/local/nvidia/bin/samu"
+      - "/usr/local/cuda/bin/ninja-build"
+      - "/usr/local/cuda/bin/ninja"
+      - "/usr/local/cuda/bin/samu"
+      - "/usr/local/sbin/ninja-build"
+      - "/usr/local/sbin/ninja"
+      - "/usr/local/sbin/samu"
+      - "/usr/local/bin/ninja-build"
+      - "/usr/local/bin/ninja"
+      - "/usr/local/bin/samu"
+      - "/usr/sbin/ninja-build"
+      - "/usr/sbin/ninja"
+      - "/usr/sbin/samu"
+      - "/usr/bin/ninja-build"
+    found: "/usr/bin/ninja"
+    search_context:
+      ENV{PATH}:
+        - "/home/pinting/.gemini/antigravity-cli/bin"
+        - "/home/pinting/.cargo/bin"
+        - "/home/pinting/.local/bin"
+        - "/home/pinting/venv/bin"
+        - "/home/pinting/.local/bin"
+        - "/usr/local/nvidia/bin"
+        - "/usr/local/cuda/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/sbin"
+        - "/usr/bin"
+        - "/sbin"
+        - "/bin"
+      CMAKE_FIND_ROOT_PATH: "/usr/x86_64-w64-mingw32"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompiler.cmake:115 (find_program)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCXXCompiler.cmake:71 (_cmake_find_compiler_path)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "program"
+    variable: "CMAKE_CXX_COMPILER_WITH_PATH"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "x86_64-w64-mingw32-g++"
+    candidate_directories:
+      - "/home/pinting/.gemini/antigravity-cli/bin/"
+      - "/home/pinting/.cargo/bin/"
+      - "/home/pinting/.local/bin/"
+      - "/home/pinting/venv/bin/"
+      - "/usr/local/nvidia/bin/"
+      - "/usr/local/cuda/bin/"
+      - "/usr/local/sbin/"
+      - "/usr/local/bin/"
+      - "/usr/sbin/"
+      - "/usr/bin/"
+      - "/sbin/"
+      - "/bin/"
+    searched_directories:
+      - "/home/pinting/.gemini/antigravity-cli/bin/x86_64-w64-mingw32-g++"
+      - "/home/pinting/.cargo/bin/x86_64-w64-mingw32-g++"
+      - "/home/pinting/.local/bin/x86_64-w64-mingw32-g++"
+      - "/home/pinting/venv/bin/x86_64-w64-mingw32-g++"
+      - "/usr/local/nvidia/bin/x86_64-w64-mingw32-g++"
+      - "/usr/local/cuda/bin/x86_64-w64-mingw32-g++"
+      - "/usr/local/sbin/x86_64-w64-mingw32-g++"
+      - "/usr/local/bin/x86_64-w64-mingw32-g++"
+      - "/usr/sbin/x86_64-w64-mingw32-g++"
+      - "/usr/bin/x86_64-w64-mingw32-g++"
+      - "/sbin/x86_64-w64-mingw32-g++"
+      - "/bin/x86_64-w64-mingw32-g++"
+    found: false
+    search_context:
+      ENV{PATH}:
+        - "/home/pinting/.gemini/antigravity-cli/bin"
+        - "/home/pinting/.cargo/bin"
+        - "/home/pinting/.local/bin"
+        - "/home/pinting/venv/bin"
+        - "/home/pinting/.local/bin"
+        - "/usr/local/nvidia/bin"
+        - "/usr/local/cuda/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/sbin"
+        - "/usr/bin"
+        - "/sbin"
+        - "/bin"
+      CMAKE_FIND_ROOT_PATH: "/usr/x86_64-w64-mingw32"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:462 (find_file)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:500 (CMAKE_DETERMINE_COMPILER_ID_WRITE)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:8 (CMAKE_DETERMINE_COMPILER_ID_BUILD)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCXXCompiler.cmake:125 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "file"
+    variable: "src_in"
+    description: "Path to a file."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "CMakeCXXCompilerId.cpp.in"
+    candidate_directories:
+      - "/usr/share/cmake-4.2/Modules/"
+    found: "/usr/share/cmake-4.2/Modules/CMakeCXXCompilerId.cpp.in"
+    search_context:
+      ENV{PATH}:
+        - "/home/pinting/.gemini/antigravity-cli/bin"
+        - "/home/pinting/.cargo/bin"
+        - "/home/pinting/.local/bin"
+        - "/home/pinting/venv/bin"
+        - "/home/pinting/.local/bin"
+        - "/usr/local/nvidia/bin"
+        - "/usr/local/cuda/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/sbin"
+        - "/usr/bin"
+        - "/sbin"
+        - "/bin"
+      CMAKE_FIND_ROOT_PATH: "/usr/x86_64-w64-mingw32"
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:17 (message)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCXXCompiler.cmake:125 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:2 (project)"
+    message: |
+      Compiling the CXX compiler identification source file "CMakeCXXCompilerId.cpp" failed.
+      Compiler: x86_64-w64-mingw32-g++ 
+      Build flags: 
+      Id flags:  
+      
+      The output was:
+      no such file or directory
+      
+      
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:462 (find_file)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:500 (CMAKE_DETERMINE_COMPILER_ID_WRITE)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:8 (CMAKE_DETERMINE_COMPILER_ID_BUILD)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCXXCompiler.cmake:125 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "file"
+    variable: "src_in"
+    description: "Path to a file."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "CMakeCXXCompilerId.cpp.in"
+    candidate_directories:
+      - "/usr/share/cmake-4.2/Modules/"
+    found: "/usr/share/cmake-4.2/Modules/CMakeCXXCompilerId.cpp.in"
+    search_context:
+      ENV{PATH}:
+        - "/home/pinting/.gemini/antigravity-cli/bin"
+        - "/home/pinting/.cargo/bin"
+        - "/home/pinting/.local/bin"
+        - "/home/pinting/venv/bin"
+        - "/home/pinting/.local/bin"
+        - "/usr/local/nvidia/bin"
+        - "/usr/local/cuda/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/sbin"
+        - "/usr/bin"
+        - "/sbin"
+        - "/bin"
+      CMAKE_FIND_ROOT_PATH: "/usr/x86_64-w64-mingw32"
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:17 (message)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCXXCompiler.cmake:125 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:2 (project)"
+    message: |
+      Compiling the CXX compiler identification source file "CMakeCXXCompilerId.cpp" failed.
+      Compiler: x86_64-w64-mingw32-g++ 
+      Build flags: 
+      Id flags: -c 
+      
+      The output was:
+      no such file or directory
+      
+      
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:462 (find_file)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:500 (CMAKE_DETERMINE_COMPILER_ID_WRITE)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:8 (CMAKE_DETERMINE_COMPILER_ID_BUILD)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCXXCompiler.cmake:125 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "file"
+    variable: "src_in"
+    description: "Path to a file."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "CMakeCXXCompilerId.cpp.in"
+    candidate_directories:
+      - "/usr/share/cmake-4.2/Modules/"
+    found: "/usr/share/cmake-4.2/Modules/CMakeCXXCompilerId.cpp.in"
+    search_context:
+      ENV{PATH}:
+        - "/home/pinting/.gemini/antigravity-cli/bin"
+        - "/home/pinting/.cargo/bin"
+        - "/home/pinting/.local/bin"
+        - "/home/pinting/venv/bin"
+        - "/home/pinting/.local/bin"
+        - "/usr/local/nvidia/bin"
+        - "/usr/local/cuda/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/sbin"
+        - "/usr/bin"
+        - "/sbin"
+        - "/bin"
+      CMAKE_FIND_ROOT_PATH: "/usr/x86_64-w64-mingw32"
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:17 (message)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCXXCompiler.cmake:125 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:2 (project)"
+    message: |
+      Compiling the CXX compiler identification source file "CMakeCXXCompilerId.cpp" failed.
+      Compiler: x86_64-w64-mingw32-g++ 
+      Build flags: 
+      Id flags: --c++ 
+      
+      The output was:
+      no such file or directory
+      
+      
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:462 (find_file)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:500 (CMAKE_DETERMINE_COMPILER_ID_WRITE)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:8 (CMAKE_DETERMINE_COMPILER_ID_BUILD)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCXXCompiler.cmake:125 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "file"
+    variable: "src_in"
+    description: "Path to a file."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "CMakeCXXCompilerId.cpp.in"
+    candidate_directories:
+      - "/usr/share/cmake-4.2/Modules/"
+    found: "/usr/share/cmake-4.2/Modules/CMakeCXXCompilerId.cpp.in"
+    search_context:
+      ENV{PATH}:
+        - "/home/pinting/.gemini/antigravity-cli/bin"
+        - "/home/pinting/.cargo/bin"
+        - "/home/pinting/.local/bin"
+        - "/home/pinting/venv/bin"
+        - "/home/pinting/.local/bin"
+        - "/usr/local/nvidia/bin"
+        - "/usr/local/cuda/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/sbin"
+        - "/usr/bin"
+        - "/sbin"
+        - "/bin"
+      CMAKE_FIND_ROOT_PATH: "/usr/x86_64-w64-mingw32"
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:17 (message)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCXXCompiler.cmake:125 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:2 (project)"
+    message: |
+      Compiling the CXX compiler identification source file "CMakeCXXCompilerId.cpp" failed.
+      Compiler: x86_64-w64-mingw32-g++ 
+      Build flags: 
+      Id flags: --ec++ 
+      
+      The output was:
+      no such file or directory
+      
+      
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:462 (find_file)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:500 (CMAKE_DETERMINE_COMPILER_ID_WRITE)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:8 (CMAKE_DETERMINE_COMPILER_ID_BUILD)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCXXCompiler.cmake:125 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "file"
+    variable: "src_in"
+    description: "Path to a file."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "CMakeCXXCompilerId.cpp.in"
+    candidate_directories:
+      - "/usr/share/cmake-4.2/Modules/"
+    found: "/usr/share/cmake-4.2/Modules/CMakeCXXCompilerId.cpp.in"
+    search_context:
+      ENV{PATH}:
+        - "/home/pinting/.gemini/antigravity-cli/bin"
+        - "/home/pinting/.cargo/bin"
+        - "/home/pinting/.local/bin"
+        - "/home/pinting/venv/bin"
+        - "/home/pinting/.local/bin"
+        - "/usr/local/nvidia/bin"
+        - "/usr/local/cuda/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/sbin"
+        - "/usr/bin"
+        - "/sbin"
+        - "/bin"
+      CMAKE_FIND_ROOT_PATH: "/usr/x86_64-w64-mingw32"
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:17 (message)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCXXCompiler.cmake:125 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:2 (project)"
+    message: |
+      Compiling the CXX compiler identification source file "CMakeCXXCompilerId.cpp" failed.
+      Compiler: x86_64-w64-mingw32-g++ 
+      Build flags: 
+      Id flags: --target=arm-arm-none-eabi;-mcpu=cortex-m3 
+      
+      The output was:
+      no such file or directory
+      
+      
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:462 (find_file)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:500 (CMAKE_DETERMINE_COMPILER_ID_WRITE)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:8 (CMAKE_DETERMINE_COMPILER_ID_BUILD)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCXXCompiler.cmake:125 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "file"
+    variable: "src_in"
+    description: "Path to a file."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "CMakeCXXCompilerId.cpp.in"
+    candidate_directories:
+      - "/usr/share/cmake-4.2/Modules/"
+    found: "/usr/share/cmake-4.2/Modules/CMakeCXXCompilerId.cpp.in"
+    search_context:
+      ENV{PATH}:
+        - "/home/pinting/.gemini/antigravity-cli/bin"
+        - "/home/pinting/.cargo/bin"
+        - "/home/pinting/.local/bin"
+        - "/home/pinting/venv/bin"
+        - "/home/pinting/.local/bin"
+        - "/usr/local/nvidia/bin"
+        - "/usr/local/cuda/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/sbin"
+        - "/usr/bin"
+        - "/sbin"
+        - "/bin"
+      CMAKE_FIND_ROOT_PATH: "/usr/x86_64-w64-mingw32"
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:17 (message)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCXXCompiler.cmake:125 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:2 (project)"
+    message: |
+      Compiling the CXX compiler identification source file "CMakeCXXCompilerId.cpp" failed.
+      Compiler: x86_64-w64-mingw32-g++ 
+      Build flags: 
+      Id flags: -c;-I__does_not_exist__ 
+      
+      The output was:
+      no such file or directory
+      
+      
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:462 (find_file)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:500 (CMAKE_DETERMINE_COMPILER_ID_WRITE)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:8 (CMAKE_DETERMINE_COMPILER_ID_BUILD)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCXXCompiler.cmake:125 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "file"
+    variable: "src_in"
+    description: "Path to a file."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "CMakeCXXCompilerId.cpp.in"
+    candidate_directories:
+      - "/usr/share/cmake-4.2/Modules/"
+    found: "/usr/share/cmake-4.2/Modules/CMakeCXXCompilerId.cpp.in"
+    search_context:
+      ENV{PATH}:
+        - "/home/pinting/.gemini/antigravity-cli/bin"
+        - "/home/pinting/.cargo/bin"
+        - "/home/pinting/.local/bin"
+        - "/home/pinting/venv/bin"
+        - "/home/pinting/.local/bin"
+        - "/usr/local/nvidia/bin"
+        - "/usr/local/cuda/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/sbin"
+        - "/usr/bin"
+        - "/sbin"
+        - "/bin"
+      CMAKE_FIND_ROOT_PATH: "/usr/x86_64-w64-mingw32"
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:17 (message)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCXXCompiler.cmake:125 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:2 (project)"
+    message: |
+      Compiling the CXX compiler identification source file "CMakeCXXCompilerId.cpp" failed.
+      Compiler: x86_64-w64-mingw32-g++ 
+      Build flags: 
+      Id flags:  
+      
+      The output was:
+      no such file or directory
+      
+      
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:462 (find_file)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:500 (CMAKE_DETERMINE_COMPILER_ID_WRITE)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:8 (CMAKE_DETERMINE_COMPILER_ID_BUILD)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCXXCompiler.cmake:125 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "file"
+    variable: "src_in"
+    description: "Path to a file."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "CMakeCXXCompilerId.cpp.in"
+    candidate_directories:
+      - "/usr/share/cmake-4.2/Modules/"
+    found: "/usr/share/cmake-4.2/Modules/CMakeCXXCompilerId.cpp.in"
+    search_context:
+      ENV{PATH}:
+        - "/home/pinting/.gemini/antigravity-cli/bin"
+        - "/home/pinting/.cargo/bin"
+        - "/home/pinting/.local/bin"
+        - "/home/pinting/venv/bin"
+        - "/home/pinting/.local/bin"
+        - "/usr/local/nvidia/bin"
+        - "/usr/local/cuda/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/sbin"
+        - "/usr/bin"
+        - "/sbin"
+        - "/bin"
+      CMAKE_FIND_ROOT_PATH: "/usr/x86_64-w64-mingw32"
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:17 (message)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCXXCompiler.cmake:125 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:2 (project)"
+    message: |
+      Compiling the CXX compiler identification source file "CMakeCXXCompilerId.cpp" failed.
+      Compiler: x86_64-w64-mingw32-g++ 
+      Build flags: 
+      Id flags: -c 
+      
+      The output was:
+      no such file or directory
+      
+      
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:462 (find_file)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:500 (CMAKE_DETERMINE_COMPILER_ID_WRITE)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:8 (CMAKE_DETERMINE_COMPILER_ID_BUILD)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCXXCompiler.cmake:125 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "file"
+    variable: "src_in"
+    description: "Path to a file."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "CMakeCXXCompilerId.cpp.in"
+    candidate_directories:
+      - "/usr/share/cmake-4.2/Modules/"
+    found: "/usr/share/cmake-4.2/Modules/CMakeCXXCompilerId.cpp.in"
+    search_context:
+      ENV{PATH}:
+        - "/home/pinting/.gemini/antigravity-cli/bin"
+        - "/home/pinting/.cargo/bin"
+        - "/home/pinting/.local/bin"
+        - "/home/pinting/venv/bin"
+        - "/home/pinting/.local/bin"
+        - "/usr/local/nvidia/bin"
+        - "/usr/local/cuda/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/sbin"
+        - "/usr/bin"
+        - "/sbin"
+        - "/bin"
+      CMAKE_FIND_ROOT_PATH: "/usr/x86_64-w64-mingw32"
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:17 (message)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCXXCompiler.cmake:125 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:2 (project)"
+    message: |
+      Compiling the CXX compiler identification source file "CMakeCXXCompilerId.cpp" failed.
+      Compiler: x86_64-w64-mingw32-g++ 
+      Build flags: 
+      Id flags: --c++ 
+      
+      The output was:
+      no such file or directory
+      
+      
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:462 (find_file)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:500 (CMAKE_DETERMINE_COMPILER_ID_WRITE)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:8 (CMAKE_DETERMINE_COMPILER_ID_BUILD)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCXXCompiler.cmake:125 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "file"
+    variable: "src_in"
+    description: "Path to a file."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "CMakeCXXCompilerId.cpp.in"
+    candidate_directories:
+      - "/usr/share/cmake-4.2/Modules/"
+    found: "/usr/share/cmake-4.2/Modules/CMakeCXXCompilerId.cpp.in"
+    search_context:
+      ENV{PATH}:
+        - "/home/pinting/.gemini/antigravity-cli/bin"
+        - "/home/pinting/.cargo/bin"
+        - "/home/pinting/.local/bin"
+        - "/home/pinting/venv/bin"
+        - "/home/pinting/.local/bin"
+        - "/usr/local/nvidia/bin"
+        - "/usr/local/cuda/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/sbin"
+        - "/usr/bin"
+        - "/sbin"
+        - "/bin"
+      CMAKE_FIND_ROOT_PATH: "/usr/x86_64-w64-mingw32"
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:17 (message)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCXXCompiler.cmake:125 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:2 (project)"
+    message: |
+      Compiling the CXX compiler identification source file "CMakeCXXCompilerId.cpp" failed.
+      Compiler: x86_64-w64-mingw32-g++ 
+      Build flags: 
+      Id flags: --ec++ 
+      
+      The output was:
+      no such file or directory
+      
+      
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:462 (find_file)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:500 (CMAKE_DETERMINE_COMPILER_ID_WRITE)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:8 (CMAKE_DETERMINE_COMPILER_ID_BUILD)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCXXCompiler.cmake:125 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "file"
+    variable: "src_in"
+    description: "Path to a file."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "CMakeCXXCompilerId.cpp.in"
+    candidate_directories:
+      - "/usr/share/cmake-4.2/Modules/"
+    found: "/usr/share/cmake-4.2/Modules/CMakeCXXCompilerId.cpp.in"
+    search_context:
+      ENV{PATH}:
+        - "/home/pinting/.gemini/antigravity-cli/bin"
+        - "/home/pinting/.cargo/bin"
+        - "/home/pinting/.local/bin"
+        - "/home/pinting/venv/bin"
+        - "/home/pinting/.local/bin"
+        - "/usr/local/nvidia/bin"
+        - "/usr/local/cuda/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/sbin"
+        - "/usr/bin"
+        - "/sbin"
+        - "/bin"
+      CMAKE_FIND_ROOT_PATH: "/usr/x86_64-w64-mingw32"
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:17 (message)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCXXCompiler.cmake:125 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:2 (project)"
+    message: |
+      Compiling the CXX compiler identification source file "CMakeCXXCompilerId.cpp" failed.
+      Compiler: x86_64-w64-mingw32-g++ 
+      Build flags: 
+      Id flags: --target=arm-arm-none-eabi;-mcpu=cortex-m3 
+      
+      The output was:
+      no such file or directory
+      
+      
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:462 (find_file)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:500 (CMAKE_DETERMINE_COMPILER_ID_WRITE)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:8 (CMAKE_DETERMINE_COMPILER_ID_BUILD)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCXXCompiler.cmake:125 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "file"
+    variable: "src_in"
+    description: "Path to a file."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "CMakeCXXCompilerId.cpp.in"
+    candidate_directories:
+      - "/usr/share/cmake-4.2/Modules/"
+    found: "/usr/share/cmake-4.2/Modules/CMakeCXXCompilerId.cpp.in"
+    search_context:
+      ENV{PATH}:
+        - "/home/pinting/.gemini/antigravity-cli/bin"
+        - "/home/pinting/.cargo/bin"
+        - "/home/pinting/.local/bin"
+        - "/home/pinting/venv/bin"
+        - "/home/pinting/.local/bin"
+        - "/usr/local/nvidia/bin"
+        - "/usr/local/cuda/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/sbin"
+        - "/usr/bin"
+        - "/sbin"
+        - "/bin"
+      CMAKE_FIND_ROOT_PATH: "/usr/x86_64-w64-mingw32"
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:17 (message)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCXXCompiler.cmake:125 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:2 (project)"
+    message: |
+      Compiling the CXX compiler identification source file "CMakeCXXCompilerId.cpp" failed.
+      Compiler: x86_64-w64-mingw32-g++ 
+      Build flags: 
+      Id flags: -c;-I__does_not_exist__ 
+      
+      The output was:
+      no such file or directory
+      
+      
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:1303 (message)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:86 (CMAKE_DETERMINE_COMPILER_ID_VENDOR)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCXXCompiler.cmake:125 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:2 (project)"
+    message: |
+      Checking whether the CXX compiler is IAR using "" did not match "IAR .+ Compiler":
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:1303 (message)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:86 (CMAKE_DETERMINE_COMPILER_ID_VENDOR)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCXXCompiler.cmake:125 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:2 (project)"
+    message: |
+      Checking whether the CXX compiler is IAR using "" did not match "IAR .+ Compiler":
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/CMakeFindBinUtils.cmake:243 (find_program)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCXXCompiler.cmake:206 (include)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "program"
+    variable: "CMAKE_AR"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "ar"
+    candidate_directories:
+      - "/home/pinting/.gemini/antigravity-cli/bin/"
+      - "/home/pinting/.cargo/bin/"
+      - "/home/pinting/.local/bin/"
+      - "/home/pinting/venv/bin/"
+      - "/usr/local/nvidia/bin/"
+      - "/usr/local/cuda/bin/"
+      - "/usr/local/sbin/"
+      - "/usr/local/bin/"
+      - "/usr/sbin/"
+      - "/usr/bin/"
+      - "/sbin/"
+      - "/bin/"
+    searched_directories:
+      - "/home/pinting/.gemini/antigravity-cli/bin/ar"
+      - "/home/pinting/.cargo/bin/ar"
+      - "/home/pinting/.local/bin/ar"
+      - "/home/pinting/venv/bin/ar"
+      - "/usr/local/nvidia/bin/ar"
+      - "/usr/local/cuda/bin/ar"
+      - "/usr/local/sbin/ar"
+      - "/usr/local/bin/ar"
+      - "/usr/sbin/ar"
+    found: "/usr/bin/ar"
+    search_context:
+      ENV{PATH}:
+        - "/home/pinting/.gemini/antigravity-cli/bin"
+        - "/home/pinting/.cargo/bin"
+        - "/home/pinting/.local/bin"
+        - "/home/pinting/venv/bin"
+        - "/home/pinting/.local/bin"
+        - "/usr/local/nvidia/bin"
+        - "/usr/local/cuda/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/sbin"
+        - "/usr/bin"
+        - "/sbin"
+        - "/bin"
+      CMAKE_FIND_ROOT_PATH: "/usr/x86_64-w64-mingw32"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/CMakeFindBinUtils.cmake:243 (find_program)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCXXCompiler.cmake:206 (include)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "program"
+    variable: "CMAKE_RANLIB"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "ranlib"
+    candidate_directories:
+      - "/home/pinting/.gemini/antigravity-cli/bin/"
+      - "/home/pinting/.cargo/bin/"
+      - "/home/pinting/.local/bin/"
+      - "/home/pinting/venv/bin/"
+      - "/usr/local/nvidia/bin/"
+      - "/usr/local/cuda/bin/"
+      - "/usr/local/sbin/"
+      - "/usr/local/bin/"
+      - "/usr/sbin/"
+      - "/usr/bin/"
+      - "/sbin/"
+      - "/bin/"
+    searched_directories:
+      - "/home/pinting/.gemini/antigravity-cli/bin/ranlib"
+      - "/home/pinting/.cargo/bin/ranlib"
+      - "/home/pinting/.local/bin/ranlib"
+      - "/home/pinting/venv/bin/ranlib"
+      - "/usr/local/nvidia/bin/ranlib"
+      - "/usr/local/cuda/bin/ranlib"
+      - "/usr/local/sbin/ranlib"
+      - "/usr/local/bin/ranlib"
+      - "/usr/sbin/ranlib"
+    found: "/usr/bin/ranlib"
+    search_context:
+      ENV{PATH}:
+        - "/home/pinting/.gemini/antigravity-cli/bin"
+        - "/home/pinting/.cargo/bin"
+        - "/home/pinting/.local/bin"
+        - "/home/pinting/venv/bin"
+        - "/home/pinting/.local/bin"
+        - "/usr/local/nvidia/bin"
+        - "/usr/local/cuda/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/sbin"
+        - "/usr/bin"
+        - "/sbin"
+        - "/bin"
+      CMAKE_FIND_ROOT_PATH: "/usr/x86_64-w64-mingw32"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/CMakeFindBinUtils.cmake:243 (find_program)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCXXCompiler.cmake:206 (include)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "program"
+    variable: "CMAKE_STRIP"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "strip"
+    candidate_directories:
+      - "/home/pinting/.gemini/antigravity-cli/bin/"
+      - "/home/pinting/.cargo/bin/"
+      - "/home/pinting/.local/bin/"
+      - "/home/pinting/venv/bin/"
+      - "/usr/local/nvidia/bin/"
+      - "/usr/local/cuda/bin/"
+      - "/usr/local/sbin/"
+      - "/usr/local/bin/"
+      - "/usr/sbin/"
+      - "/usr/bin/"
+      - "/sbin/"
+      - "/bin/"
+    searched_directories:
+      - "/home/pinting/.gemini/antigravity-cli/bin/strip"
+      - "/home/pinting/.cargo/bin/strip"
+      - "/home/pinting/.local/bin/strip"
+      - "/home/pinting/venv/bin/strip"
+      - "/usr/local/nvidia/bin/strip"
+      - "/usr/local/cuda/bin/strip"
+      - "/usr/local/sbin/strip"
+      - "/usr/local/bin/strip"
+      - "/usr/sbin/strip"
+    found: "/usr/bin/strip"
+    search_context:
+      ENV{PATH}:
+        - "/home/pinting/.gemini/antigravity-cli/bin"
+        - "/home/pinting/.cargo/bin"
+        - "/home/pinting/.local/bin"
+        - "/home/pinting/venv/bin"
+        - "/home/pinting/.local/bin"
+        - "/usr/local/nvidia/bin"
+        - "/usr/local/cuda/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/sbin"
+        - "/usr/bin"
+        - "/sbin"
+        - "/bin"
+      CMAKE_FIND_ROOT_PATH: "/usr/x86_64-w64-mingw32"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/CMakeFindBinUtils.cmake:243 (find_program)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCXXCompiler.cmake:206 (include)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "program"
+    variable: "CMAKE_LINKER"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "ld"
+    candidate_directories:
+      - "/home/pinting/.gemini/antigravity-cli/bin/"
+      - "/home/pinting/.cargo/bin/"
+      - "/home/pinting/.local/bin/"
+      - "/home/pinting/venv/bin/"
+      - "/usr/local/nvidia/bin/"
+      - "/usr/local/cuda/bin/"
+      - "/usr/local/sbin/"
+      - "/usr/local/bin/"
+      - "/usr/sbin/"
+      - "/usr/bin/"
+      - "/sbin/"
+      - "/bin/"
+    searched_directories:
+      - "/home/pinting/.gemini/antigravity-cli/bin/ld"
+      - "/home/pinting/.cargo/bin/ld"
+      - "/home/pinting/.local/bin/ld"
+      - "/home/pinting/venv/bin/ld"
+      - "/usr/local/nvidia/bin/ld"
+      - "/usr/local/cuda/bin/ld"
+      - "/usr/local/sbin/ld"
+      - "/usr/local/bin/ld"
+      - "/usr/sbin/ld"
+    found: "/usr/bin/ld"
+    search_context:
+      ENV{PATH}:
+        - "/home/pinting/.gemini/antigravity-cli/bin"
+        - "/home/pinting/.cargo/bin"
+        - "/home/pinting/.local/bin"
+        - "/home/pinting/venv/bin"
+        - "/home/pinting/.local/bin"
+        - "/usr/local/nvidia/bin"
+        - "/usr/local/cuda/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/sbin"
+        - "/usr/bin"
+        - "/sbin"
+        - "/bin"
+      CMAKE_FIND_ROOT_PATH: "/usr/x86_64-w64-mingw32"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/CMakeFindBinUtils.cmake:243 (find_program)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCXXCompiler.cmake:206 (include)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "program"
+    variable: "CMAKE_NM"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "nm"
+    candidate_directories:
+      - "/home/pinting/.gemini/antigravity-cli/bin/"
+      - "/home/pinting/.cargo/bin/"
+      - "/home/pinting/.local/bin/"
+      - "/home/pinting/venv/bin/"
+      - "/usr/local/nvidia/bin/"
+      - "/usr/local/cuda/bin/"
+      - "/usr/local/sbin/"
+      - "/usr/local/bin/"
+      - "/usr/sbin/"
+      - "/usr/bin/"
+      - "/sbin/"
+      - "/bin/"
+    searched_directories:
+      - "/home/pinting/.gemini/antigravity-cli/bin/nm"
+      - "/home/pinting/.cargo/bin/nm"
+      - "/home/pinting/.local/bin/nm"
+      - "/home/pinting/venv/bin/nm"
+      - "/usr/local/nvidia/bin/nm"
+      - "/usr/local/cuda/bin/nm"
+      - "/usr/local/sbin/nm"
+      - "/usr/local/bin/nm"
+      - "/usr/sbin/nm"
+    found: "/usr/bin/nm"
+    search_context:
+      ENV{PATH}:
+        - "/home/pinting/.gemini/antigravity-cli/bin"
+        - "/home/pinting/.cargo/bin"
+        - "/home/pinting/.local/bin"
+        - "/home/pinting/venv/bin"
+        - "/home/pinting/.local/bin"
+        - "/usr/local/nvidia/bin"
+        - "/usr/local/cuda/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/sbin"
+        - "/usr/bin"
+        - "/sbin"
+        - "/bin"
+      CMAKE_FIND_ROOT_PATH: "/usr/x86_64-w64-mingw32"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/CMakeFindBinUtils.cmake:243 (find_program)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCXXCompiler.cmake:206 (include)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "program"
+    variable: "CMAKE_OBJDUMP"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "objdump"
+    candidate_directories:
+      - "/home/pinting/.gemini/antigravity-cli/bin/"
+      - "/home/pinting/.cargo/bin/"
+      - "/home/pinting/.local/bin/"
+      - "/home/pinting/venv/bin/"
+      - "/usr/local/nvidia/bin/"
+      - "/usr/local/cuda/bin/"
+      - "/usr/local/sbin/"
+      - "/usr/local/bin/"
+      - "/usr/sbin/"
+      - "/usr/bin/"
+      - "/sbin/"
+      - "/bin/"
+    searched_directories:
+      - "/home/pinting/.gemini/antigravity-cli/bin/objdump"
+      - "/home/pinting/.cargo/bin/objdump"
+      - "/home/pinting/.local/bin/objdump"
+      - "/home/pinting/venv/bin/objdump"
+      - "/usr/local/nvidia/bin/objdump"
+      - "/usr/local/cuda/bin/objdump"
+      - "/usr/local/sbin/objdump"
+      - "/usr/local/bin/objdump"
+      - "/usr/sbin/objdump"
+    found: "/usr/bin/objdump"
+    search_context:
+      ENV{PATH}:
+        - "/home/pinting/.gemini/antigravity-cli/bin"
+        - "/home/pinting/.cargo/bin"
+        - "/home/pinting/.local/bin"
+        - "/home/pinting/venv/bin"
+        - "/home/pinting/.local/bin"
+        - "/usr/local/nvidia/bin"
+        - "/usr/local/cuda/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/sbin"
+        - "/usr/bin"
+        - "/sbin"
+        - "/bin"
+      CMAKE_FIND_ROOT_PATH: "/usr/x86_64-w64-mingw32"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/CMakeFindBinUtils.cmake:243 (find_program)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCXXCompiler.cmake:206 (include)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "program"
+    variable: "CMAKE_OBJCOPY"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "objcopy"
+    candidate_directories:
+      - "/home/pinting/.gemini/antigravity-cli/bin/"
+      - "/home/pinting/.cargo/bin/"
+      - "/home/pinting/.local/bin/"
+      - "/home/pinting/venv/bin/"
+      - "/usr/local/nvidia/bin/"
+      - "/usr/local/cuda/bin/"
+      - "/usr/local/sbin/"
+      - "/usr/local/bin/"
+      - "/usr/sbin/"
+      - "/usr/bin/"
+      - "/sbin/"
+      - "/bin/"
+    searched_directories:
+      - "/home/pinting/.gemini/antigravity-cli/bin/objcopy"
+      - "/home/pinting/.cargo/bin/objcopy"
+      - "/home/pinting/.local/bin/objcopy"
+      - "/home/pinting/venv/bin/objcopy"
+      - "/usr/local/nvidia/bin/objcopy"
+      - "/usr/local/cuda/bin/objcopy"
+      - "/usr/local/sbin/objcopy"
+      - "/usr/local/bin/objcopy"
+      - "/usr/sbin/objcopy"
+    found: "/usr/bin/objcopy"
+    search_context:
+      ENV{PATH}:
+        - "/home/pinting/.gemini/antigravity-cli/bin"
+        - "/home/pinting/.cargo/bin"
+        - "/home/pinting/.local/bin"
+        - "/home/pinting/venv/bin"
+        - "/home/pinting/.local/bin"
+        - "/usr/local/nvidia/bin"
+        - "/usr/local/cuda/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/sbin"
+        - "/usr/bin"
+        - "/sbin"
+        - "/bin"
+      CMAKE_FIND_ROOT_PATH: "/usr/x86_64-w64-mingw32"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/CMakeFindBinUtils.cmake:243 (find_program)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCXXCompiler.cmake:206 (include)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "program"
+    variable: "CMAKE_READELF"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "readelf"
+    candidate_directories:
+      - "/home/pinting/.gemini/antigravity-cli/bin/"
+      - "/home/pinting/.cargo/bin/"
+      - "/home/pinting/.local/bin/"
+      - "/home/pinting/venv/bin/"
+      - "/usr/local/nvidia/bin/"
+      - "/usr/local/cuda/bin/"
+      - "/usr/local/sbin/"
+      - "/usr/local/bin/"
+      - "/usr/sbin/"
+      - "/usr/bin/"
+      - "/sbin/"
+      - "/bin/"
+    searched_directories:
+      - "/home/pinting/.gemini/antigravity-cli/bin/readelf"
+      - "/home/pinting/.cargo/bin/readelf"
+      - "/home/pinting/.local/bin/readelf"
+      - "/home/pinting/venv/bin/readelf"
+      - "/usr/local/nvidia/bin/readelf"
+      - "/usr/local/cuda/bin/readelf"
+      - "/usr/local/sbin/readelf"
+      - "/usr/local/bin/readelf"
+      - "/usr/sbin/readelf"
+    found: "/usr/bin/readelf"
+    search_context:
+      ENV{PATH}:
+        - "/home/pinting/.gemini/antigravity-cli/bin"
+        - "/home/pinting/.cargo/bin"
+        - "/home/pinting/.local/bin"
+        - "/home/pinting/venv/bin"
+        - "/home/pinting/.local/bin"
+        - "/usr/local/nvidia/bin"
+        - "/usr/local/cuda/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/sbin"
+        - "/usr/bin"
+        - "/sbin"
+        - "/bin"
+      CMAKE_FIND_ROOT_PATH: "/usr/x86_64-w64-mingw32"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/CMakeFindBinUtils.cmake:243 (find_program)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCXXCompiler.cmake:206 (include)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "program"
+    variable: "CMAKE_DLLTOOL"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "dlltool"
+    candidate_directories:
+      - "/home/pinting/.gemini/antigravity-cli/bin/"
+      - "/home/pinting/.cargo/bin/"
+      - "/home/pinting/.local/bin/"
+      - "/home/pinting/venv/bin/"
+      - "/usr/local/nvidia/bin/"
+      - "/usr/local/cuda/bin/"
+      - "/usr/local/sbin/"
+      - "/usr/local/bin/"
+      - "/usr/sbin/"
+      - "/usr/bin/"
+      - "/sbin/"
+      - "/bin/"
+    searched_directories:
+      - "/home/pinting/.gemini/antigravity-cli/bin/dlltool"
+      - "/home/pinting/.cargo/bin/dlltool"
+      - "/home/pinting/.local/bin/dlltool"
+      - "/home/pinting/venv/bin/dlltool"
+      - "/usr/local/nvidia/bin/dlltool"
+      - "/usr/local/cuda/bin/dlltool"
+      - "/usr/local/sbin/dlltool"
+      - "/usr/local/bin/dlltool"
+      - "/usr/sbin/dlltool"
+      - "/usr/bin/dlltool"
+      - "/sbin/dlltool"
+      - "/bin/dlltool"
+    found: false
+    search_context:
+      ENV{PATH}:
+        - "/home/pinting/.gemini/antigravity-cli/bin"
+        - "/home/pinting/.cargo/bin"
+        - "/home/pinting/.local/bin"
+        - "/home/pinting/venv/bin"
+        - "/home/pinting/.local/bin"
+        - "/usr/local/nvidia/bin"
+        - "/usr/local/cuda/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/sbin"
+        - "/usr/bin"
+        - "/sbin"
+        - "/bin"
+      CMAKE_FIND_ROOT_PATH: "/usr/x86_64-w64-mingw32"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/CMakeFindBinUtils.cmake:243 (find_program)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCXXCompiler.cmake:206 (include)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "program"
+    variable: "CMAKE_ADDR2LINE"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "addr2line"
+    candidate_directories:
+      - "/home/pinting/.gemini/antigravity-cli/bin/"
+      - "/home/pinting/.cargo/bin/"
+      - "/home/pinting/.local/bin/"
+      - "/home/pinting/venv/bin/"
+      - "/usr/local/nvidia/bin/"
+      - "/usr/local/cuda/bin/"
+      - "/usr/local/sbin/"
+      - "/usr/local/bin/"
+      - "/usr/sbin/"
+      - "/usr/bin/"
+      - "/sbin/"
+      - "/bin/"
+    searched_directories:
+      - "/home/pinting/.gemini/antigravity-cli/bin/addr2line"
+      - "/home/pinting/.cargo/bin/addr2line"
+      - "/home/pinting/.local/bin/addr2line"
+      - "/home/pinting/venv/bin/addr2line"
+      - "/usr/local/nvidia/bin/addr2line"
+      - "/usr/local/cuda/bin/addr2line"
+      - "/usr/local/sbin/addr2line"
+      - "/usr/local/bin/addr2line"
+      - "/usr/sbin/addr2line"
+    found: "/usr/bin/addr2line"
+    search_context:
+      ENV{PATH}:
+        - "/home/pinting/.gemini/antigravity-cli/bin"
+        - "/home/pinting/.cargo/bin"
+        - "/home/pinting/.local/bin"
+        - "/home/pinting/venv/bin"
+        - "/home/pinting/.local/bin"
+        - "/usr/local/nvidia/bin"
+        - "/usr/local/cuda/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/sbin"
+        - "/usr/bin"
+        - "/sbin"
+        - "/bin"
+      CMAKE_FIND_ROOT_PATH: "/usr/x86_64-w64-mingw32"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/CMakeFindBinUtils.cmake:243 (find_program)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCXXCompiler.cmake:206 (include)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "program"
+    variable: "CMAKE_TAPI"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "tapi"
+    candidate_directories:
+      - "/home/pinting/.gemini/antigravity-cli/bin/"
+      - "/home/pinting/.cargo/bin/"
+      - "/home/pinting/.local/bin/"
+      - "/home/pinting/venv/bin/"
+      - "/usr/local/nvidia/bin/"
+      - "/usr/local/cuda/bin/"
+      - "/usr/local/sbin/"
+      - "/usr/local/bin/"
+      - "/usr/sbin/"
+      - "/usr/bin/"
+      - "/sbin/"
+      - "/bin/"
+    searched_directories:
+      - "/home/pinting/.gemini/antigravity-cli/bin/tapi"
+      - "/home/pinting/.cargo/bin/tapi"
+      - "/home/pinting/.local/bin/tapi"
+      - "/home/pinting/venv/bin/tapi"
+      - "/usr/local/nvidia/bin/tapi"
+      - "/usr/local/cuda/bin/tapi"
+      - "/usr/local/sbin/tapi"
+      - "/usr/local/bin/tapi"
+      - "/usr/sbin/tapi"
+      - "/usr/bin/tapi"
+      - "/sbin/tapi"
+      - "/bin/tapi"
+    found: false
+    search_context:
+      ENV{PATH}:
+        - "/home/pinting/.gemini/antigravity-cli/bin"
+        - "/home/pinting/.cargo/bin"
+        - "/home/pinting/.local/bin"
+        - "/home/pinting/venv/bin"
+        - "/home/pinting/.local/bin"
+        - "/usr/local/nvidia/bin"
+        - "/usr/local/cuda/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/sbin"
+        - "/usr/bin"
+        - "/sbin"
+        - "/bin"
+      CMAKE_FIND_ROOT_PATH: "/usr/x86_64-w64-mingw32"
+...
+
+---
+events:
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompiler.cmake:115 (find_program)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCXXCompiler.cmake:71 (_cmake_find_compiler_path)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "program"
+    variable: "CMAKE_CXX_COMPILER_WITH_PATH"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "x86_64-w64-mingw32-g++"
+    candidate_directories:
+      - "/home/pinting/.gemini/antigravity-cli/bin/"
+      - "/home/pinting/.cargo/bin/"
+      - "/home/pinting/.local/bin/"
+      - "/home/pinting/venv/bin/"
+      - "/usr/local/nvidia/bin/"
+      - "/usr/local/cuda/bin/"
+      - "/usr/local/sbin/"
+      - "/usr/local/bin/"
+      - "/usr/sbin/"
+      - "/usr/bin/"
+      - "/sbin/"
+      - "/bin/"
+    searched_directories:
+      - "/home/pinting/.gemini/antigravity-cli/bin/x86_64-w64-mingw32-g++"
+      - "/home/pinting/.cargo/bin/x86_64-w64-mingw32-g++"
+      - "/home/pinting/.local/bin/x86_64-w64-mingw32-g++"
+      - "/home/pinting/venv/bin/x86_64-w64-mingw32-g++"
+      - "/usr/local/nvidia/bin/x86_64-w64-mingw32-g++"
+      - "/usr/local/cuda/bin/x86_64-w64-mingw32-g++"
+      - "/usr/local/sbin/x86_64-w64-mingw32-g++"
+      - "/usr/local/bin/x86_64-w64-mingw32-g++"
+      - "/usr/sbin/x86_64-w64-mingw32-g++"
+    found: "/usr/bin/x86_64-w64-mingw32-g++"
+    search_context:
+      ENV{PATH}:
+        - "/home/pinting/.gemini/antigravity-cli/bin"
+        - "/home/pinting/.cargo/bin"
+        - "/home/pinting/.local/bin"
+        - "/home/pinting/venv/bin"
+        - "/home/pinting/.local/bin"
+        - "/usr/local/nvidia/bin"
+        - "/usr/local/cuda/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/sbin"
+        - "/usr/bin"
+        - "/sbin"
+        - "/bin"
+      CMAKE_INSTALL_PREFIX: "/usr/local"
+      CMAKE_FIND_ROOT_PATH: "/usr/x86_64-w64-mingw32"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:462 (find_file)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:500 (CMAKE_DETERMINE_COMPILER_ID_WRITE)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:8 (CMAKE_DETERMINE_COMPILER_ID_BUILD)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCXXCompiler.cmake:125 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "file"
+    variable: "src_in"
+    description: "Path to a file."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "CMakeCXXCompilerId.cpp.in"
+    candidate_directories:
+      - "/usr/share/cmake-4.2/Modules/"
+    found: "/usr/share/cmake-4.2/Modules/CMakeCXXCompilerId.cpp.in"
+    search_context:
+      ENV{PATH}:
+        - "/home/pinting/.gemini/antigravity-cli/bin"
+        - "/home/pinting/.cargo/bin"
+        - "/home/pinting/.local/bin"
+        - "/home/pinting/venv/bin"
+        - "/home/pinting/.local/bin"
+        - "/usr/local/nvidia/bin"
+        - "/usr/local/cuda/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/sbin"
+        - "/usr/bin"
+        - "/sbin"
+        - "/bin"
+      CMAKE_INSTALL_PREFIX: "/usr/local"
+      CMAKE_FIND_ROOT_PATH: "/usr/x86_64-w64-mingw32"
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:17 (message)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCXXCompiler.cmake:125 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:2 (project)"
+    message: |
+      Compiling the CXX compiler identification source file "CMakeCXXCompilerId.cpp" failed.
+      Compiler: /usr/bin/x86_64-w64-mingw32-g++ 
+      Build flags: 
+      Id flags:  
+      
+      The output was:
+      1
+      /tmp/ccQxxBh7.s: Assembler messages:
+      /tmp/ccQxxBh7.s:4: Error: unrecognized .section attribute: want a,d,e,o,w,x,E,G,M,R,S,T,l,? or number
+      /tmp/ccQxxBh7.s:4: Error: SHF_ALLOC isn't set for GNU_MBIND section: .rdata
+      /tmp/ccQxxBh7.s:11: Error: unrecognized .section attribute: want a,d,e,o,w,x,E,G,M,R,S,T,l,? or number
+      /tmp/ccQxxBh7.s:11: Error: SHF_ALLOC isn't set for GNU_MBIND section: .rdata
+      /tmp/ccQxxBh7.s:23: Error: unrecognized .section attribute: want a,d,e,o,w,x,E,G,M,R,S,T,l,? or number
+      /tmp/ccQxxBh7.s:23: Error: SHF_ALLOC isn't set for GNU_MBIND section: .rdata
+      /tmp/ccQxxBh7.s:31: Error: unrecognized .section attribute: want a,d,e,o,w,x,E,G,M,R,S,T,l,? or number
+      /tmp/ccQxxBh7.s:31: Error: SHF_ALLOC isn't set for GNU_MBIND section: .rdata
+      /tmp/ccQxxBh7.s:39: Error: unrecognized .section attribute: want a,d,e,o,w,x,E,G,M,R,S,T,l,? or number
+      /tmp/ccQxxBh7.s:39: Error: SHF_ALLOC isn't set for GNU_MBIND section: .rdata
+      /tmp/ccQxxBh7.s:46: Error: unknown pseudo-op: `.def'
+      /tmp/ccQxxBh7.s:46: Error: unknown pseudo-op: `.scl'
+      /tmp/ccQxxBh7.s:46: Error: Missing symbol name in directive
+      /tmp/ccQxxBh7.s:46: Error: unrecognized symbol type "32"
+      /tmp/ccQxxBh7.s:46: Error: unknown pseudo-op: `.endef'
+      /tmp/ccQxxBh7.s:49: Error: unknown pseudo-op: `.def'
+      /tmp/ccQxxBh7.s:49: Error: unknown pseudo-op: `.scl'
+      /tmp/ccQxxBh7.s:49: Error: Missing symbol name in directive
+      /tmp/ccQxxBh7.s:49: Error: unrecognized symbol type "32"
+      /tmp/ccQxxBh7.s:49: Error: unknown pseudo-op: `.endef'
+      /tmp/ccQxxBh7.s:50: Error: unknown pseudo-op: `.seh_proc'
+      /tmp/ccQxxBh7.s:54: Error: unknown pseudo-op: `.seh_pushreg'
+      /tmp/ccQxxBh7.s:56: Error: unknown pseudo-op: `.seh_setframe'
+      /tmp/ccQxxBh7.s:58: Error: unknown pseudo-op: `.seh_stackalloc'
+      /tmp/ccQxxBh7.s:59: Error: unknown pseudo-op: `.seh_endprologue'
+      /tmp/ccQxxBh7.s:109: Error: unknown pseudo-op: `.seh_endproc'
+      
+      
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:462 (find_file)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:500 (CMAKE_DETERMINE_COMPILER_ID_WRITE)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:8 (CMAKE_DETERMINE_COMPILER_ID_BUILD)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCXXCompiler.cmake:125 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "file"
+    variable: "src_in"
+    description: "Path to a file."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "CMakeCXXCompilerId.cpp.in"
+    candidate_directories:
+      - "/usr/share/cmake-4.2/Modules/"
+    found: "/usr/share/cmake-4.2/Modules/CMakeCXXCompilerId.cpp.in"
+    search_context:
+      ENV{PATH}:
+        - "/home/pinting/.gemini/antigravity-cli/bin"
+        - "/home/pinting/.cargo/bin"
+        - "/home/pinting/.local/bin"
+        - "/home/pinting/venv/bin"
+        - "/home/pinting/.local/bin"
+        - "/usr/local/nvidia/bin"
+        - "/usr/local/cuda/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/sbin"
+        - "/usr/bin"
+        - "/sbin"
+        - "/bin"
+      CMAKE_INSTALL_PREFIX: "/usr/local"
+      CMAKE_FIND_ROOT_PATH: "/usr/x86_64-w64-mingw32"
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:17 (message)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCXXCompiler.cmake:125 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:2 (project)"
+    message: |
+      Compiling the CXX compiler identification source file "CMakeCXXCompilerId.cpp" failed.
+      Compiler: /usr/bin/x86_64-w64-mingw32-g++ 
+      Build flags: 
+      Id flags: -c 
+      
+      The output was:
+      1
+      /tmp/ccanCGDp.s: Assembler messages:
+      /tmp/ccanCGDp.s:4: Error: unrecognized .section attribute: want a,d,e,o,w,x,E,G,M,R,S,T,l,? or number
+      /tmp/ccanCGDp.s:4: Error: SHF_ALLOC isn't set for GNU_MBIND section: .rdata
+      /tmp/ccanCGDp.s:11: Error: unrecognized .section attribute: want a,d,e,o,w,x,E,G,M,R,S,T,l,? or number
+      /tmp/ccanCGDp.s:11: Error: SHF_ALLOC isn't set for GNU_MBIND section: .rdata
+      /tmp/ccanCGDp.s:23: Error: unrecognized .section attribute: want a,d,e,o,w,x,E,G,M,R,S,T,l,? or number
+      /tmp/ccanCGDp.s:23: Error: SHF_ALLOC isn't set for GNU_MBIND section: .rdata
+      /tmp/ccanCGDp.s:31: Error: unrecognized .section attribute: want a,d,e,o,w,x,E,G,M,R,S,T,l,? or number
+      /tmp/ccanCGDp.s:31: Error: SHF_ALLOC isn't set for GNU_MBIND section: .rdata
+      /tmp/ccanCGDp.s:39: Error: unrecognized .section attribute: want a,d,e,o,w,x,E,G,M,R,S,T,l,? or number
+      /tmp/ccanCGDp.s:39: Error: SHF_ALLOC isn't set for GNU_MBIND section: .rdata
+      /tmp/ccanCGDp.s:46: Error: unknown pseudo-op: `.def'
+      /tmp/ccanCGDp.s:46: Error: unknown pseudo-op: `.scl'
+      /tmp/ccanCGDp.s:46: Error: Missing symbol name in directive
+      /tmp/ccanCGDp.s:46: Error: unrecognized symbol type "32"
+      /tmp/ccanCGDp.s:46: Error: unknown pseudo-op: `.endef'
+      /tmp/ccanCGDp.s:49: Error: unknown pseudo-op: `.def'
+      /tmp/ccanCGDp.s:49: Error: unknown pseudo-op: `.scl'
+      /tmp/ccanCGDp.s:49: Error: Missing symbol name in directive
+      /tmp/ccanCGDp.s:49: Error: unrecognized symbol type "32"
+      /tmp/ccanCGDp.s:49: Error: unknown pseudo-op: `.endef'
+      /tmp/ccanCGDp.s:50: Error: unknown pseudo-op: `.seh_proc'
+      /tmp/ccanCGDp.s:54: Error: unknown pseudo-op: `.seh_pushreg'
+      /tmp/ccanCGDp.s:56: Error: unknown pseudo-op: `.seh_setframe'
+      /tmp/ccanCGDp.s:58: Error: unknown pseudo-op: `.seh_stackalloc'
+      /tmp/ccanCGDp.s:59: Error: unknown pseudo-op: `.seh_endprologue'
+      /tmp/ccanCGDp.s:109: Error: unknown pseudo-op: `.seh_endproc'
+      
+      
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:462 (find_file)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:500 (CMAKE_DETERMINE_COMPILER_ID_WRITE)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:8 (CMAKE_DETERMINE_COMPILER_ID_BUILD)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCXXCompiler.cmake:125 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "file"
+    variable: "src_in"
+    description: "Path to a file."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "CMakeCXXCompilerId.cpp.in"
+    candidate_directories:
+      - "/usr/share/cmake-4.2/Modules/"
+    found: "/usr/share/cmake-4.2/Modules/CMakeCXXCompilerId.cpp.in"
+    search_context:
+      ENV{PATH}:
+        - "/home/pinting/.gemini/antigravity-cli/bin"
+        - "/home/pinting/.cargo/bin"
+        - "/home/pinting/.local/bin"
+        - "/home/pinting/venv/bin"
+        - "/home/pinting/.local/bin"
+        - "/usr/local/nvidia/bin"
+        - "/usr/local/cuda/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/sbin"
+        - "/usr/bin"
+        - "/sbin"
+        - "/bin"
+      CMAKE_INSTALL_PREFIX: "/usr/local"
+      CMAKE_FIND_ROOT_PATH: "/usr/x86_64-w64-mingw32"
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:17 (message)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCXXCompiler.cmake:125 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:2 (project)"
+    message: |
+      Compiling the CXX compiler identification source file "CMakeCXXCompilerId.cpp" failed.
+      Compiler: /usr/bin/x86_64-w64-mingw32-g++ 
+      Build flags: 
+      Id flags: --c++ 
+      
+      The output was:
+      1
+      x86_64-w64-mingw32-g++: error: unrecognized command-line option '--c++'
+      
+      
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:462 (find_file)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:500 (CMAKE_DETERMINE_COMPILER_ID_WRITE)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:8 (CMAKE_DETERMINE_COMPILER_ID_BUILD)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCXXCompiler.cmake:125 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "file"
+    variable: "src_in"
+    description: "Path to a file."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "CMakeCXXCompilerId.cpp.in"
+    candidate_directories:
+      - "/usr/share/cmake-4.2/Modules/"
+    found: "/usr/share/cmake-4.2/Modules/CMakeCXXCompilerId.cpp.in"
+    search_context:
+      ENV{PATH}:
+        - "/home/pinting/.gemini/antigravity-cli/bin"
+        - "/home/pinting/.cargo/bin"
+        - "/home/pinting/.local/bin"
+        - "/home/pinting/venv/bin"
+        - "/home/pinting/.local/bin"
+        - "/usr/local/nvidia/bin"
+        - "/usr/local/cuda/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/sbin"
+        - "/usr/bin"
+        - "/sbin"
+        - "/bin"
+      CMAKE_INSTALL_PREFIX: "/usr/local"
+      CMAKE_FIND_ROOT_PATH: "/usr/x86_64-w64-mingw32"
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:17 (message)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCXXCompiler.cmake:125 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:2 (project)"
+    message: |
+      Compiling the CXX compiler identification source file "CMakeCXXCompilerId.cpp" failed.
+      Compiler: /usr/bin/x86_64-w64-mingw32-g++ 
+      Build flags: 
+      Id flags: --ec++ 
+      
+      The output was:
+      1
+      x86_64-w64-mingw32-g++: error: unrecognized command-line option '--ec++'; did you mean '-Weffc++'?
+      
+      
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:462 (find_file)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:500 (CMAKE_DETERMINE_COMPILER_ID_WRITE)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:8 (CMAKE_DETERMINE_COMPILER_ID_BUILD)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCXXCompiler.cmake:125 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "file"
+    variable: "src_in"
+    description: "Path to a file."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "CMakeCXXCompilerId.cpp.in"
+    candidate_directories:
+      - "/usr/share/cmake-4.2/Modules/"
+    found: "/usr/share/cmake-4.2/Modules/CMakeCXXCompilerId.cpp.in"
+    search_context:
+      ENV{PATH}:
+        - "/home/pinting/.gemini/antigravity-cli/bin"
+        - "/home/pinting/.cargo/bin"
+        - "/home/pinting/.local/bin"
+        - "/home/pinting/venv/bin"
+        - "/home/pinting/.local/bin"
+        - "/usr/local/nvidia/bin"
+        - "/usr/local/cuda/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/sbin"
+        - "/usr/bin"
+        - "/sbin"
+        - "/bin"
+      CMAKE_INSTALL_PREFIX: "/usr/local"
+      CMAKE_FIND_ROOT_PATH: "/usr/x86_64-w64-mingw32"
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:17 (message)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCXXCompiler.cmake:125 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:2 (project)"
+    message: |
+      Compiling the CXX compiler identification source file "CMakeCXXCompilerId.cpp" failed.
+      Compiler: /usr/bin/x86_64-w64-mingw32-g++ 
+      Build flags: 
+      Id flags: --target=arm-arm-none-eabi;-mcpu=cortex-m3 
+      
+      The output was:
+      1
+      x86_64-w64-mingw32-g++: warning: '-mcpu=' is deprecated; use '-mtune=' or '-march=' instead
+      x86_64-w64-mingw32-g++: error: unrecognized command-line option '--target=arm-arm-none-eabi'
+      
+      
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:462 (find_file)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:500 (CMAKE_DETERMINE_COMPILER_ID_WRITE)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:8 (CMAKE_DETERMINE_COMPILER_ID_BUILD)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCXXCompiler.cmake:125 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "file"
+    variable: "src_in"
+    description: "Path to a file."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "CMakeCXXCompilerId.cpp.in"
+    candidate_directories:
+      - "/usr/share/cmake-4.2/Modules/"
+    found: "/usr/share/cmake-4.2/Modules/CMakeCXXCompilerId.cpp.in"
+    search_context:
+      ENV{PATH}:
+        - "/home/pinting/.gemini/antigravity-cli/bin"
+        - "/home/pinting/.cargo/bin"
+        - "/home/pinting/.local/bin"
+        - "/home/pinting/venv/bin"
+        - "/home/pinting/.local/bin"
+        - "/usr/local/nvidia/bin"
+        - "/usr/local/cuda/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/sbin"
+        - "/usr/bin"
+        - "/sbin"
+        - "/bin"
+      CMAKE_INSTALL_PREFIX: "/usr/local"
+      CMAKE_FIND_ROOT_PATH: "/usr/x86_64-w64-mingw32"
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:17 (message)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCXXCompiler.cmake:125 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:2 (project)"
+    message: |
+      Compiling the CXX compiler identification source file "CMakeCXXCompilerId.cpp" failed.
+      Compiler: /usr/bin/x86_64-w64-mingw32-g++ 
+      Build flags: 
+      Id flags: -c;-I__does_not_exist__ 
+      
+      The output was:
+      1
+      /tmp/cccfaN0n.s: Assembler messages:
+      /tmp/cccfaN0n.s:4: Error: unrecognized .section attribute: want a,d,e,o,w,x,E,G,M,R,S,T,l,? or number
+      /tmp/cccfaN0n.s:4: Error: SHF_ALLOC isn't set for GNU_MBIND section: .rdata
+      /tmp/cccfaN0n.s:11: Error: unrecognized .section attribute: want a,d,e,o,w,x,E,G,M,R,S,T,l,? or number
+      /tmp/cccfaN0n.s:11: Error: SHF_ALLOC isn't set for GNU_MBIND section: .rdata
+      /tmp/cccfaN0n.s:23: Error: unrecognized .section attribute: want a,d,e,o,w,x,E,G,M,R,S,T,l,? or number
+      /tmp/cccfaN0n.s:23: Error: SHF_ALLOC isn't set for GNU_MBIND section: .rdata
+      /tmp/cccfaN0n.s:31: Error: unrecognized .section attribute: want a,d,e,o,w,x,E,G,M,R,S,T,l,? or number
+      /tmp/cccfaN0n.s:31: Error: SHF_ALLOC isn't set for GNU_MBIND section: .rdata
+      /tmp/cccfaN0n.s:39: Error: unrecognized .section attribute: want a,d,e,o,w,x,E,G,M,R,S,T,l,? or number
+      /tmp/cccfaN0n.s:39: Error: SHF_ALLOC isn't set for GNU_MBIND section: .rdata
+      /tmp/cccfaN0n.s:46: Error: unknown pseudo-op: `.def'
+      /tmp/cccfaN0n.s:46: Error: unknown pseudo-op: `.scl'
+      /tmp/cccfaN0n.s:46: Error: Missing symbol name in directive
+      /tmp/cccfaN0n.s:46: Error: unrecognized symbol type "32"
+      /tmp/cccfaN0n.s:46: Error: unknown pseudo-op: `.endef'
+      /tmp/cccfaN0n.s:49: Error: unknown pseudo-op: `.def'
+      /tmp/cccfaN0n.s:49: Error: unknown pseudo-op: `.scl'
+      /tmp/cccfaN0n.s:49: Error: Missing symbol name in directive
+      /tmp/cccfaN0n.s:49: Error: unrecognized symbol type "32"
+      /tmp/cccfaN0n.s:49: Error: unknown pseudo-op: `.endef'
+      /tmp/cccfaN0n.s:50: Error: unknown pseudo-op: `.seh_proc'
+      /tmp/cccfaN0n.s:54: Error: unknown pseudo-op: `.seh_pushreg'
+      /tmp/cccfaN0n.s:56: Error: unknown pseudo-op: `.seh_setframe'
+      /tmp/cccfaN0n.s:58: Error: unknown pseudo-op: `.seh_stackalloc'
+      /tmp/cccfaN0n.s:59: Error: unknown pseudo-op: `.seh_endprologue'
+      /tmp/cccfaN0n.s:109: Error: unknown pseudo-op: `.seh_endproc'
+      
+      
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:462 (find_file)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:500 (CMAKE_DETERMINE_COMPILER_ID_WRITE)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:8 (CMAKE_DETERMINE_COMPILER_ID_BUILD)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCXXCompiler.cmake:125 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "file"
+    variable: "src_in"
+    description: "Path to a file."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "CMakeCXXCompilerId.cpp.in"
+    candidate_directories:
+      - "/usr/share/cmake-4.2/Modules/"
+    found: "/usr/share/cmake-4.2/Modules/CMakeCXXCompilerId.cpp.in"
+    search_context:
+      ENV{PATH}:
+        - "/home/pinting/.gemini/antigravity-cli/bin"
+        - "/home/pinting/.cargo/bin"
+        - "/home/pinting/.local/bin"
+        - "/home/pinting/venv/bin"
+        - "/home/pinting/.local/bin"
+        - "/usr/local/nvidia/bin"
+        - "/usr/local/cuda/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/sbin"
+        - "/usr/bin"
+        - "/sbin"
+        - "/bin"
+      CMAKE_INSTALL_PREFIX: "/usr/local"
+      CMAKE_FIND_ROOT_PATH: "/usr/x86_64-w64-mingw32"
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:17 (message)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCXXCompiler.cmake:125 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:2 (project)"
+    message: |
+      Compiling the CXX compiler identification source file "CMakeCXXCompilerId.cpp" failed.
+      Compiler: /usr/bin/x86_64-w64-mingw32-g++ 
+      Build flags: 
+      Id flags:  
+      
+      The output was:
+      1
+      /tmp/cc1ybkNB.s: Assembler messages:
+      /tmp/cc1ybkNB.s:4: Error: unrecognized .section attribute: want a,d,e,o,w,x,E,G,M,R,S,T,l,? or number
+      /tmp/cc1ybkNB.s:4: Error: SHF_ALLOC isn't set for GNU_MBIND section: .rdata
+      /tmp/cc1ybkNB.s:11: Error: unrecognized .section attribute: want a,d,e,o,w,x,E,G,M,R,S,T,l,? or number
+      /tmp/cc1ybkNB.s:11: Error: SHF_ALLOC isn't set for GNU_MBIND section: .rdata
+      /tmp/cc1ybkNB.s:23: Error: unrecognized .section attribute: want a,d,e,o,w,x,E,G,M,R,S,T,l,? or number
+      /tmp/cc1ybkNB.s:23: Error: SHF_ALLOC isn't set for GNU_MBIND section: .rdata
+      /tmp/cc1ybkNB.s:31: Error: unrecognized .section attribute: want a,d,e,o,w,x,E,G,M,R,S,T,l,? or number
+      /tmp/cc1ybkNB.s:31: Error: SHF_ALLOC isn't set for GNU_MBIND section: .rdata
+      /tmp/cc1ybkNB.s:39: Error: unrecognized .section attribute: want a,d,e,o,w,x,E,G,M,R,S,T,l,? or number
+      /tmp/cc1ybkNB.s:39: Error: SHF_ALLOC isn't set for GNU_MBIND section: .rdata
+      /tmp/cc1ybkNB.s:46: Error: unknown pseudo-op: `.def'
+      /tmp/cc1ybkNB.s:46: Error: unknown pseudo-op: `.scl'
+      /tmp/cc1ybkNB.s:46: Error: Missing symbol name in directive
+      /tmp/cc1ybkNB.s:46: Error: unrecognized symbol type "32"
+      /tmp/cc1ybkNB.s:46: Error: unknown pseudo-op: `.endef'
+      /tmp/cc1ybkNB.s:49: Error: unknown pseudo-op: `.def'
+      /tmp/cc1ybkNB.s:49: Error: unknown pseudo-op: `.scl'
+      /tmp/cc1ybkNB.s:49: Error: Missing symbol name in directive
+      /tmp/cc1ybkNB.s:49: Error: unrecognized symbol type "32"
+      /tmp/cc1ybkNB.s:49: Error: unknown pseudo-op: `.endef'
+      /tmp/cc1ybkNB.s:50: Error: unknown pseudo-op: `.seh_proc'
+      /tmp/cc1ybkNB.s:54: Error: unknown pseudo-op: `.seh_pushreg'
+      /tmp/cc1ybkNB.s:56: Error: unknown pseudo-op: `.seh_setframe'
+      /tmp/cc1ybkNB.s:58: Error: unknown pseudo-op: `.seh_stackalloc'
+      /tmp/cc1ybkNB.s:59: Error: unknown pseudo-op: `.seh_endprologue'
+      /tmp/cc1ybkNB.s:109: Error: unknown pseudo-op: `.seh_endproc'
+      
+      
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:462 (find_file)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:500 (CMAKE_DETERMINE_COMPILER_ID_WRITE)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:8 (CMAKE_DETERMINE_COMPILER_ID_BUILD)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCXXCompiler.cmake:125 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "file"
+    variable: "src_in"
+    description: "Path to a file."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "CMakeCXXCompilerId.cpp.in"
+    candidate_directories:
+      - "/usr/share/cmake-4.2/Modules/"
+    found: "/usr/share/cmake-4.2/Modules/CMakeCXXCompilerId.cpp.in"
+    search_context:
+      ENV{PATH}:
+        - "/home/pinting/.gemini/antigravity-cli/bin"
+        - "/home/pinting/.cargo/bin"
+        - "/home/pinting/.local/bin"
+        - "/home/pinting/venv/bin"
+        - "/home/pinting/.local/bin"
+        - "/usr/local/nvidia/bin"
+        - "/usr/local/cuda/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/sbin"
+        - "/usr/bin"
+        - "/sbin"
+        - "/bin"
+      CMAKE_INSTALL_PREFIX: "/usr/local"
+      CMAKE_FIND_ROOT_PATH: "/usr/x86_64-w64-mingw32"
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:17 (message)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCXXCompiler.cmake:125 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:2 (project)"
+    message: |
+      Compiling the CXX compiler identification source file "CMakeCXXCompilerId.cpp" failed.
+      Compiler: /usr/bin/x86_64-w64-mingw32-g++ 
+      Build flags: 
+      Id flags: -c 
+      
+      The output was:
+      1
+      /tmp/ccWvCgUF.s: Assembler messages:
+      /tmp/ccWvCgUF.s:4: Error: unrecognized .section attribute: want a,d,e,o,w,x,E,G,M,R,S,T,l,? or number
+      /tmp/ccWvCgUF.s:4: Error: SHF_ALLOC isn't set for GNU_MBIND section: .rdata
+      /tmp/ccWvCgUF.s:11: Error: unrecognized .section attribute: want a,d,e,o,w,x,E,G,M,R,S,T,l,? or number
+      /tmp/ccWvCgUF.s:11: Error: SHF_ALLOC isn't set for GNU_MBIND section: .rdata
+      /tmp/ccWvCgUF.s:23: Error: unrecognized .section attribute: want a,d,e,o,w,x,E,G,M,R,S,T,l,? or number
+      /tmp/ccWvCgUF.s:23: Error: SHF_ALLOC isn't set for GNU_MBIND section: .rdata
+      /tmp/ccWvCgUF.s:31: Error: unrecognized .section attribute: want a,d,e,o,w,x,E,G,M,R,S,T,l,? or number
+      /tmp/ccWvCgUF.s:31: Error: SHF_ALLOC isn't set for GNU_MBIND section: .rdata
+      /tmp/ccWvCgUF.s:39: Error: unrecognized .section attribute: want a,d,e,o,w,x,E,G,M,R,S,T,l,? or number
+      /tmp/ccWvCgUF.s:39: Error: SHF_ALLOC isn't set for GNU_MBIND section: .rdata
+      /tmp/ccWvCgUF.s:46: Error: unknown pseudo-op: `.def'
+      /tmp/ccWvCgUF.s:46: Error: unknown pseudo-op: `.scl'
+      /tmp/ccWvCgUF.s:46: Error: Missing symbol name in directive
+      /tmp/ccWvCgUF.s:46: Error: unrecognized symbol type "32"
+      /tmp/ccWvCgUF.s:46: Error: unknown pseudo-op: `.endef'
+      /tmp/ccWvCgUF.s:49: Error: unknown pseudo-op: `.def'
+      /tmp/ccWvCgUF.s:49: Error: unknown pseudo-op: `.scl'
+      /tmp/ccWvCgUF.s:49: Error: Missing symbol name in directive
+      /tmp/ccWvCgUF.s:49: Error: unrecognized symbol type "32"
+      /tmp/ccWvCgUF.s:49: Error: unknown pseudo-op: `.endef'
+      /tmp/ccWvCgUF.s:50: Error: unknown pseudo-op: `.seh_proc'
+      /tmp/ccWvCgUF.s:54: Error: unknown pseudo-op: `.seh_pushreg'
+      /tmp/ccWvCgUF.s:56: Error: unknown pseudo-op: `.seh_setframe'
+      /tmp/ccWvCgUF.s:58: Error: unknown pseudo-op: `.seh_stackalloc'
+      /tmp/ccWvCgUF.s:59: Error: unknown pseudo-op: `.seh_endprologue'
+      /tmp/ccWvCgUF.s:109: Error: unknown pseudo-op: `.seh_endproc'
+      
+      
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:462 (find_file)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:500 (CMAKE_DETERMINE_COMPILER_ID_WRITE)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:8 (CMAKE_DETERMINE_COMPILER_ID_BUILD)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCXXCompiler.cmake:125 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "file"
+    variable: "src_in"
+    description: "Path to a file."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "CMakeCXXCompilerId.cpp.in"
+    candidate_directories:
+      - "/usr/share/cmake-4.2/Modules/"
+    found: "/usr/share/cmake-4.2/Modules/CMakeCXXCompilerId.cpp.in"
+    search_context:
+      ENV{PATH}:
+        - "/home/pinting/.gemini/antigravity-cli/bin"
+        - "/home/pinting/.cargo/bin"
+        - "/home/pinting/.local/bin"
+        - "/home/pinting/venv/bin"
+        - "/home/pinting/.local/bin"
+        - "/usr/local/nvidia/bin"
+        - "/usr/local/cuda/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/sbin"
+        - "/usr/bin"
+        - "/sbin"
+        - "/bin"
+      CMAKE_INSTALL_PREFIX: "/usr/local"
+      CMAKE_FIND_ROOT_PATH: "/usr/x86_64-w64-mingw32"
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:17 (message)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCXXCompiler.cmake:125 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:2 (project)"
+    message: |
+      Compiling the CXX compiler identification source file "CMakeCXXCompilerId.cpp" failed.
+      Compiler: /usr/bin/x86_64-w64-mingw32-g++ 
+      Build flags: 
+      Id flags: --c++ 
+      
+      The output was:
+      1
+      x86_64-w64-mingw32-g++: error: unrecognized command-line option '--c++'
+      
+      
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:462 (find_file)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:500 (CMAKE_DETERMINE_COMPILER_ID_WRITE)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:8 (CMAKE_DETERMINE_COMPILER_ID_BUILD)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCXXCompiler.cmake:125 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "file"
+    variable: "src_in"
+    description: "Path to a file."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "CMakeCXXCompilerId.cpp.in"
+    candidate_directories:
+      - "/usr/share/cmake-4.2/Modules/"
+    found: "/usr/share/cmake-4.2/Modules/CMakeCXXCompilerId.cpp.in"
+    search_context:
+      ENV{PATH}:
+        - "/home/pinting/.gemini/antigravity-cli/bin"
+        - "/home/pinting/.cargo/bin"
+        - "/home/pinting/.local/bin"
+        - "/home/pinting/venv/bin"
+        - "/home/pinting/.local/bin"
+        - "/usr/local/nvidia/bin"
+        - "/usr/local/cuda/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/sbin"
+        - "/usr/bin"
+        - "/sbin"
+        - "/bin"
+      CMAKE_INSTALL_PREFIX: "/usr/local"
+      CMAKE_FIND_ROOT_PATH: "/usr/x86_64-w64-mingw32"
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:17 (message)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCXXCompiler.cmake:125 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:2 (project)"
+    message: |
+      Compiling the CXX compiler identification source file "CMakeCXXCompilerId.cpp" failed.
+      Compiler: /usr/bin/x86_64-w64-mingw32-g++ 
+      Build flags: 
+      Id flags: --ec++ 
+      
+      The output was:
+      1
+      x86_64-w64-mingw32-g++: error: unrecognized command-line option '--ec++'; did you mean '-Weffc++'?
+      
+      
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:462 (find_file)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:500 (CMAKE_DETERMINE_COMPILER_ID_WRITE)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:8 (CMAKE_DETERMINE_COMPILER_ID_BUILD)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCXXCompiler.cmake:125 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "file"
+    variable: "src_in"
+    description: "Path to a file."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "CMakeCXXCompilerId.cpp.in"
+    candidate_directories:
+      - "/usr/share/cmake-4.2/Modules/"
+    found: "/usr/share/cmake-4.2/Modules/CMakeCXXCompilerId.cpp.in"
+    search_context:
+      ENV{PATH}:
+        - "/home/pinting/.gemini/antigravity-cli/bin"
+        - "/home/pinting/.cargo/bin"
+        - "/home/pinting/.local/bin"
+        - "/home/pinting/venv/bin"
+        - "/home/pinting/.local/bin"
+        - "/usr/local/nvidia/bin"
+        - "/usr/local/cuda/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/sbin"
+        - "/usr/bin"
+        - "/sbin"
+        - "/bin"
+      CMAKE_INSTALL_PREFIX: "/usr/local"
+      CMAKE_FIND_ROOT_PATH: "/usr/x86_64-w64-mingw32"
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:17 (message)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCXXCompiler.cmake:125 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:2 (project)"
+    message: |
+      Compiling the CXX compiler identification source file "CMakeCXXCompilerId.cpp" failed.
+      Compiler: /usr/bin/x86_64-w64-mingw32-g++ 
+      Build flags: 
+      Id flags: --target=arm-arm-none-eabi;-mcpu=cortex-m3 
+      
+      The output was:
+      1
+      x86_64-w64-mingw32-g++: warning: '-mcpu=' is deprecated; use '-mtune=' or '-march=' instead
+      x86_64-w64-mingw32-g++: error: unrecognized command-line option '--target=arm-arm-none-eabi'
+      
+      
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:462 (find_file)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:500 (CMAKE_DETERMINE_COMPILER_ID_WRITE)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:8 (CMAKE_DETERMINE_COMPILER_ID_BUILD)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCXXCompiler.cmake:125 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "file"
+    variable: "src_in"
+    description: "Path to a file."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "CMakeCXXCompilerId.cpp.in"
+    candidate_directories:
+      - "/usr/share/cmake-4.2/Modules/"
+    found: "/usr/share/cmake-4.2/Modules/CMakeCXXCompilerId.cpp.in"
+    search_context:
+      ENV{PATH}:
+        - "/home/pinting/.gemini/antigravity-cli/bin"
+        - "/home/pinting/.cargo/bin"
+        - "/home/pinting/.local/bin"
+        - "/home/pinting/venv/bin"
+        - "/home/pinting/.local/bin"
+        - "/usr/local/nvidia/bin"
+        - "/usr/local/cuda/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/sbin"
+        - "/usr/bin"
+        - "/sbin"
+        - "/bin"
+      CMAKE_INSTALL_PREFIX: "/usr/local"
+      CMAKE_FIND_ROOT_PATH: "/usr/x86_64-w64-mingw32"
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:17 (message)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCXXCompiler.cmake:125 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:2 (project)"
+    message: |
+      Compiling the CXX compiler identification source file "CMakeCXXCompilerId.cpp" failed.
+      Compiler: /usr/bin/x86_64-w64-mingw32-g++ 
+      Build flags: 
+      Id flags: -c;-I__does_not_exist__ 
+      
+      The output was:
+      1
+      /tmp/ccogijwl.s: Assembler messages:
+      /tmp/ccogijwl.s:4: Error: unrecognized .section attribute: want a,d,e,o,w,x,E,G,M,R,S,T,l,? or number
+      /tmp/ccogijwl.s:4: Error: SHF_ALLOC isn't set for GNU_MBIND section: .rdata
+      /tmp/ccogijwl.s:11: Error: unrecognized .section attribute: want a,d,e,o,w,x,E,G,M,R,S,T,l,? or number
+      /tmp/ccogijwl.s:11: Error: SHF_ALLOC isn't set for GNU_MBIND section: .rdata
+      /tmp/ccogijwl.s:23: Error: unrecognized .section attribute: want a,d,e,o,w,x,E,G,M,R,S,T,l,? or number
+      /tmp/ccogijwl.s:23: Error: SHF_ALLOC isn't set for GNU_MBIND section: .rdata
+      /tmp/ccogijwl.s:31: Error: unrecognized .section attribute: want a,d,e,o,w,x,E,G,M,R,S,T,l,? or number
+      /tmp/ccogijwl.s:31: Error: SHF_ALLOC isn't set for GNU_MBIND section: .rdata
+      /tmp/ccogijwl.s:39: Error: unrecognized .section attribute: want a,d,e,o,w,x,E,G,M,R,S,T,l,? or number
+      /tmp/ccogijwl.s:39: Error: SHF_ALLOC isn't set for GNU_MBIND section: .rdata
+      /tmp/ccogijwl.s:46: Error: unknown pseudo-op: `.def'
+      /tmp/ccogijwl.s:46: Error: unknown pseudo-op: `.scl'
+      /tmp/ccogijwl.s:46: Error: Missing symbol name in directive
+      /tmp/ccogijwl.s:46: Error: unrecognized symbol type "32"
+      /tmp/ccogijwl.s:46: Error: unknown pseudo-op: `.endef'
+      /tmp/ccogijwl.s:49: Error: unknown pseudo-op: `.def'
+      /tmp/ccogijwl.s:49: Error: unknown pseudo-op: `.scl'
+      /tmp/ccogijwl.s:49: Error: Missing symbol name in directive
+      /tmp/ccogijwl.s:49: Error: unrecognized symbol type "32"
+      /tmp/ccogijwl.s:49: Error: unknown pseudo-op: `.endef'
+      /tmp/ccogijwl.s:50: Error: unknown pseudo-op: `.seh_proc'
+      /tmp/ccogijwl.s:54: Error: unknown pseudo-op: `.seh_pushreg'
+      /tmp/ccogijwl.s:56: Error: unknown pseudo-op: `.seh_setframe'
+      /tmp/ccogijwl.s:58: Error: unknown pseudo-op: `.seh_stackalloc'
+      /tmp/ccogijwl.s:59: Error: unknown pseudo-op: `.seh_endprologue'
+      /tmp/ccogijwl.s:109: Error: unknown pseudo-op: `.seh_endproc'
+      
+      
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:1303 (message)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:86 (CMAKE_DETERMINE_COMPILER_ID_VENDOR)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCXXCompiler.cmake:125 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:2 (project)"
+    message: |
+      Checking whether the CXX compiler is IAR using "" did not match "IAR .+ Compiler":
+      x86_64-w64-mingw32-g++: fatal error: no input files
+      compilation terminated.
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:1303 (message)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:86 (CMAKE_DETERMINE_COMPILER_ID_VENDOR)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCXXCompiler.cmake:125 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:2 (project)"
+    message: |
+      Checking whether the CXX compiler is IAR using "" did not match "IAR .+ Compiler":
+      x86_64-w64-mingw32-g++: fatal error: no input files
+      compilation terminated.
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerABI.cmake:83 (try_compile)"
+      - "/usr/share/cmake-4.2/Modules/CMakeTestCXXCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
+      - "CMakeLists.txt:2 (project)"
+    checks:
+      - "Detecting CXX compiler ABI info"
+    directories:
+      source: "/home/pinting/repos/InGameTranslator/src/clientdx/build-win/CMakeFiles/CMakeScratch/TryCompile-ENQXrV"
+      binary: "/home/pinting/repos/InGameTranslator/src/clientdx/build-win/CMakeFiles/CMakeScratch/TryCompile-ENQXrV"
+    cmakeVariables:
+      CMAKE_CXX_FLAGS: ""
+      CMAKE_CXX_FLAGS_DEBUG: ""
+      CMAKE_CXX_SCAN_FOR_MODULES: "OFF"
+      CMAKE_EXE_LINKER_FLAGS: ""
+    buildResult:
+      variable: "CMAKE_CXX_ABI_COMPILED"
+      cached: true
+      stdout: |
+        Change Dir: '/home/pinting/repos/InGameTranslator/src/clientdx/build-win/CMakeFiles/CMakeScratch/TryCompile-ENQXrV'
+        
+        Run Build Command(s): /usr/bin/ninja -v cmTC_03623
+        [1/2] /usr/bin/x86_64-w64-mingw32-g++    -o CMakeFiles/cmTC_03623.dir/CMakeCXXCompilerABI.cpp.obj -c /usr/share/cmake-4.2/Modules/CMakeCXXCompilerABI.cpp
+        FAILED: [code=1] CMakeFiles/cmTC_03623.dir/CMakeCXXCompilerABI.cpp.obj 
+        /usr/bin/x86_64-w64-mingw32-g++    -o CMakeFiles/cmTC_03623.dir/CMakeCXXCompilerABI.cpp.obj -c /usr/share/cmake-4.2/Modules/CMakeCXXCompilerABI.cpp
+        /tmp/ccLWorTm.s: Assembler messages:
+        /tmp/ccLWorTm.s:3: Error: unrecognized .section attribute: want a,d,e,o,w,x,E,G,M,R,S,T,l,? or number
+        /tmp/ccLWorTm.s:3: Error: SHF_ALLOC isn't set for GNU_MBIND section: .rdata
+        /tmp/ccLWorTm.s:48: Error: unknown pseudo-op: `.def'
+        /tmp/ccLWorTm.s:48: Error: unknown pseudo-op: `.scl'
+        /tmp/ccLWorTm.s:48: Error: Missing symbol name in directive
+        /tmp/ccLWorTm.s:48: Error: unrecognized symbol type "32"
+        /tmp/ccLWorTm.s:48: Error: unknown pseudo-op: `.endef'
+        /tmp/ccLWorTm.s:51: Error: unknown pseudo-op: `.def'
+        /tmp/ccLWorTm.s:51: Error: unknown pseudo-op: `.scl'
+        /tmp/ccLWorTm.s:51: Error: Missing symbol name in directive
+        /tmp/ccLWorTm.s:51: Error: unrecognized symbol type "32"
+        /tmp/ccLWorTm.s:51: Error: unknown pseudo-op: `.endef'
+        /tmp/ccLWorTm.s:52: Error: unknown pseudo-op: `.seh_proc'
+        /tmp/ccLWorTm.s:56: Error: unknown pseudo-op: `.seh_pushreg'
+        /tmp/ccLWorTm.s:58: Error: unknown pseudo-op: `.seh_setframe'
+        /tmp/ccLWorTm.s:60: Error: unknown pseudo-op: `.seh_stackalloc'
+        /tmp/ccLWorTm.s:61: Error: unknown pseudo-op: `.seh_endprologue'
+        /tmp/ccLWorTm.s:97: Error: unknown pseudo-op: `.seh_endproc'
+        ninja: build stopped: subcommand failed.
+        
+      exitCode: 1
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/CMakeTestCXXCompiler.cmake:56 (try_compile)"
+      - "CMakeLists.txt:2 (project)"
+    checks:
+      - "Check for working CXX compiler: /usr/bin/x86_64-w64-mingw32-g++"
+    directories:
+      source: "/home/pinting/repos/InGameTranslator/src/clientdx/build-win/CMakeFiles/CMakeScratch/TryCompile-on5VMm"
+      binary: "/home/pinting/repos/InGameTranslator/src/clientdx/build-win/CMakeFiles/CMakeScratch/TryCompile-on5VMm"
+    cmakeVariables:
+      CMAKE_CXX_FLAGS: ""
+      CMAKE_CXX_FLAGS_DEBUG: ""
+      CMAKE_CXX_SCAN_FOR_MODULES: "OFF"
+      CMAKE_EXE_LINKER_FLAGS: ""
+    buildResult:
+      variable: "CMAKE_CXX_COMPILER_WORKS"
+      cached: true
+      stdout: |
+        Change Dir: '/home/pinting/repos/InGameTranslator/src/clientdx/build-win/CMakeFiles/CMakeScratch/TryCompile-on5VMm'
+        
+        Run Build Command(s): /usr/bin/ninja -v cmTC_93411
+        [1/2] /usr/bin/x86_64-w64-mingw32-g++    -o CMakeFiles/cmTC_93411.dir/testCXXCompiler.cxx.obj -c /home/pinting/repos/InGameTranslator/src/clientdx/build-win/CMakeFiles/CMakeScratch/TryCompile-on5VMm/testCXXCompiler.cxx
+        FAILED: [code=1] CMakeFiles/cmTC_93411.dir/testCXXCompiler.cxx.obj 
+        /usr/bin/x86_64-w64-mingw32-g++    -o CMakeFiles/cmTC_93411.dir/testCXXCompiler.cxx.obj -c /home/pinting/repos/InGameTranslator/src/clientdx/build-win/CMakeFiles/CMakeScratch/TryCompile-on5VMm/testCXXCompiler.cxx
+        /tmp/ccxeKepY.s: Assembler messages:
+        /tmp/ccxeKepY.s:3: Error: unknown pseudo-op: `.def'
+        /tmp/ccxeKepY.s:3: Error: unknown pseudo-op: `.scl'
+        /tmp/ccxeKepY.s:3: Error: Missing symbol name in directive
+        /tmp/ccxeKepY.s:3: Error: unrecognized symbol type "32"
+        /tmp/ccxeKepY.s:3: Error: unknown pseudo-op: `.endef'
+        /tmp/ccxeKepY.s:5: Error: unknown pseudo-op: `.def'
+        /tmp/ccxeKepY.s:5: Error: unknown pseudo-op: `.scl'
+        /tmp/ccxeKepY.s:5: Error: Missing symbol name in directive
+        /tmp/ccxeKepY.s:5: Error: unrecognized symbol type "32"
+        /tmp/ccxeKepY.s:5: Error: unknown pseudo-op: `.endef'
+        /tmp/ccxeKepY.s:6: Error: unknown pseudo-op: `.seh_proc'
+        /tmp/ccxeKepY.s:10: Error: unknown pseudo-op: `.seh_pushreg'
+        /tmp/ccxeKepY.s:12: Error: unknown pseudo-op: `.seh_setframe'
+        /tmp/ccxeKepY.s:14: Error: unknown pseudo-op: `.seh_stackalloc'
+        /tmp/ccxeKepY.s:15: Error: unknown pseudo-op: `.seh_endprologue'
+        /tmp/ccxeKepY.s:21: Error: unknown pseudo-op: `.seh_endproc'
+        ninja: build stopped: subcommand failed.
+        
+      exitCode: 1
+...
+
+---
+events:
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompiler.cmake:115 (find_program)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCXXCompiler.cmake:71 (_cmake_find_compiler_path)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "program"
+    variable: "CMAKE_CXX_COMPILER_WITH_PATH"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "x86_64-w64-mingw32-g++"
+    candidate_directories:
+      - "/home/pinting/.gemini/antigravity-cli/bin/"
+      - "/home/pinting/.cargo/bin/"
+      - "/home/pinting/.local/bin/"
+      - "/home/pinting/venv/bin/"
+      - "/usr/local/nvidia/bin/"
+      - "/usr/local/cuda/bin/"
+      - "/usr/local/sbin/"
+      - "/usr/local/bin/"
+      - "/usr/sbin/"
+      - "/usr/bin/"
+      - "/sbin/"
+      - "/bin/"
+    searched_directories:
+      - "/home/pinting/.gemini/antigravity-cli/bin/x86_64-w64-mingw32-g++"
+      - "/home/pinting/.cargo/bin/x86_64-w64-mingw32-g++"
+      - "/home/pinting/.local/bin/x86_64-w64-mingw32-g++"
+      - "/home/pinting/venv/bin/x86_64-w64-mingw32-g++"
+      - "/usr/local/nvidia/bin/x86_64-w64-mingw32-g++"
+      - "/usr/local/cuda/bin/x86_64-w64-mingw32-g++"
+      - "/usr/local/sbin/x86_64-w64-mingw32-g++"
+      - "/usr/local/bin/x86_64-w64-mingw32-g++"
+      - "/usr/sbin/x86_64-w64-mingw32-g++"
+    found: "/usr/bin/x86_64-w64-mingw32-g++"
+    search_context:
+      ENV{PATH}:
+        - "/home/pinting/.gemini/antigravity-cli/bin"
+        - "/home/pinting/.cargo/bin"
+        - "/home/pinting/.local/bin"
+        - "/home/pinting/venv/bin"
+        - "/home/pinting/.local/bin"
+        - "/usr/local/nvidia/bin"
+        - "/usr/local/cuda/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/sbin"
+        - "/usr/bin"
+        - "/sbin"
+        - "/bin"
+      CMAKE_INSTALL_PREFIX: "/usr/local"
+      CMAKE_FIND_ROOT_PATH: "/usr/x86_64-w64-mingw32"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:462 (find_file)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:500 (CMAKE_DETERMINE_COMPILER_ID_WRITE)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:8 (CMAKE_DETERMINE_COMPILER_ID_BUILD)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCXXCompiler.cmake:125 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "file"
+    variable: "src_in"
+    description: "Path to a file."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "CMakeCXXCompilerId.cpp.in"
+    candidate_directories:
+      - "/usr/share/cmake-4.2/Modules/"
+    found: "/usr/share/cmake-4.2/Modules/CMakeCXXCompilerId.cpp.in"
+    search_context:
+      ENV{PATH}:
+        - "/home/pinting/.gemini/antigravity-cli/bin"
+        - "/home/pinting/.cargo/bin"
+        - "/home/pinting/.local/bin"
+        - "/home/pinting/venv/bin"
+        - "/home/pinting/.local/bin"
+        - "/usr/local/nvidia/bin"
+        - "/usr/local/cuda/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/sbin"
+        - "/usr/bin"
+        - "/sbin"
+        - "/bin"
+      CMAKE_INSTALL_PREFIX: "/usr/local"
+      CMAKE_FIND_ROOT_PATH: "/usr/x86_64-w64-mingw32"
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:17 (message)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCXXCompiler.cmake:125 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:2 (project)"
+    message: |
+      Compiling the CXX compiler identification source file "CMakeCXXCompilerId.cpp" succeeded.
+      Compiler: /usr/bin/x86_64-w64-mingw32-g++ 
+      Build flags: 
+      Id flags:  
+      
+      The output was:
+      0
+      
+      
+      Compilation of the CXX compiler identification source "CMakeCXXCompilerId.cpp" produced "a.exe"
+      
+      The CXX compiler identification is GNU, found in:
+        /home/pinting/repos/InGameTranslator/src/clientdx/build-win/CMakeFiles/4.2.3/CompilerIdCXX/a.exe
+      
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/CMakeFindBinUtils.cmake:243 (find_program)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCXXCompiler.cmake:206 (include)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "program"
+    variable: "CMAKE_DLLTOOL"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "x86_64-w64-mingw32-dlltool"
+      - "dlltool"
+    candidate_directories:
+      - "/usr/bin/"
+      - "/home/pinting/.gemini/antigravity-cli/bin/"
+      - "/home/pinting/.cargo/bin/"
+      - "/home/pinting/.local/bin/"
+      - "/home/pinting/venv/bin/"
+      - "/usr/local/nvidia/bin/"
+      - "/usr/local/cuda/bin/"
+      - "/usr/local/sbin/"
+      - "/usr/local/bin/"
+      - "/usr/sbin/"
+      - "/sbin/"
+      - "/bin/"
+    found: "/usr/bin/x86_64-w64-mingw32-dlltool"
+    search_context:
+      ENV{PATH}:
+        - "/home/pinting/.gemini/antigravity-cli/bin"
+        - "/home/pinting/.cargo/bin"
+        - "/home/pinting/.local/bin"
+        - "/home/pinting/venv/bin"
+        - "/home/pinting/.local/bin"
+        - "/usr/local/nvidia/bin"
+        - "/usr/local/cuda/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/sbin"
+        - "/usr/bin"
+        - "/sbin"
+        - "/bin"
+      CMAKE_INSTALL_PREFIX: "/usr/local"
+      CMAKE_FIND_ROOT_PATH: "/usr/x86_64-w64-mingw32"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/Compiler/GNU-FindBinUtils.cmake:18 (find_program)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCXXCompiler.cmake:207 (include)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "program"
+    variable: "CMAKE_CXX_COMPILER_AR"
+    description: "A wrapper around 'ar' adding the appropriate '--plugin' option for the GCC compiler"
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "x86_64-w64-mingw32-gcc-ar-13.0"
+      - "x86_64-w64-mingw32-gcc-ar-13"
+      - "x86_64-w64-mingw32-gcc-ar13"
+      - "x86_64-w64-mingw32-gcc-ar"
+    candidate_directories:
+      - "/usr/bin/"
+      - "/home/pinting/.gemini/antigravity-cli/bin/"
+      - "/home/pinting/.cargo/bin/"
+      - "/home/pinting/.local/bin/"
+      - "/home/pinting/venv/bin/"
+      - "/usr/local/nvidia/bin/"
+      - "/usr/local/cuda/bin/"
+      - "/usr/local/sbin/"
+      - "/usr/local/bin/"
+      - "/usr/sbin/"
+      - "/sbin/"
+      - "/bin/"
+    searched_directories:
+      - "/usr/bin/x86_64-w64-mingw32-gcc-ar-13.0"
+      - "/home/pinting/.gemini/antigravity-cli/bin/x86_64-w64-mingw32-gcc-ar-13.0"
+      - "/home/pinting/.cargo/bin/x86_64-w64-mingw32-gcc-ar-13.0"
+      - "/home/pinting/.local/bin/x86_64-w64-mingw32-gcc-ar-13.0"
+      - "/home/pinting/venv/bin/x86_64-w64-mingw32-gcc-ar-13.0"
+      - "/usr/local/nvidia/bin/x86_64-w64-mingw32-gcc-ar-13.0"
+      - "/usr/local/cuda/bin/x86_64-w64-mingw32-gcc-ar-13.0"
+      - "/usr/local/sbin/x86_64-w64-mingw32-gcc-ar-13.0"
+      - "/usr/local/bin/x86_64-w64-mingw32-gcc-ar-13.0"
+      - "/usr/sbin/x86_64-w64-mingw32-gcc-ar-13.0"
+      - "/sbin/x86_64-w64-mingw32-gcc-ar-13.0"
+      - "/bin/x86_64-w64-mingw32-gcc-ar-13.0"
+      - "/usr/bin/x86_64-w64-mingw32-gcc-ar-13"
+      - "/home/pinting/.gemini/antigravity-cli/bin/x86_64-w64-mingw32-gcc-ar-13"
+      - "/home/pinting/.cargo/bin/x86_64-w64-mingw32-gcc-ar-13"
+      - "/home/pinting/.local/bin/x86_64-w64-mingw32-gcc-ar-13"
+      - "/home/pinting/venv/bin/x86_64-w64-mingw32-gcc-ar-13"
+      - "/usr/local/nvidia/bin/x86_64-w64-mingw32-gcc-ar-13"
+      - "/usr/local/cuda/bin/x86_64-w64-mingw32-gcc-ar-13"
+      - "/usr/local/sbin/x86_64-w64-mingw32-gcc-ar-13"
+      - "/usr/local/bin/x86_64-w64-mingw32-gcc-ar-13"
+      - "/usr/sbin/x86_64-w64-mingw32-gcc-ar-13"
+      - "/sbin/x86_64-w64-mingw32-gcc-ar-13"
+      - "/bin/x86_64-w64-mingw32-gcc-ar-13"
+      - "/usr/bin/x86_64-w64-mingw32-gcc-ar13"
+      - "/home/pinting/.gemini/antigravity-cli/bin/x86_64-w64-mingw32-gcc-ar13"
+      - "/home/pinting/.cargo/bin/x86_64-w64-mingw32-gcc-ar13"
+      - "/home/pinting/.local/bin/x86_64-w64-mingw32-gcc-ar13"
+      - "/home/pinting/venv/bin/x86_64-w64-mingw32-gcc-ar13"
+      - "/usr/local/nvidia/bin/x86_64-w64-mingw32-gcc-ar13"
+      - "/usr/local/cuda/bin/x86_64-w64-mingw32-gcc-ar13"
+      - "/usr/local/sbin/x86_64-w64-mingw32-gcc-ar13"
+      - "/usr/local/bin/x86_64-w64-mingw32-gcc-ar13"
+      - "/usr/sbin/x86_64-w64-mingw32-gcc-ar13"
+      - "/sbin/x86_64-w64-mingw32-gcc-ar13"
+      - "/bin/x86_64-w64-mingw32-gcc-ar13"
+    found: "/usr/bin/x86_64-w64-mingw32-gcc-ar"
+    search_context:
+      ENV{PATH}:
+        - "/home/pinting/.gemini/antigravity-cli/bin"
+        - "/home/pinting/.cargo/bin"
+        - "/home/pinting/.local/bin"
+        - "/home/pinting/venv/bin"
+        - "/home/pinting/.local/bin"
+        - "/usr/local/nvidia/bin"
+        - "/usr/local/cuda/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/sbin"
+        - "/usr/bin"
+        - "/sbin"
+        - "/bin"
+      CMAKE_INSTALL_PREFIX: "/usr/local"
+      CMAKE_FIND_ROOT_PATH: "/usr/x86_64-w64-mingw32"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/Compiler/GNU-FindBinUtils.cmake:30 (find_program)"
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCXXCompiler.cmake:207 (include)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "program"
+    variable: "CMAKE_CXX_COMPILER_RANLIB"
+    description: "A wrapper around 'ranlib' adding the appropriate '--plugin' option for the GCC compiler"
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "x86_64-w64-mingw32-gcc-ranlib-13.0"
+      - "x86_64-w64-mingw32-gcc-ranlib-13"
+      - "x86_64-w64-mingw32-gcc-ranlib13"
+      - "x86_64-w64-mingw32-gcc-ranlib"
+    candidate_directories:
+      - "/usr/bin/"
+      - "/home/pinting/.gemini/antigravity-cli/bin/"
+      - "/home/pinting/.cargo/bin/"
+      - "/home/pinting/.local/bin/"
+      - "/home/pinting/venv/bin/"
+      - "/usr/local/nvidia/bin/"
+      - "/usr/local/cuda/bin/"
+      - "/usr/local/sbin/"
+      - "/usr/local/bin/"
+      - "/usr/sbin/"
+      - "/sbin/"
+      - "/bin/"
+    searched_directories:
+      - "/usr/bin/x86_64-w64-mingw32-gcc-ranlib-13.0"
+      - "/home/pinting/.gemini/antigravity-cli/bin/x86_64-w64-mingw32-gcc-ranlib-13.0"
+      - "/home/pinting/.cargo/bin/x86_64-w64-mingw32-gcc-ranlib-13.0"
+      - "/home/pinting/.local/bin/x86_64-w64-mingw32-gcc-ranlib-13.0"
+      - "/home/pinting/venv/bin/x86_64-w64-mingw32-gcc-ranlib-13.0"
+      - "/usr/local/nvidia/bin/x86_64-w64-mingw32-gcc-ranlib-13.0"
+      - "/usr/local/cuda/bin/x86_64-w64-mingw32-gcc-ranlib-13.0"
+      - "/usr/local/sbin/x86_64-w64-mingw32-gcc-ranlib-13.0"
+      - "/usr/local/bin/x86_64-w64-mingw32-gcc-ranlib-13.0"
+      - "/usr/sbin/x86_64-w64-mingw32-gcc-ranlib-13.0"
+      - "/sbin/x86_64-w64-mingw32-gcc-ranlib-13.0"
+      - "/bin/x86_64-w64-mingw32-gcc-ranlib-13.0"
+      - "/usr/bin/x86_64-w64-mingw32-gcc-ranlib-13"
+      - "/home/pinting/.gemini/antigravity-cli/bin/x86_64-w64-mingw32-gcc-ranlib-13"
+      - "/home/pinting/.cargo/bin/x86_64-w64-mingw32-gcc-ranlib-13"
+      - "/home/pinting/.local/bin/x86_64-w64-mingw32-gcc-ranlib-13"
+      - "/home/pinting/venv/bin/x86_64-w64-mingw32-gcc-ranlib-13"
+      - "/usr/local/nvidia/bin/x86_64-w64-mingw32-gcc-ranlib-13"
+      - "/usr/local/cuda/bin/x86_64-w64-mingw32-gcc-ranlib-13"
+      - "/usr/local/sbin/x86_64-w64-mingw32-gcc-ranlib-13"
+      - "/usr/local/bin/x86_64-w64-mingw32-gcc-ranlib-13"
+      - "/usr/sbin/x86_64-w64-mingw32-gcc-ranlib-13"
+      - "/sbin/x86_64-w64-mingw32-gcc-ranlib-13"
+      - "/bin/x86_64-w64-mingw32-gcc-ranlib-13"
+      - "/usr/bin/x86_64-w64-mingw32-gcc-ranlib13"
+      - "/home/pinting/.gemini/antigravity-cli/bin/x86_64-w64-mingw32-gcc-ranlib13"
+      - "/home/pinting/.cargo/bin/x86_64-w64-mingw32-gcc-ranlib13"
+      - "/home/pinting/.local/bin/x86_64-w64-mingw32-gcc-ranlib13"
+      - "/home/pinting/venv/bin/x86_64-w64-mingw32-gcc-ranlib13"
+      - "/usr/local/nvidia/bin/x86_64-w64-mingw32-gcc-ranlib13"
+      - "/usr/local/cuda/bin/x86_64-w64-mingw32-gcc-ranlib13"
+      - "/usr/local/sbin/x86_64-w64-mingw32-gcc-ranlib13"
+      - "/usr/local/bin/x86_64-w64-mingw32-gcc-ranlib13"
+      - "/usr/sbin/x86_64-w64-mingw32-gcc-ranlib13"
+      - "/sbin/x86_64-w64-mingw32-gcc-ranlib13"
+      - "/bin/x86_64-w64-mingw32-gcc-ranlib13"
+    found: "/usr/bin/x86_64-w64-mingw32-gcc-ranlib"
+    search_context:
+      ENV{PATH}:
+        - "/home/pinting/.gemini/antigravity-cli/bin"
+        - "/home/pinting/.cargo/bin"
+        - "/home/pinting/.local/bin"
+        - "/home/pinting/venv/bin"
+        - "/home/pinting/.local/bin"
+        - "/usr/local/nvidia/bin"
+        - "/usr/local/cuda/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/sbin"
+        - "/usr/bin"
+        - "/sbin"
+        - "/bin"
+      CMAKE_INSTALL_PREFIX: "/usr/local"
+      CMAKE_FIND_ROOT_PATH: "/usr/x86_64-w64-mingw32"
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerABI.cmake:83 (try_compile)"
+      - "/usr/share/cmake-4.2/Modules/CMakeTestCXXCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
+      - "CMakeLists.txt:2 (project)"
+    checks:
+      - "Detecting CXX compiler ABI info"
+    directories:
+      source: "/home/pinting/repos/InGameTranslator/src/clientdx/build-win/CMakeFiles/CMakeScratch/TryCompile-MRmvJo"
+      binary: "/home/pinting/repos/InGameTranslator/src/clientdx/build-win/CMakeFiles/CMakeScratch/TryCompile-MRmvJo"
+    cmakeVariables:
+      CMAKE_CXX_FLAGS: ""
+      CMAKE_CXX_FLAGS_DEBUG: ""
+      CMAKE_CXX_SCAN_FOR_MODULES: "OFF"
+      CMAKE_EXE_LINKER_FLAGS: ""
+    buildResult:
+      variable: "CMAKE_CXX_ABI_COMPILED"
+      cached: true
+      stdout: |
+        Change Dir: '/home/pinting/repos/InGameTranslator/src/clientdx/build-win/CMakeFiles/CMakeScratch/TryCompile-MRmvJo'
+        
+        Run Build Command(s): /usr/bin/ninja -v cmTC_16bff
+        [1/2] /usr/bin/x86_64-w64-mingw32-g++   -v -o CMakeFiles/cmTC_16bff.dir/CMakeCXXCompilerABI.cpp.obj -c /usr/share/cmake-4.2/Modules/CMakeCXXCompilerABI.cpp
+        Using built-in specs.
+        COLLECT_GCC=/usr/bin/x86_64-w64-mingw32-g++
+        Target: x86_64-w64-mingw32
+        Configured with: ../../src/configure --build=x86_64-linux-gnu --prefix=/usr --includedir='/usr/include' --mandir='/usr/share/man' --infodir='/usr/share/info' --sysconfdir=/etc --localstatedir=/var --disable-option-checking --disable-silent-rules --libdir='/usr/lib/x86_64-linux-gnu' --libexecdir='/usr/lib/x86_64-linux-gnu' --disable-maintainer-mode --disable-dependency-tracking --prefix=/usr --enable-shared --enable-static --disable-multilib --with-system-zlib --libexecdir=/usr/lib --without-included-gettext --libdir=/usr/lib --enable-libstdcxx-time=yes --with-tune=generic --with-headers --enable-version-specific-runtime-libs --enable-fully-dynamic-string --enable-libgomp --enable-languages=c,c++,fortran,objc,obj-c++,ada --enable-lto --enable-threads=posix --program-suffix=-posix --program-prefix=x86_64-w64-mingw32- --target=x86_64-w64-mingw32 --with-as=/usr/bin/x86_64-w64-mingw32-as --with-ld=/usr/bin/x86_64-w64-mingw32-ld --enable-libatomic --enable-libstdcxx-filesystem-ts=yes --enable-dependency-tracking SED=/bin/sed
+        Thread model: posix
+        Supported LTO compression algorithms: zlib zstd
+        gcc version 13-posix (GCC) 
+        COLLECT_GCC_OPTIONS='-v' '-o' 'CMakeFiles/cmTC_16bff.dir/CMakeCXXCompilerABI.cpp.obj' '-c' '-shared-libgcc' '-mtune=generic' '-march=x86-64' '-dumpdir' 'CMakeFiles/cmTC_16bff.dir/'
+         /usr/lib/gcc/x86_64-w64-mingw32/13-posix/cc1plus -quiet -v -D_REENTRANT /usr/share/cmake-4.2/Modules/CMakeCXXCompilerABI.cpp -quiet -dumpdir CMakeFiles/cmTC_16bff.dir/ -dumpbase CMakeCXXCompilerABI.cpp.cpp -dumpbase-ext .cpp -mtune=generic -march=x86-64 -version -o /tmp/ccLHwv98.s
+        GNU C++17 (GCC) version 13-posix (x86_64-w64-mingw32)
+        	compiled by GNU C version 13.2.0, GMP version 6.3.0, MPFR version 4.2.1, MPC version 1.3.1, isl version isl-0.27-GMP
+        
+        warning: MPFR header version 4.2.1 differs from library version 4.2.2.
+        GGC heuristics: --param ggc-min-expand=100 --param ggc-min-heapsize=131072
+        ignoring nonexistent directory "/usr/lib/gcc/x86_64-w64-mingw32/13-posix/../../../../x86_64-w64-mingw32/sys-include"
+        #include "..." search starts here:
+        #include <...> search starts here:
+         /usr/lib/gcc/x86_64-w64-mingw32/13-posix/include/c++
+         /usr/lib/gcc/x86_64-w64-mingw32/13-posix/include/c++/x86_64-w64-mingw32
+         /usr/lib/gcc/x86_64-w64-mingw32/13-posix/include/c++/backward
+         /usr/lib/gcc/x86_64-w64-mingw32/13-posix/include
+         /usr/lib/gcc/x86_64-w64-mingw32/13-posix/include-fixed
+         /usr/lib/gcc/x86_64-w64-mingw32/13-posix/../../../../x86_64-w64-mingw32/include
+        End of search list.
+        Compiler executable checksum: 425d1830ee362e3b4145b7d0ceaf5889
+        COLLECT_GCC_OPTIONS='-v' '-o' 'CMakeFiles/cmTC_16bff.dir/CMakeCXXCompilerABI.cpp.obj' '-c' '-shared-libgcc' '-mtune=generic' '-march=x86-64' '-dumpdir' 'CMakeFiles/cmTC_16bff.dir/'
+         /usr/bin/x86_64-w64-mingw32-as -v -o CMakeFiles/cmTC_16bff.dir/CMakeCXXCompilerABI.cpp.obj /tmp/ccLHwv98.s
+        GNU assembler version 2.45.90 (x86_64-w64-mingw32) using BFD version (GNU Binutils) 2.45.90.20260125
+        COMPILER_PATH=/usr/lib/gcc/x86_64-w64-mingw32/13-posix/:/usr/lib/gcc/x86_64-w64-mingw32/13-posix/:/usr/lib/gcc/x86_64-w64-mingw32/:/usr/lib/gcc/x86_64-w64-mingw32/13-posix/:/usr/lib/gcc/x86_64-w64-mingw32/:/usr/lib/gcc/x86_64-w64-mingw32/13-posix/../../../../x86_64-w64-mingw32/bin/
+        LIBRARY_PATH=/usr/lib/gcc/x86_64-w64-mingw32/13-posix/:/usr/lib/gcc/x86_64-w64-mingw32/13-posix/../../../../x86_64-w64-mingw32/lib/
+        COLLECT_GCC_OPTIONS='-v' '-o' 'CMakeFiles/cmTC_16bff.dir/CMakeCXXCompilerABI.cpp.obj' '-c' '-shared-libgcc' '-mtune=generic' '-march=x86-64' '-dumpdir' 'CMakeFiles/cmTC_16bff.dir/CMakeCXXCompilerABI.cpp.'
+        [2/2] : && /usr/bin/x86_64-w64-mingw32-g++  -v -Wl,-v CMakeFiles/cmTC_16bff.dir/CMakeCXXCompilerABI.cpp.obj -o cmTC_16bff.exe -Wl,--out-implib,libcmTC_16bff.dll.a -Wl,--major-image-version,0,--minor-image-version,0   && :
+        Using built-in specs.
+        COLLECT_GCC=/usr/bin/x86_64-w64-mingw32-g++
+        COLLECT_LTO_WRAPPER=/usr/lib/gcc/x86_64-w64-mingw32/13-posix/lto-wrapper
+        Target: x86_64-w64-mingw32
+        Configured with: ../../src/configure --build=x86_64-linux-gnu --prefix=/usr --includedir='/usr/include' --mandir='/usr/share/man' --infodir='/usr/share/info' --sysconfdir=/etc --localstatedir=/var --disable-option-checking --disable-silent-rules --libdir='/usr/lib/x86_64-linux-gnu' --libexecdir='/usr/lib/x86_64-linux-gnu' --disable-maintainer-mode --disable-dependency-tracking --prefix=/usr --enable-shared --enable-static --disable-multilib --with-system-zlib --libexecdir=/usr/lib --without-included-gettext --libdir=/usr/lib --enable-libstdcxx-time=yes --with-tune=generic --with-headers --enable-version-specific-runtime-libs --enable-fully-dynamic-string --enable-libgomp --enable-languages=c,c++,fortran,objc,obj-c++,ada --enable-lto --enable-threads=posix --program-suffix=-posix --program-prefix=x86_64-w64-mingw32- --target=x86_64-w64-mingw32 --with-as=/usr/bin/x86_64-w64-mingw32-as --with-ld=/usr/bin/x86_64-w64-mingw32-ld --enable-libatomic --enable-libstdcxx-filesystem-ts=yes --enable-dependency-tracking SED=/bin/sed
+        Thread model: posix
+        Supported LTO compression algorithms: zlib zstd
+        gcc version 13-posix (GCC) 
+        COMPILER_PATH=/usr/lib/gcc/x86_64-w64-mingw32/13-posix/:/usr/lib/gcc/x86_64-w64-mingw32/13-posix/:/usr/lib/gcc/x86_64-w64-mingw32/:/usr/lib/gcc/x86_64-w64-mingw32/13-posix/:/usr/lib/gcc/x86_64-w64-mingw32/:/usr/lib/gcc/x86_64-w64-mingw32/13-posix/../../../../x86_64-w64-mingw32/bin/
+        LIBRARY_PATH=/usr/lib/gcc/x86_64-w64-mingw32/13-posix/:/usr/lib/gcc/x86_64-w64-mingw32/13-posix/../../../../x86_64-w64-mingw32/lib/
+        COLLECT_GCC_OPTIONS='-v' '-o' 'cmTC_16bff.exe' '-shared-libgcc' '-mtune=generic' '-march=x86-64' '-dumpdir' 'cmTC_16bff.'
+         /usr/lib/gcc/x86_64-w64-mingw32/13-posix/collect2 -plugin /usr/lib/gcc/x86_64-w64-mingw32/13-posix/liblto_plugin.so -plugin-opt=/usr/lib/gcc/x86_64-w64-mingw32/13-posix/lto-wrapper -plugin-opt=-fresolution=/tmp/cc2sPXIk.res -plugin-opt=-pass-through=-lmingw32 -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-lmoldname -plugin-opt=-pass-through=-lmingwex -plugin-opt=-pass-through=-lmsvcrt -plugin-opt=-pass-through=-lkernel32 -plugin-opt=-pass-through=-lpthread -plugin-opt=-pass-through=-ladvapi32 -plugin-opt=-pass-through=-lshell32 -plugin-opt=-pass-through=-luser32 -plugin-opt=-pass-through=-lkernel32 -plugin-opt=-pass-through=-lmingw32 -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-lmoldname -plugin-opt=-pass-through=-lmingwex -plugin-opt=-pass-through=-lmsvcrt -plugin-opt=-pass-through=-lkernel32 -m i386pep -Bdynamic -o cmTC_16bff.exe /usr/lib/gcc/x86_64-w64-mingw32/13-posix/../../../../x86_64-w64-mingw32/lib/crt2.o /usr/lib/gcc/x86_64-w64-mingw32/13-posix/crtbegin.o -L/usr/lib/gcc/x86_64-w64-mingw32/13-posix -L/usr/lib/gcc/x86_64-w64-mingw32/13-posix/../../../../x86_64-w64-mingw32/lib -v CMakeFiles/cmTC_16bff.dir/CMakeCXXCompilerABI.cpp.obj --out-implib libcmTC_16bff.dll.a --major-image-version 0 --minor-image-version 0 -lstdc++ -lmingw32 -lgcc_s -lgcc -lmoldname -lmingwex -lmsvcrt -lkernel32 -lpthread -ladvapi32 -lshell32 -luser32 -lkernel32 -lmingw32 -lgcc_s -lgcc -lmoldname -lmingwex -lmsvcrt -lkernel32 /usr/lib/gcc/x86_64-w64-mingw32/13-posix/crtend.o
+        collect2 version 13-posix
+        /usr/bin/x86_64-w64-mingw32-ld -plugin /usr/lib/gcc/x86_64-w64-mingw32/13-posix/liblto_plugin.so -plugin-opt=/usr/lib/gcc/x86_64-w64-mingw32/13-posix/lto-wrapper -plugin-opt=-fresolution=/tmp/cc2sPXIk.res -plugin-opt=-pass-through=-lmingw32 -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-lmoldname -plugin-opt=-pass-through=-lmingwex -plugin-opt=-pass-through=-lmsvcrt -plugin-opt=-pass-through=-lkernel32 -plugin-opt=-pass-through=-lpthread -plugin-opt=-pass-through=-ladvapi32 -plugin-opt=-pass-through=-lshell32 -plugin-opt=-pass-through=-luser32 -plugin-opt=-pass-through=-lkernel32 -plugin-opt=-pass-through=-lmingw32 -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-lmoldname -plugin-opt=-pass-through=-lmingwex -plugin-opt=-pass-through=-lmsvcrt -plugin-opt=-pass-through=-lkernel32 -m i386pep -Bdynamic -o cmTC_16bff.exe /usr/lib/gcc/x86_64-w64-mingw32/13-posix/../../../../x86_64-w64-mingw32/lib/crt2.o /usr/lib/gcc/x86_64-w64-mingw32/13-posix/crtbegin.o -L/usr/lib/gcc/x86_64-w64-mingw32/13-posix -L/usr/lib/gcc/x86_64-w64-mingw32/13-posix/../../../../x86_64-w64-mingw32/lib -v CMakeFiles/cmTC_16bff.dir/CMakeCXXCompilerABI.cpp.obj --out-implib libcmTC_16bff.dll.a --major-image-version 0 --minor-image-version 0 -lstdc++ -lmingw32 -lgcc_s -lgcc -lmoldname -lmingwex -lmsvcrt -lkernel32 -lpthread -ladvapi32 -lshell32 -luser32 -lkernel32 -lmingw32 -lgcc_s -lgcc -lmoldname -lmingwex -lmsvcrt -lkernel32 /usr/lib/gcc/x86_64-w64-mingw32/13-posix/crtend.o
+        GNU ld (GNU Binutils) 2.45.90.20260125
+        COLLECT_GCC_OPTIONS='-v' '-o' 'cmTC_16bff.exe' '-shared-libgcc' '-mtune=generic' '-march=x86-64' '-dumpdir' 'cmTC_16bff.'
+        
+      exitCode: 0
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerABI.cmake:217 (message)"
+      - "/usr/share/cmake-4.2/Modules/CMakeTestCXXCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
+      - "CMakeLists.txt:2 (project)"
+    message: |
+      Parsed CXX implicit include dir info: rv=done
+        found start of include info
+        found start of implicit include info
+          add: [/usr/lib/gcc/x86_64-w64-mingw32/13-posix/include/c++]
+          add: [/usr/lib/gcc/x86_64-w64-mingw32/13-posix/include/c++/x86_64-w64-mingw32]
+          add: [/usr/lib/gcc/x86_64-w64-mingw32/13-posix/include/c++/backward]
+          add: [/usr/lib/gcc/x86_64-w64-mingw32/13-posix/include]
+          add: [/usr/lib/gcc/x86_64-w64-mingw32/13-posix/include-fixed]
+          add: [/usr/lib/gcc/x86_64-w64-mingw32/13-posix/../../../../x86_64-w64-mingw32/include]
+        end of search list found
+        collapse include dir [/usr/lib/gcc/x86_64-w64-mingw32/13-posix/include/c++] ==> [/usr/lib/gcc/x86_64-w64-mingw32/13-posix/include/c++]
+        collapse include dir [/usr/lib/gcc/x86_64-w64-mingw32/13-posix/include/c++/x86_64-w64-mingw32] ==> [/usr/lib/gcc/x86_64-w64-mingw32/13-posix/include/c++/x86_64-w64-mingw32]
+        collapse include dir [/usr/lib/gcc/x86_64-w64-mingw32/13-posix/include/c++/backward] ==> [/usr/lib/gcc/x86_64-w64-mingw32/13-posix/include/c++/backward]
+        collapse include dir [/usr/lib/gcc/x86_64-w64-mingw32/13-posix/include] ==> [/usr/lib/gcc/x86_64-w64-mingw32/13-posix/include]
+        collapse include dir [/usr/lib/gcc/x86_64-w64-mingw32/13-posix/include-fixed] ==> [/usr/lib/gcc/x86_64-w64-mingw32/13-posix/include-fixed]
+        collapse include dir [/usr/lib/gcc/x86_64-w64-mingw32/13-posix/../../../../x86_64-w64-mingw32/include] ==> [/usr/x86_64-w64-mingw32/include]
+        implicit include dirs: [/usr/lib/gcc/x86_64-w64-mingw32/13-posix/include/c++;/usr/lib/gcc/x86_64-w64-mingw32/13-posix/include/c++/x86_64-w64-mingw32;/usr/lib/gcc/x86_64-w64-mingw32/13-posix/include/c++/backward;/usr/lib/gcc/x86_64-w64-mingw32/13-posix/include;/usr/lib/gcc/x86_64-w64-mingw32/13-posix/include-fixed;/usr/x86_64-w64-mingw32/include]
+      
+      
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerABI.cmake:253 (message)"
+      - "/usr/share/cmake-4.2/Modules/CMakeTestCXXCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
+      - "CMakeLists.txt:2 (project)"
+    message: |
+      Parsed CXX implicit link information:
+        link line regex: [^( *|.*[/\\])(ld[0-9]*(|\\.[a-rt-z][a-z]*|\\.s[a-np-z][a-z]*|\\.so[a-z]+)|CMAKE_LINK_STARTFILE-NOTFOUND|([^/\\]+-)?ld|collect2)[^/\\]*( |$)]
+        linker tool regex: [^[ 	]*(->|"|[0-9]+>[ 	-]*Build:[ 	0-9]+ ms[ 	]*)?[ 	]*(([^"]*[/\\])?(ld[0-9]*(|\\.[a-rt-z][a-z]*|\\.s[a-np-z][a-z]*|\\.so[a-z]+)))("|,| |$)]
+        ignore line: [Change Dir: '/home/pinting/repos/InGameTranslator/src/clientdx/build-win/CMakeFiles/CMakeScratch/TryCompile-MRmvJo']
+        ignore line: []
+        ignore line: [Run Build Command(s): /usr/bin/ninja -v cmTC_16bff]
+        ignore line: [[1/2] /usr/bin/x86_64-w64-mingw32-g++   -v -o CMakeFiles/cmTC_16bff.dir/CMakeCXXCompilerABI.cpp.obj -c /usr/share/cmake-4.2/Modules/CMakeCXXCompilerABI.cpp]
+        ignore line: [Using built-in specs.]
+        ignore line: [COLLECT_GCC=/usr/bin/x86_64-w64-mingw32-g++]
+        ignore line: [Target: x86_64-w64-mingw32]
+        ignore line: [Configured with: ../../src/configure --build=x86_64-linux-gnu --prefix=/usr --includedir='/usr/include' --mandir='/usr/share/man' --infodir='/usr/share/info' --sysconfdir=/etc --localstatedir=/var --disable-option-checking --disable-silent-rules --libdir='/usr/lib/x86_64-linux-gnu' --libexecdir='/usr/lib/x86_64-linux-gnu' --disable-maintainer-mode --disable-dependency-tracking --prefix=/usr --enable-shared --enable-static --disable-multilib --with-system-zlib --libexecdir=/usr/lib --without-included-gettext --libdir=/usr/lib --enable-libstdcxx-time=yes --with-tune=generic --with-headers --enable-version-specific-runtime-libs --enable-fully-dynamic-string --enable-libgomp --enable-languages=c,c++,fortran,objc,obj-c++,ada --enable-lto --enable-threads=posix --program-suffix=-posix --program-prefix=x86_64-w64-mingw32- --target=x86_64-w64-mingw32 --with-as=/usr/bin/x86_64-w64-mingw32-as --with-ld=/usr/bin/x86_64-w64-mingw32-ld --enable-libatomic --enable-libstdcxx-filesystem-ts=yes --enable-dependency-tracking SED=/bin/sed]
+        ignore line: [Thread model: posix]
+        ignore line: [Supported LTO compression algorithms: zlib zstd]
+        ignore line: [gcc version 13-posix (GCC) ]
+        ignore line: [COLLECT_GCC_OPTIONS='-v' '-o' 'CMakeFiles/cmTC_16bff.dir/CMakeCXXCompilerABI.cpp.obj' '-c' '-shared-libgcc' '-mtune=generic' '-march=x86-64' '-dumpdir' 'CMakeFiles/cmTC_16bff.dir/']
+        ignore line: [ /usr/lib/gcc/x86_64-w64-mingw32/13-posix/cc1plus -quiet -v -D_REENTRANT /usr/share/cmake-4.2/Modules/CMakeCXXCompilerABI.cpp -quiet -dumpdir CMakeFiles/cmTC_16bff.dir/ -dumpbase CMakeCXXCompilerABI.cpp.cpp -dumpbase-ext .cpp -mtune=generic -march=x86-64 -version -o /tmp/ccLHwv98.s]
+        ignore line: [GNU C++17 (GCC) version 13-posix (x86_64-w64-mingw32)]
+        ignore line: [	compiled by GNU C version 13.2.0  GMP version 6.3.0  MPFR version 4.2.1  MPC version 1.3.1  isl version isl-0.27-GMP]
+        ignore line: []
+        ignore line: [warning: MPFR header version 4.2.1 differs from library version 4.2.2.]
+        ignore line: [GGC heuristics: --param ggc-min-expand=100 --param ggc-min-heapsize=131072]
+        ignore line: [ignoring nonexistent directory "/usr/lib/gcc/x86_64-w64-mingw32/13-posix/../../../../x86_64-w64-mingw32/sys-include"]
+        ignore line: [#include "..." search starts here:]
+        ignore line: [#include <...> search starts here:]
+        ignore line: [ /usr/lib/gcc/x86_64-w64-mingw32/13-posix/include/c++]
+        ignore line: [ /usr/lib/gcc/x86_64-w64-mingw32/13-posix/include/c++/x86_64-w64-mingw32]
+        ignore line: [ /usr/lib/gcc/x86_64-w64-mingw32/13-posix/include/c++/backward]
+        ignore line: [ /usr/lib/gcc/x86_64-w64-mingw32/13-posix/include]
+        ignore line: [ /usr/lib/gcc/x86_64-w64-mingw32/13-posix/include-fixed]
+        ignore line: [ /usr/lib/gcc/x86_64-w64-mingw32/13-posix/../../../../x86_64-w64-mingw32/include]
+        ignore line: [End of search list.]
+        ignore line: [Compiler executable checksum: 425d1830ee362e3b4145b7d0ceaf5889]
+        ignore line: [COLLECT_GCC_OPTIONS='-v' '-o' 'CMakeFiles/cmTC_16bff.dir/CMakeCXXCompilerABI.cpp.obj' '-c' '-shared-libgcc' '-mtune=generic' '-march=x86-64' '-dumpdir' 'CMakeFiles/cmTC_16bff.dir/']
+        ignore line: [ /usr/bin/x86_64-w64-mingw32-as -v -o CMakeFiles/cmTC_16bff.dir/CMakeCXXCompilerABI.cpp.obj /tmp/ccLHwv98.s]
+        ignore line: [GNU assembler version 2.45.90 (x86_64-w64-mingw32) using BFD version (GNU Binutils) 2.45.90.20260125]
+        ignore line: [COMPILER_PATH=/usr/lib/gcc/x86_64-w64-mingw32/13-posix/:/usr/lib/gcc/x86_64-w64-mingw32/13-posix/:/usr/lib/gcc/x86_64-w64-mingw32/:/usr/lib/gcc/x86_64-w64-mingw32/13-posix/:/usr/lib/gcc/x86_64-w64-mingw32/:/usr/lib/gcc/x86_64-w64-mingw32/13-posix/../../../../x86_64-w64-mingw32/bin/]
+        ignore line: [LIBRARY_PATH=/usr/lib/gcc/x86_64-w64-mingw32/13-posix/:/usr/lib/gcc/x86_64-w64-mingw32/13-posix/../../../../x86_64-w64-mingw32/lib/]
+        ignore line: [COLLECT_GCC_OPTIONS='-v' '-o' 'CMakeFiles/cmTC_16bff.dir/CMakeCXXCompilerABI.cpp.obj' '-c' '-shared-libgcc' '-mtune=generic' '-march=x86-64' '-dumpdir' 'CMakeFiles/cmTC_16bff.dir/CMakeCXXCompilerABI.cpp.']
+        ignore line: [[2/2] : && /usr/bin/x86_64-w64-mingw32-g++  -v -Wl -v CMakeFiles/cmTC_16bff.dir/CMakeCXXCompilerABI.cpp.obj -o cmTC_16bff.exe -Wl --out-implib libcmTC_16bff.dll.a -Wl --major-image-version 0 --minor-image-version 0   && :]
+        ignore line: [Using built-in specs.]
+        ignore line: [COLLECT_GCC=/usr/bin/x86_64-w64-mingw32-g++]
+        ignore line: [COLLECT_LTO_WRAPPER=/usr/lib/gcc/x86_64-w64-mingw32/13-posix/lto-wrapper]
+        ignore line: [Target: x86_64-w64-mingw32]
+        ignore line: [Configured with: ../../src/configure --build=x86_64-linux-gnu --prefix=/usr --includedir='/usr/include' --mandir='/usr/share/man' --infodir='/usr/share/info' --sysconfdir=/etc --localstatedir=/var --disable-option-checking --disable-silent-rules --libdir='/usr/lib/x86_64-linux-gnu' --libexecdir='/usr/lib/x86_64-linux-gnu' --disable-maintainer-mode --disable-dependency-tracking --prefix=/usr --enable-shared --enable-static --disable-multilib --with-system-zlib --libexecdir=/usr/lib --without-included-gettext --libdir=/usr/lib --enable-libstdcxx-time=yes --with-tune=generic --with-headers --enable-version-specific-runtime-libs --enable-fully-dynamic-string --enable-libgomp --enable-languages=c,c++,fortran,objc,obj-c++,ada --enable-lto --enable-threads=posix --program-suffix=-posix --program-prefix=x86_64-w64-mingw32- --target=x86_64-w64-mingw32 --with-as=/usr/bin/x86_64-w64-mingw32-as --with-ld=/usr/bin/x86_64-w64-mingw32-ld --enable-libatomic --enable-libstdcxx-filesystem-ts=yes --enable-dependency-tracking SED=/bin/sed]
+        ignore line: [Thread model: posix]
+        ignore line: [Supported LTO compression algorithms: zlib zstd]
+        ignore line: [gcc version 13-posix (GCC) ]
+        ignore line: [COMPILER_PATH=/usr/lib/gcc/x86_64-w64-mingw32/13-posix/:/usr/lib/gcc/x86_64-w64-mingw32/13-posix/:/usr/lib/gcc/x86_64-w64-mingw32/:/usr/lib/gcc/x86_64-w64-mingw32/13-posix/:/usr/lib/gcc/x86_64-w64-mingw32/:/usr/lib/gcc/x86_64-w64-mingw32/13-posix/../../../../x86_64-w64-mingw32/bin/]
+        ignore line: [LIBRARY_PATH=/usr/lib/gcc/x86_64-w64-mingw32/13-posix/:/usr/lib/gcc/x86_64-w64-mingw32/13-posix/../../../../x86_64-w64-mingw32/lib/]
+        ignore line: [COLLECT_GCC_OPTIONS='-v' '-o' 'cmTC_16bff.exe' '-shared-libgcc' '-mtune=generic' '-march=x86-64' '-dumpdir' 'cmTC_16bff.']
+        link line: [ /usr/lib/gcc/x86_64-w64-mingw32/13-posix/collect2 -plugin /usr/lib/gcc/x86_64-w64-mingw32/13-posix/liblto_plugin.so -plugin-opt=/usr/lib/gcc/x86_64-w64-mingw32/13-posix/lto-wrapper -plugin-opt=-fresolution=/tmp/cc2sPXIk.res -plugin-opt=-pass-through=-lmingw32 -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-lmoldname -plugin-opt=-pass-through=-lmingwex -plugin-opt=-pass-through=-lmsvcrt -plugin-opt=-pass-through=-lkernel32 -plugin-opt=-pass-through=-lpthread -plugin-opt=-pass-through=-ladvapi32 -plugin-opt=-pass-through=-lshell32 -plugin-opt=-pass-through=-luser32 -plugin-opt=-pass-through=-lkernel32 -plugin-opt=-pass-through=-lmingw32 -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-lmoldname -plugin-opt=-pass-through=-lmingwex -plugin-opt=-pass-through=-lmsvcrt -plugin-opt=-pass-through=-lkernel32 -m i386pep -Bdynamic -o cmTC_16bff.exe /usr/lib/gcc/x86_64-w64-mingw32/13-posix/../../../../x86_64-w64-mingw32/lib/crt2.o /usr/lib/gcc/x86_64-w64-mingw32/13-posix/crtbegin.o -L/usr/lib/gcc/x86_64-w64-mingw32/13-posix -L/usr/lib/gcc/x86_64-w64-mingw32/13-posix/../../../../x86_64-w64-mingw32/lib -v CMakeFiles/cmTC_16bff.dir/CMakeCXXCompilerABI.cpp.obj --out-implib libcmTC_16bff.dll.a --major-image-version 0 --minor-image-version 0 -lstdc++ -lmingw32 -lgcc_s -lgcc -lmoldname -lmingwex -lmsvcrt -lkernel32 -lpthread -ladvapi32 -lshell32 -luser32 -lkernel32 -lmingw32 -lgcc_s -lgcc -lmoldname -lmingwex -lmsvcrt -lkernel32 /usr/lib/gcc/x86_64-w64-mingw32/13-posix/crtend.o]
+          arg [/usr/lib/gcc/x86_64-w64-mingw32/13-posix/collect2] ==> ignore
+          arg [-plugin] ==> ignore
+          arg [/usr/lib/gcc/x86_64-w64-mingw32/13-posix/liblto_plugin.so] ==> ignore
+          arg [-plugin-opt=/usr/lib/gcc/x86_64-w64-mingw32/13-posix/lto-wrapper] ==> ignore
+          arg [-plugin-opt=-fresolution=/tmp/cc2sPXIk.res] ==> ignore
+          arg [-plugin-opt=-pass-through=-lmingw32] ==> ignore
+          arg [-plugin-opt=-pass-through=-lgcc_s] ==> ignore
+          arg [-plugin-opt=-pass-through=-lgcc] ==> ignore
+          arg [-plugin-opt=-pass-through=-lmoldname] ==> ignore
+          arg [-plugin-opt=-pass-through=-lmingwex] ==> ignore
+          arg [-plugin-opt=-pass-through=-lmsvcrt] ==> ignore
+          arg [-plugin-opt=-pass-through=-lkernel32] ==> ignore
+          arg [-plugin-opt=-pass-through=-lpthread] ==> ignore
+          arg [-plugin-opt=-pass-through=-ladvapi32] ==> ignore
+          arg [-plugin-opt=-pass-through=-lshell32] ==> ignore
+          arg [-plugin-opt=-pass-through=-luser32] ==> ignore
+          arg [-plugin-opt=-pass-through=-lkernel32] ==> ignore
+          arg [-plugin-opt=-pass-through=-lmingw32] ==> ignore
+          arg [-plugin-opt=-pass-through=-lgcc_s] ==> ignore
+          arg [-plugin-opt=-pass-through=-lgcc] ==> ignore
+          arg [-plugin-opt=-pass-through=-lmoldname] ==> ignore
+          arg [-plugin-opt=-pass-through=-lmingwex] ==> ignore
+          arg [-plugin-opt=-pass-through=-lmsvcrt] ==> ignore
+          arg [-plugin-opt=-pass-through=-lkernel32] ==> ignore
+          arg [-m] ==> ignore
+          arg [i386pep] ==> ignore
+          arg [-Bdynamic] ==> search dynamic
+          arg [-o] ==> ignore
+          arg [cmTC_16bff.exe] ==> ignore
+          arg [/usr/lib/gcc/x86_64-w64-mingw32/13-posix/../../../../x86_64-w64-mingw32/lib/crt2.o] ==> obj [/usr/lib/gcc/x86_64-w64-mingw32/13-posix/../../../../x86_64-w64-mingw32/lib/crt2.o]
+          arg [/usr/lib/gcc/x86_64-w64-mingw32/13-posix/crtbegin.o] ==> obj [/usr/lib/gcc/x86_64-w64-mingw32/13-posix/crtbegin.o]
+          arg [-L/usr/lib/gcc/x86_64-w64-mingw32/13-posix] ==> dir [/usr/lib/gcc/x86_64-w64-mingw32/13-posix]
+          arg [-L/usr/lib/gcc/x86_64-w64-mingw32/13-posix/../../../../x86_64-w64-mingw32/lib] ==> dir [/usr/lib/gcc/x86_64-w64-mingw32/13-posix/../../../../x86_64-w64-mingw32/lib]
+          arg [-v] ==> ignore
+          arg [CMakeFiles/cmTC_16bff.dir/CMakeCXXCompilerABI.cpp.obj] ==> ignore
+          arg [--out-implib] ==> ignore
+          arg [libcmTC_16bff.dll.a] ==> ignore
+          arg [--major-image-version] ==> ignore
+          arg [0] ==> ignore
+          arg [--minor-image-version] ==> ignore
+          arg [0] ==> ignore
+          arg [-lstdc++] ==> lib [stdc++]
+          arg [-lmingw32] ==> lib [mingw32]
+          arg [-lgcc_s] ==> lib [gcc_s]
+          arg [-lgcc] ==> lib [gcc]
+          arg [-lmoldname] ==> lib [moldname]
+          arg [-lmingwex] ==> lib [mingwex]
+          arg [-lmsvcrt] ==> lib [msvcrt]
+          arg [-lkernel32] ==> lib [kernel32]
+          arg [-lpthread] ==> lib [pthread]
+          arg [-ladvapi32] ==> lib [advapi32]
+          arg [-lshell32] ==> lib [shell32]
+          arg [-luser32] ==> lib [user32]
+          arg [-lkernel32] ==> lib [kernel32]
+          arg [-lmingw32] ==> lib [mingw32]
+          arg [-lgcc_s] ==> lib [gcc_s]
+          arg [-lgcc] ==> lib [gcc]
+          arg [-lmoldname] ==> lib [moldname]
+          arg [-lmingwex] ==> lib [mingwex]
+          arg [-lmsvcrt] ==> lib [msvcrt]
+          arg [-lkernel32] ==> lib [kernel32]
+          arg [/usr/lib/gcc/x86_64-w64-mingw32/13-posix/crtend.o] ==> obj [/usr/lib/gcc/x86_64-w64-mingw32/13-posix/crtend.o]
+        ignore line: [collect2 version 13-posix]
+        ignore line: [/usr/bin/x86_64-w64-mingw32-ld -plugin /usr/lib/gcc/x86_64-w64-mingw32/13-posix/liblto_plugin.so -plugin-opt=/usr/lib/gcc/x86_64-w64-mingw32/13-posix/lto-wrapper -plugin-opt=-fresolution=/tmp/cc2sPXIk.res -plugin-opt=-pass-through=-lmingw32 -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-lmoldname -plugin-opt=-pass-through=-lmingwex -plugin-opt=-pass-through=-lmsvcrt -plugin-opt=-pass-through=-lkernel32 -plugin-opt=-pass-through=-lpthread -plugin-opt=-pass-through=-ladvapi32 -plugin-opt=-pass-through=-lshell32 -plugin-opt=-pass-through=-luser32 -plugin-opt=-pass-through=-lkernel32 -plugin-opt=-pass-through=-lmingw32 -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-lmoldname -plugin-opt=-pass-through=-lmingwex -plugin-opt=-pass-through=-lmsvcrt -plugin-opt=-pass-through=-lkernel32 -m i386pep -Bdynamic -o cmTC_16bff.exe /usr/lib/gcc/x86_64-w64-mingw32/13-posix/../../../../x86_64-w64-mingw32/lib/crt2.o /usr/lib/gcc/x86_64-w64-mingw32/13-posix/crtbegin.o -L/usr/lib/gcc/x86_64-w64-mingw32/13-posix -L/usr/lib/gcc/x86_64-w64-mingw32/13-posix/../../../../x86_64-w64-mingw32/lib -v CMakeFiles/cmTC_16bff.dir/CMakeCXXCompilerABI.cpp.obj --out-implib libcmTC_16bff.dll.a --major-image-version 0 --minor-image-version 0 -lstdc++ -lmingw32 -lgcc_s -lgcc -lmoldname -lmingwex -lmsvcrt -lkernel32 -lpthread -ladvapi32 -lshell32 -luser32 -lkernel32 -lmingw32 -lgcc_s -lgcc -lmoldname -lmingwex -lmsvcrt -lkernel32 /usr/lib/gcc/x86_64-w64-mingw32/13-posix/crtend.o]
+        ignore line: [GNU ld (GNU Binutils) 2.45.90.20260125]
+        ignore line: [COLLECT_GCC_OPTIONS='-v' '-o' 'cmTC_16bff.exe' '-shared-libgcc' '-mtune=generic' '-march=x86-64' '-dumpdir' 'cmTC_16bff.']
+        ignore line: []
+        ignore line: []
+        remove lib [msvcrt]
+        remove lib [msvcrt]
+        collapse obj [/usr/lib/gcc/x86_64-w64-mingw32/13-posix/../../../../x86_64-w64-mingw32/lib/crt2.o] ==> [/usr/x86_64-w64-mingw32/lib/crt2.o]
+        collapse library dir [/usr/lib/gcc/x86_64-w64-mingw32/13-posix] ==> [/usr/lib/gcc/x86_64-w64-mingw32/13-posix]
+        collapse library dir [/usr/lib/gcc/x86_64-w64-mingw32/13-posix/../../../../x86_64-w64-mingw32/lib] ==> [/usr/x86_64-w64-mingw32/lib]
+        implicit libs: [stdc++;mingw32;gcc_s;gcc;moldname;mingwex;kernel32;pthread;advapi32;shell32;user32;kernel32;mingw32;gcc_s;gcc;moldname;mingwex;kernel32]
+        implicit objs: [/usr/x86_64-w64-mingw32/lib/crt2.o;/usr/lib/gcc/x86_64-w64-mingw32/13-posix/crtbegin.o;/usr/lib/gcc/x86_64-w64-mingw32/13-posix/crtend.o]
+        implicit dirs: [/usr/lib/gcc/x86_64-w64-mingw32/13-posix;/usr/x86_64-w64-mingw32/lib]
+        implicit fwks: []
+      
+      
+...

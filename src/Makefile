@@ -3,7 +3,7 @@ ifneq ($(UNAME_S),Linux)
 $(error Builds are only supported on Linux (cross-compiling Windows via mingw-w64); detected $(UNAME_S))
 endif
 
-.PHONY: all build client client-linux client-windows clientdx server install uninstall test test-server test-unit test-e2e test-minigame lint format clean
+.PHONY: all build client client-linux client-windows clientdx11 clientdx12 clientdx10 clientdx9 clientdx-msvc server install uninstall test test-server test-unit test-e2e test-minigame lint format clean
 
 all: build
 
@@ -15,8 +15,20 @@ client-windows:
 
 client: client-linux client-windows
 
-clientdx:
-	$(MAKE) -C clientdx windows
+clientdx11:
+	$(MAKE) -C clientdx11 windows
+
+clientdx12:
+	$(MAKE) -C clientdx12 windows
+
+clientdx10:
+	$(MAKE) -C clientdx10 windows
+
+clientdx9:
+	$(MAKE) -C clientdx9 windows
+
+clientdx-msvc:
+	../scripts/build_dx_msvc.sh
 
 server:
 	$(MAKE) -C server build
@@ -51,5 +63,8 @@ format:
 
 clean:
 	$(MAKE) -C client clean
-	$(MAKE) -C clientdx clean
+	$(MAKE) -C clientdx11 clean
+	$(MAKE) -C clientdx12 clean
+	$(MAKE) -C clientdx10 clean
+	$(MAKE) -C clientdx9 clean
 	$(MAKE) -C server clean
