@@ -1,5 +1,7 @@
 # InGameTranslator
 
+<img src="https://github.com/pinting/InGameTranslator/raw/master/screenshot.png" width="800" />
+
 Built using the following projects:
 - <a href="https://github.com/ocornut/imgui">ocornut/imgui</a> (Dear ImGui live translation feed rendered inside a Vulkan / DXVK / VKD3D-Proton layer)
 - <a href="https://github.com/RapidAI/RapidOCR">RapidAI/RapidOCR</a> (PP-OCRv5 ONNX Runtime, CUDA or 0-VRAM CPU)
