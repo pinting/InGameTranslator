@@ -20,7 +20,9 @@ inline void SafeRelease(IUnknown* p)
 DX12Renderer::DX12Renderer()
 {
     cfg_ = igt::LoadConfig();
-    igt::InitLogger(cfg_.debug_log, cfg_.log_file);
+    if (!cfg_.log_file.empty()) {
+        igt::InitLogger(cfg_.debug_log, cfg_.log_file);
+    }
 
     gui_mode_ = cfg_.gui_mode;
     auto_scan_ = cfg_.auto_scan;

@@ -77,7 +77,15 @@ bool DirectX12Hook::Hook()
         return false;
     }
 
-    if (FAILED(D3D12CreateDevice(nullptr, D3D_FEATURE_LEVEL_11_0, IID_PPV_ARGS(&device))))
+    wchar_t sysDir[MAX_PATH] = {};
+    GetSystemDirectoryW(sysDir, MAX_PATH);
+    std::wstring sysD3d12 = std::wstring(sysDir) + L"\\d3d12.dll";
+    HMODULE hSysD3d12 = LoadLibraryW(sysD3d12.c_str());
+    using PFN_D3D12CreateDevice = HRESULT(WINAPI*)(IUnknown*, D3D_FEATURE_LEVEL, REFIID, void**);
+    auto fnCreate12 = hSysD3d12
+        ? reinterpret_cast<PFN_D3D12CreateDevice>(GetProcAddress(hSysD3d12, "D3D12CreateDevice"))
+        : nullptr;
+    if (!fnCreate12 || FAILED(fnCreate12(nullptr, D3D_FEATURE_LEVEL_11_0, IID_PPV_ARGS(&device))))
     {
         IGT_LOG_ERROR("DirectX12Hook: D3D12CreateDevice failed");
         cleanup();
