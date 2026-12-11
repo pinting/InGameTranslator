@@ -20,7 +20,9 @@ inline void SafeRelease(IUnknown* p)
 DX10Renderer::DX10Renderer()
 {
     cfg_ = igt::LoadConfig();
-    igt::InitLogger(cfg_.debug_log, cfg_.log_file);
+    if (!cfg_.log_file.empty()) {
+        igt::InitLogger(cfg_.debug_log, cfg_.log_file);
+    }
 
     gui_mode_ = cfg_.gui_mode;
     auto_scan_ = cfg_.auto_scan;
@@ -293,7 +295,19 @@ void DX10Renderer::RenderImGui(const igt::ClientSnapshot& snap, const igt::Input
 
 void DX10Renderer::OnPresent(IDXGISwapChain* pThis, UINT /*syncInterval*/, UINT /*flags*/)
 {
+    static bool first_call = true;
+    if (first_call)
+    {
+        first_call = false;
+        IGT_LOG_INFO("DX10 OnPresent first call (swapChain=%p)", static_cast<void*>(pThis));
+    }
     if (!EnsureInit(pThis)) return;
+    static bool first_init = true;
+    if (first_init)
+    {
+        first_init = false;
+        IGT_LOG_INFO("DX10 EnsureInit succeeded");
+    }
 
     auto now = std::chrono::steady_clock::now();
     float dt = std::chrono::duration<float>(now - last_frame_time_).count();

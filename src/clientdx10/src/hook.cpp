@@ -56,9 +56,30 @@ bool DirectX10Hook::Hook()
 
     IDXGISwapChain* swapChain = nullptr;
     ID3D10Device* device = nullptr;
-    HRESULT hr = D3D10CreateDeviceAndSwapChain(
-        nullptr, D3D10_DRIVER_TYPE_HARDWARE, nullptr, 0,
-        D3D10_SDK_VERSION, &sd, &swapChain, &device);
+
+    wchar_t sysDir[MAX_PATH] = {};
+    GetSystemDirectoryW(sysDir, MAX_PATH);
+    std::wstring sysD3d10 = std::wstring(sysDir) + L"\\d3d10.dll";
+    HMODULE hSysD3d10 = LoadLibraryW(sysD3d10.c_str());
+    using PFN_D3D10CreateDeviceAndSwapChain = HRESULT(WINAPI*)(
+        IDXGIAdapter*, D3D10_DRIVER_TYPE, HMODULE, UINT, UINT,
+        DXGI_SWAP_CHAIN_DESC*, IDXGISwapChain**, ID3D10Device**);
+    auto fnCreate = hSysD3d10
+        ? reinterpret_cast<PFN_D3D10CreateDeviceAndSwapChain>(
+              GetProcAddress(hSysD3d10, "D3D10CreateDeviceAndSwapChain"))
+        : nullptr;
+
+    HRESULT hr = fnCreate
+        ? fnCreate(nullptr, D3D10_DRIVER_TYPE_HARDWARE, nullptr, 0,
+                   D3D10_SDK_VERSION, &sd, &swapChain, &device)
+        : E_FAIL;
+
+    if (FAILED(hr) && fnCreate)
+    {
+        IGT_LOG_WARN("DirectX10Hook: HARDWARE failed (0x%08X), trying WARP", static_cast<unsigned>(hr));
+        hr = fnCreate(nullptr, D3D10_DRIVER_TYPE_WARP, nullptr, 0,
+                      D3D10_SDK_VERSION, &sd, &swapChain, &device);
+    }
 
     if (FAILED(hr) || !swapChain)
     {
@@ -76,6 +97,9 @@ bool DirectX10Hook::Hook()
 
     MemoryUtils::PlaceHook(presentAddr, reinterpret_cast<uintptr_t>(PresentDetour), &presentReturnAddr_);
     MemoryUtils::PlaceHook(resizeBuffersAddr, reinterpret_cast<uintptr_t>(ResizeBuffersDetour), &resizeBuffersReturnAddr_);
+    IGT_LOG_INFO("DirectX10Hook: PlaceHook Present=%p (ret=%p) ResizeBuffers=%p (ret=%p)",
+                 reinterpret_cast<void*>(presentAddr), reinterpret_cast<void*>(presentReturnAddr_),
+                 reinterpret_cast<void*>(resizeBuffersAddr), reinterpret_cast<void*>(resizeBuffersReturnAddr_));
 
     swapChain->Release();
     device->Release();
