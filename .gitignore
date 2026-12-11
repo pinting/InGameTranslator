@@ -9,3 +9,8 @@ src/client/build-*/
 src/server/__pycache__/
 src/server/report.txt
 scripts/__pycache__/
+
+# CMake build directories
+src/*/build/
+src/*/build-win/
+src/*/build-msvc/
