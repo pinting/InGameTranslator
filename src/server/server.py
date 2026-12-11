@@ -32,7 +32,7 @@ PORT = 8888
 SOURCE_LANG = "es"
 DEST_LANG = "en"
 OCR_ENGINE = "rapidocr"  # rapidocr | easyocr | vlm
-TRANSLATOR_ENGINE = "llamacpp"  # llamacpp | auto | local | online | llm
+TRANSLATOR_ENGINE = "local"  # llamacpp | auto | local | online | llm
 OCR_DEVICE = "auto"  # auto (cuda w/ cap -> cpu) | cuda | cpu
 TRANSLATOR_DEVICE = "cpu"  # cpu (0 MiB VRAM!) | cuda
 MAX_VRAM_MB = 1024  # Hard ORT CUDA arena cap (keeps >= 6 GB free on 12 GB GPUs)
