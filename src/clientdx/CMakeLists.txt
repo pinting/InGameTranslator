@@ -6,6 +6,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 set(IGT_CLIENT_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../client")
+set(IGT_CORE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../core")
 
 # Dear ImGui core (shared from src/client/third_party/imgui)
 add_library(igt_dx_imgui STATIC
@@ -23,21 +24,8 @@ target_include_directories(igt_dx_imgui PUBLIC
 )
 target_compile_options(igt_dx_imgui PRIVATE -w)
 
-# Core library (shared from src/client)
-add_library(igt_dx_core STATIC
-    "${IGT_CLIENT_DIR}/src/config.cpp"
-    "${IGT_CLIENT_DIR}/src/logger.cpp"
-    "${IGT_CLIENT_DIR}/src/image_encoder.cpp"
-    "${IGT_CLIENT_DIR}/src/font_atlas.cpp"
-    "${IGT_CLIENT_DIR}/src/http_client.cpp"
-    "${IGT_CLIENT_DIR}/src/translate_client.cpp"
-    "${IGT_CLIENT_DIR}/src/input.cpp"
-)
-target_include_directories(igt_dx_core PUBLIC
-    "${IGT_CLIENT_DIR}/include"
-    "${IGT_CLIENT_DIR}/third_party"
-)
-target_link_libraries(igt_dx_core PUBLIC winhttp)
+# Core library (shared from src/core)
+add_subdirectory("${IGT_CORE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/igt_core")
 
 # DirectX 11 Proxy Hook DLL (d3d11.dll)
 add_library(d3d11 SHARED
@@ -49,11 +37,10 @@ add_library(d3d11 SHARED
 )
 target_include_directories(d3d11 PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/include"
-    "${IGT_CLIENT_DIR}/include"
     "${IGT_CLIENT_DIR}/third_party"
 )
 target_link_libraries(d3d11 PRIVATE
-    igt_dx_core
+    igt_core
     igt_dx_imgui
     d3d11
     dxgi
