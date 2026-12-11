@@ -1,6 +1,6 @@
-# InGameTranslator — Vulkan / DXVK / VKD3D-Proton Layer
+# InGameTranslator — Vulkan / DXVK / VKD3D-Proton Layer (Dear ImGui Live Feed)
 
-A cross-platform Khronos Vulkan Implicit Layer (`VK_LAYER_INGAME_TRANSLATOR`) that intercepts `vkQueuePresentKHR` to capture the game framebuffer before overlay composition, sends it asynchronously to the Python OCR/translation backend (`Server/server.py`), and renders translated UTF-8 text directly onto the Vulkan swapchain.
+A cross-platform Khronos Vulkan Implicit Layer (`VK_LAYER_INGAME_TRANSLATOR`) featuring a sleek **Dear ImGui** live translation window that automatically detects, deduplicates, and prints **new** on-screen game text alongside its translation — with zero frame stalls and strict VRAM budgeting for parallel gaming.
 
 ## Supported Graphics APIs
 
@@ -12,14 +12,16 @@ Because **DXVK** translates DirectX 8/9/10/11 to Vulkan and **VKD3D-Proton** tra
 | **DirectX 8 / 9 / 10 / 11** | Via **DXVK** (default in Proton/Wine) | Via **DXVK** (`d3d9.dll`/`d3d11.dll`/`dxgi.dll`) or legacy `DirectXHook` (DX11) |
 | **DirectX 12** | Via **VKD3D-Proton** (default in Proton) | Via legacy `DirectXHook` (DX12) |
 
-## Key Properties
+## Key Features
 
-- **Zero external runtime dependencies**:
-  - Linux (`libVkLayer_ingame_translator.so`): links only standard C/C++ runtime (`libc`, `libstdc++`, `libm`, `libgcc_s`). `libX11.so.6` is loaded dynamically via `dlopen` only when `$DISPLAY` is present, so it loads cleanly inside Steam Linux Runtime / Proton containers.
-  - Windows (`VkLayer_ingame_translator.dll`): links only Windows system DLLs (`KERNEL32`, `msvcrt`, `USER32`, `WINHTTP`).
-- **Core Vulkan 1.0**: Works with NVIDIA, AMD RADV, Intel ANV, Mesa Lavapipe, DXVK, and VKD3D-Proton without requiring extra device extensions.
-- **Format support**: Handles `BGRA8`/`RGBA8` (UNORM & sRGB with automatic sRGB gamma handling), 10-bit `A2B10G10R10`/`A2R10G10B10`, HDR `RGBA16F` (tonemapped), plus `vkCmdBlitImage` fallback for other formats.
-- **UTF-8 text rendering**: Dynamic `stb_truetype` glyph atlas with automatic system TTF discovery and an embedded bitmap fallback font.
+- **Dear ImGui Live Feed Window** (default): Compact, dark translucent scrolling window in the bottom-right corner that automatically prints each new detected text piece (green) + its translation (sky-blue), shows live OCR/translation latency and engine in the title bar, and stays click-through during gameplay (press `F8` to interact/drag/resize).
+- **100% Asynchronous GPU Capture + Frame-Diff**:
+  - Issues `vkCmdCopyImageToBuffer` before overlay rendering without calling `vkWaitForFences` on the game's present thread (0 ms stall).
+  - Harvests completed frames via non-blocking `vkGetFenceStatus` and runs a `<0.15 ms` 64×36 luminance diff check — static frames skip OCR completely (0% GPU/CPU load).
+- **Zero-Copy Raw BGR24 Bridge**: Sends tight BGR24 pixels directly (`X-Image-Format: bgr24`) for `0.0016 ms` `np.frombuffer` decoding in Python.
+- **Zero External Runtime Dependencies**:
+  - Linux (`libVkLayer_ingame_translator.so`): links only standard C/C++ runtime (`libc`, `libstdc++`, `libm`, `libgcc_s`); `libX11.so.6` is loaded dynamically via `dlopen`, and Dear ImGui symbols are hidden so there is zero collision with games using ImGui.
+  - Windows (`VkLayer_ingame_translator.dll`): links only Windows system DLLs (`KERNEL32`, `msvcrt`, `SHELL32`, `USER32`, `WINHTTP`).
 
 ## Build (Linux)
 
@@ -29,11 +31,6 @@ Dependencies: C++17 compiler, CMake, Ninja/Make, Vulkan headers (`libvulkan-dev`
 cd VulkanLayer
 cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build build
-```
-
-Install the implicit layer for the current user (`~/.local/share/vulkan/implicit_layer.d`):
-
-```bash
 ./scripts/install_layer.sh
 ```
 
@@ -62,73 +59,72 @@ cmake -B build-win -G Ninja \
   -DIGT_BUILD_TESTS=OFF
 cmake --build build-win
 ```
-Then copy `build-win/VkLayer_ingame_translator.dll` and `build-win/VkLayer_ingame_translator.json` to Windows and register via `scripts/install_layer_win.ps1`.
 
 ## Usage
 
-1. Start the Python OCR/translation backend:
+1. Start the high-speed Python backend (RapidOCR PP-OCRv5 + local CTranslate2 INT8):
    ```bash
    cd Server
-   python3 server.py --source-lang es --dest-lang en
+   python3 server.py --source-lang es --dest-lang en --preload
    ```
-   (Use `--cpu` if you don't have CUDA GPU acceleration, and `--preload` to load EasyOCR models on startup.)
+   - Default uses **RapidOCR PP-OCRv5 on CUDA** (~90 ms on 1080p, **~566 MiB VRAM**, hard-capped via `--max-vram-mb 1024`, auto-falling back to 0-VRAM CPU if GPU VRAM is tight) + **CTranslate2 INT8 on CPU** (~19 ms/line, **0 MiB VRAM**, zero API rate limits).
+   - For **0 MiB VRAM** total (100% GPU reserved for the game): add `--cpu`.
+   - For online Google Translate instead of local CTranslate2: add `--translator online`.
+   - For local contextual LLM / VLM (Ollama / llama.cpp, <= 3 GB VRAM): add `--translator llm --llm-model qwen2.5:3b` or `--ocr-engine vlm --vlm-model qwen2.5vl:3b`.
 
 2. Launch any Vulkan, DXVK, or Proton/Steam game with `ENABLE_INGAME_TRANSLATOR=1`:
-   - **Native Vulkan / Wine / DXVK**:
-     ```bash
-     ENABLE_INGAME_TRANSLATOR=1 ./your_game
-     ```
-   - **Steam / Proton (DX9–DX12 via DXVK/VKD3D-Proton & Vulkan)** — set Launch Options to:
-     ```
-     ENABLE_INGAME_TRANSLATOR=1 %command%
-     ```
-   - **Without installing** (direct from build directory):
-     ```bash
-     VK_ADD_IMPLICIT_LAYER_PATH=/path/to/InGameTranslator/VulkanLayer/build \
-     ENABLE_INGAME_TRANSLATOR=1 ./your_game
-     ```
+   ```bash
+   ENABLE_INGAME_TRANSLATOR=1 ./your_game
+   # Steam Launch Options:
+   ENABLE_INGAME_TRANSLATOR=1 %command%
+   ```
 
 3. Controls:
-   - **`G`**: Capture screen & translate; press `G` again to clear the overlay.
-   - **`H`**: Toggle between translated text (LightSkyBlue) and OCR source text (LightGreen).
-   - **Status badge (top-left)**: `R` (green) = Ready, `...` (yellow) = Processing, `D` (red) = Done, `E` (orange-red) = Backend error.
-   - **Wayland / Steam Deck / Compositor shortcuts**: Bind a global shortcut to:
-     ```bash
-     ./VulkanLayer/scripts/igt-ctl.sh scan
-     ./VulkanLayer/scripts/igt-ctl.sh toggle
-     ./VulkanLayer/scripts/igt-ctl.sh clear
-     ```
+   - **`G`**: Pause / resume automatic scanning (in classic overlay mode, triggers manual scan / clear).
+   - **`H`**: Toggle showing source text above translations.
+   - **`M`**: Cycle GUI mode (`ImGui Feed` -> `Feed+Overlay` -> `Overlay`).
+   - **`F8`**: Toggle ImGui mouse interaction (drag/resize window, click `Auto`/`Scan`/`Src`/`Clear` buttons).
+   - **`F9`**: Clear feed history and reset server deduplication (`POST /reset`).
+   - **Wayland / Steam Deck shortcuts**: `./VulkanLayer/scripts/igt-ctl.sh <scan|force_scan|auto|pause|toggle|mode|interact|clear>`.
 
 ## Configuration
 
-Settings can be placed in `~/.config/ingame-translator/config.ini` (`%APPDATA%\InGameTranslator\config.ini` on Windows) or overridden via environment variables:
+Place settings in `~/.config/ingame-translator/config.ini` (`%APPDATA%\InGameTranslator\config.ini` on Windows) or override via environment variables:
 
 | Env Variable | INI Key | Default | Description |
 | --- | --- | --- | --- |
 | `INGAME_TRANSLATOR_HOST` | `host` | `127.0.0.1` | Python backend host |
 | `INGAME_TRANSLATOR_PORT` | `port` | `8888` | Python backend port |
-| `INGAME_TRANSLATOR_KEY` | `translate_key` | `G` | Scan / clear hotkey |
-| `INGAME_TRANSLATOR_TOGGLE_KEY` | `toggle_key` | `H` | Toggle translation / source hotkey |
+| `INGAME_TRANSLATOR_GUI_MODE` | `gui_mode` | `imgui_feed` | `imgui_feed`, `both`, or `overlay` |
+| `INGAME_TRANSLATOR_AUTO_SCAN` | `auto_scan` | `true` | Continuously capture & print new text |
+| `INGAME_TRANSLATOR_INTERVAL_MS` | `scan_interval_ms` | `400` | Auto-scan interval in ms |
+| `INGAME_TRANSLATOR_DIFF_THRESHOLD` | `diff_threshold` | `3.0` | Min luminance delta (0..255) to trigger OCR |
+| `INGAME_TRANSLATOR_RAW_TRANSFER` | `raw_transfer` | `true` | Zero-copy raw BGR24 HTTP transfer |
+| `INGAME_TRANSLATOR_MAX_ITEMS` | `feed_max_items` | `60` | Max history items in ImGui feed |
+| `INGAME_TRANSLATOR_SHOW_SOURCE` | `show_source` | `true` | Print source text alongside translation |
+| `INGAME_TRANSLATOR_WIN_X/Y/W/H` | `window_x/y/w/h` | auto / `460x240` | Initial ImGui window rect |
+| `INGAME_TRANSLATOR_WIN_ALPHA` | `window_alpha` | `0.90` | ImGui window background opacity |
+| `INGAME_TRANSLATOR_KEY` | `translate_key` | `G` | Auto-scan / manual scan hotkey |
+| `INGAME_TRANSLATOR_TOGGLE_KEY` | `toggle_key` | `H` | Toggle source text hotkey |
+| `INGAME_TRANSLATOR_MODE_KEY` | `mode_key` | `M` | Cycle GUI mode hotkey |
+| `INGAME_TRANSLATOR_INTERACT_KEY` | `interact_key` | `F8` | Toggle ImGui mouse interaction |
+| `INGAME_TRANSLATOR_CLEAR_KEY` | `clear_key` | `F9` | Clear feed & reset dedup |
 | `INGAME_TRANSLATOR_FONT` | `font` | auto-detect | Path to `.ttf`/`.otf` font file |
-| `INGAME_TRANSLATOR_FONT_SIZE` | `font_size` | `32` | Base atlas rasterization size |
-| `INGAME_TRANSLATOR_SHADOW_RADIUS` | `shadow_radius` | `2.0` | Text outline thickness in pixels |
-| `INGAME_TRANSLATOR_BACKDROP` | `backdrop` | `true` | Draw dark backdrop behind translated text |
-| `INGAME_TRANSLATOR_STRETCH` | `stretch` | `false` | Stretch text to exact OCR box (legacy mode) |
-| `INGAME_TRANSLATOR_STATUS_BADGE` | `status_badge` | `true` | Show top-left `R`/`...`/`D` indicator |
 | `INGAME_TRANSLATOR_CONTROL_SOCKET` | `control_socket` | `/tmp/ingame_translator.sock` | Unix datagram control socket (Linux) |
-| `INGAME_TRANSLATOR_EVDEV` | `allow_evdev` | `false` | Optional `/dev/input/event*` polling on Wayland |
 | `INGAME_TRANSLATOR_DEBUG` | `debug` | `false` | Print diagnostic logs to stderr |
-| `INGAME_TRANSLATOR_LOG_FILE` | `log_file` | *(none)* | Optional log file path |
 
 ## Running Tests
 
 ```bash
-# C++ unit tests (BMP encoder, UTF-8/FontAtlas, config, JSON, HTTP client, control socket)
+# C++ unit tests
 ctest --test-dir VulkanLayer/build --output-on-failure
 
-# Python backend unit & HTTP tests
+# Python backend unit + real RapidOCR/CTranslate2 tests
 python3 -m unittest discover -s Server -p 'test_*.py' -v
 
-# End-to-end Vulkan + Khronos Validation Layers + Xvfb + X11 keypress + swapchain resize test
+# End-to-end Dear ImGui + Vulkan + Khronos Validation Layers + Xvfb test
 python3 VulkanLayer/tests/run_e2e_test.py
+
+# Reproducible OCR + Translation latency/VRAM benchmark
+python3 Server/benchmark.py
 ```

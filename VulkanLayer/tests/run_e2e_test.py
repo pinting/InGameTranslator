@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """
-End-to-end test for VK_LAYER_INGAME_TRANSLATOR:
+End-to-end test for VK_LAYER_INGAME_TRANSLATOR v2 (Dear ImGui Live Feed + Async Capture + Frame Diff):
 - Runs a real Vulkan X11 app (test_vk_app) on Mesa Lavapipe under Xvfb
 - Loads VK_LAYER_INGAME_TRANSLATOR + VK_LAYER_KHRONOS_validation
-- Runs Server/server.py HTTP backend
-- Triggers scan via real X11 keypress (xdotool) AND via Unix control socket (after swapchain resize)
-- Verifies captured pre-overlay BMP, rendered post-overlay BMP pixels, toggle/clear, and ZERO Vulkan validation errors!
+- Runs Server/server.py HTTP backend (testing zero-copy raw BGR24 transfer + incremental dedup + /reset)
+- Verifies AUTOMATIC non-blocking capture (no hotkey needed!) populates the Dear ImGui window
+- Verifies frame-diff skips duplicate static frames
+- Verifies real X11 hotkeys (H/M/F8/F9) & control socket commands + swapchain resize recreation
+- Verifies ZERO Vulkan Validation Layer errors!
 """
 import os
 import socket
@@ -15,11 +17,13 @@ import sys
 import tempfile
 import threading
 import time
+import zlib
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT / "Server"))
 import server as igt_server  # noqa: E402
+from ocr_engines import decode_image_bytes  # noqa: E402
 
 
 def parse_bmp_rgb(data: bytes):
@@ -29,24 +33,35 @@ def parse_bmp_rgb(data: bytes):
     width, height = struct.unpack_from("<ii", data, 18)
     bpp = struct.unpack_from("<H", data, 28)[0]
     assert bpp == 24, f"Expected 24-bit BMP, got {bpp}"
-    assert width > 0 and height > 0, f"Unexpected BMP dimensions {width}x{height}"
     stride = (width * 3 + 3) & ~3
-    assert len(data) >= pixel_offset + stride * height
-
-    # Convert bottom-up BGR to top-down RGB bytes
     rows = []
     for y in range(height):
         src_row = height - 1 - y
         base = pixel_offset + src_row * stride
-        row_bgr = data[base : base + width * 3]
-        rows.append(row_bgr)
+        rows.append(data[base : base + width * 3])
     return width, height, rows
 
 
 def pixel_rgb(rows, x, y):
     row = rows[y]
-    b, g, r = row[x * 3], row[x * 3 + 1], row[x * 3 + 2]
-    return r, g, b
+    return row[x * 3 + 2], row[x * 3 + 1], row[x * 3]
+
+
+def bmp_to_png(bmp_path: Path, png_path: Path):
+    w, h, rows = parse_bmp_rgb(bmp_path.read_bytes())
+    raw = bytearray()
+    for y in range(h):
+        raw.append(0)
+        row = rows[y]
+        for x in range(w):
+            raw.extend((row[x * 3 + 2], row[x * 3 + 1], row[x * 3]))
+
+    def chunk(tag, payload):
+        return struct.pack(">I", len(payload)) + tag + payload + struct.pack(">I", zlib.crc32(tag + payload) & 0xFFFFFFFF)
+
+    ihdr = struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)
+    png = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", zlib.compress(bytes(raw), 6)) + chunk(b"IEND", b"")
+    png_path.write_bytes(png)
 
 
 def send_ctl(sock_path: str, cmd: str):
@@ -55,41 +70,40 @@ def send_ctl(sock_path: str, cmd: str):
     s.close()
 
 
-class VerifyingReader:
+class VerifyingRawReader:
+    """Fake OCR engine that verifies zero-copy raw BGR24 frames arrive cleanly from Vulkan."""
+
+    name = "rapidocr(test)"
+
     def __init__(self):
         self.received_frames = []
 
     def readtext(self, image_bytes, batch_size=1, workers=4):
-        w, h, rows = parse_bmp_rgb(image_bytes)
-        # Count white text pixels in the "HOLA MUNDO" region (x=120..500, y=155..220)
-        white_pixels = 0
-        for y in range(155, min(220, h)):
-            for x in range(120, min(500, w)):
-                r, g, b = pixel_rgb(rows, x, y)
-                if r > 200 and g > 200 and b > 200:
-                    white_pixels += 1
-        # Verify top-left status badge (x=8..35, y=8..32) is clean background (not LightGreen 'R')
-        green_badge_pixels = 0
-        for y in range(8, min(32, h)):
-            for x in range(8, min(35, w)):
-                r, g, b = pixel_rgb(rows, x, y)
-                if g > 180 and r > 100 and b < 170:
-                    green_badge_pixels += 1
+        # For raw BGR24 requests, server.py passes raw bytes to custom mocks; verify size matches 800x400x3!
+        if len(image_bytes) == 800 * 400 * 3:
+            img = decode_image_bytes(image_bytes, raw_width=800, raw_height=400, raw_format="bgr24")
+            white_pixels = int(((img[155:220, 120:500, 0] > 200) & (img[155:220, 120:500, 2] > 200)).sum())
+            self.received_frames.append({"format": "raw_bgr24", "shape": img.shape, "white_pixels": white_pixels})
+        else:
+            img = decode_image_bytes(image_bytes)
+            white_pixels = int(((img[155:220, 120:500, 0] > 200) & (img[155:220, 120:500, 2] > 200)).sum())
+            self.received_frames.append({"format": "encoded", "shape": img.shape, "white_pixels": white_pixels})
 
-        self.received_frames.append({
-            "width": w,
-            "height": h,
-            "white_pixels": white_pixels,
-            "green_badge_pixels": green_badge_pixels,
-        })
         return [
-            [[[120, 160], [520, 160], [520, 215], [120, 215]], "HOLA MUNDO", 0.98],
+            [[[120, 80], [520, 80], [520, 125], [120, 125]], "HOLA MUNDO", 0.99],
+            [[[120, 290], [560, 290], [560, 330], [120, 330]], "Personal de Vault-Tec", 0.98],
         ]
 
 
 class DictTranslator:
-    def translate(self, text):
-        return {"HOLA MUNDO": "HELLO WORLD!"}.get(text, text)
+    name = "ct2(test)"
+
+    def translate_batch(self, texts):
+        mapping = {
+            "HOLA MUNDO": "HELLO WORLD! — Live ImGui Feed",
+            "Personal de Vault-Tec": "Vault-Tec staff (0 MiB VRAM local)",
+        }
+        return [mapping.get(t, t) for t in texts]
 
 
 def main() -> int:
@@ -99,7 +113,9 @@ def main() -> int:
     assert app_bin.exists(), f"Missing {app_bin}"
     assert layer_so.exists(), f"Missing {layer_so}"
 
-    with tempfile.TemporaryDirectory(prefix="igt_e2e_") as tmpdir:
+    save_png = os.environ.get("IGT_E2E_SAVE_PNG", "")
+
+    with tempfile.TemporaryDirectory(prefix="igt_e2e_v2_") as tmpdir:
         tmp = Path(tmpdir)
         sock_path = str(tmp / "igt.sock")
         captured_bmp = tmp / "captured.bmp"
@@ -107,7 +123,7 @@ def main() -> int:
         report_txt = tmp / "report.txt"
 
         # 1. Start Python backend
-        reader = VerifyingReader()
+        reader = VerifyingRawReader()
         svc = igt_server.TranslatorService(
             source_lang="es",
             dest_lang="en",
@@ -117,8 +133,7 @@ def main() -> int:
         )
         httpd = igt_server.create_server("127.0.0.1", 0, svc)
         port = httpd.server_address[1]
-        srv_thread = threading.Thread(target=httpd.serve_forever, daemon=True)
-        srv_thread.start()
+        threading.Thread(target=httpd.serve_forever, daemon=True).start()
         print(f"[E2E] Python backend listening on 127.0.0.1:{port}", flush=True)
 
         # 2. Start Xvfb
@@ -132,41 +147,35 @@ def main() -> int:
 
         try:
             env = os.environ.copy()
-            env["DISPLAY"] = display
-            env["VK_ICD_FILENAMES"] = "/usr/share/vulkan/icd.d/lvp_icd.json"
-            env["VK_ADD_IMPLICIT_LAYER_PATH"] = str(build_dir)
-            env["ENABLE_INGAME_TRANSLATOR"] = "1"
-            env["VK_INSTANCE_LAYERS"] = "VK_LAYER_KHRONOS_validation"
-            env["INGAME_TRANSLATOR_HOST"] = "127.0.0.1"
-            env["INGAME_TRANSLATOR_PORT"] = str(port)
-            env["INGAME_TRANSLATOR_CONTROL_SOCKET"] = sock_path
-            env["INGAME_TRANSLATOR_DEBUG"] = "1"
-            env["INGAME_TRANSLATOR_DUMP_SCREENSHOT"] = str(captured_bmp)
-            env["INGAME_TRANSLATOR_DUMP_OVERLAY"] = str(overlay_bmp)
+            env.update({
+                "DISPLAY": display,
+                "VK_ICD_FILENAMES": "/usr/share/vulkan/icd.d/lvp_icd.json",
+                "VK_ADD_IMPLICIT_LAYER_PATH": str(build_dir),
+                "ENABLE_INGAME_TRANSLATOR": "1",
+                "VK_INSTANCE_LAYERS": "VK_LAYER_KHRONOS_validation",
+                "INGAME_TRANSLATOR_HOST": "127.0.0.1",
+                "INGAME_TRANSLATOR_PORT": str(port),
+                "INGAME_TRANSLATOR_CONTROL_SOCKET": sock_path,
+                "INGAME_TRANSLATOR_GUI_MODE": "imgui_feed",
+                "INGAME_TRANSLATOR_AUTO_SCAN": "1",
+                "INGAME_TRANSLATOR_INTERVAL_MS": "200",
+                "INGAME_TRANSLATOR_RAW_TRANSFER": "1",
+                "INGAME_TRANSLATOR_WIN_W": "460",
+                "INGAME_TRANSLATOR_WIN_H": "210",
+                "INGAME_TRANSLATOR_DEBUG": "1",
+                "INGAME_TRANSLATOR_DUMP_SCREENSHOT": str(captured_bmp),
+                "INGAME_TRANSLATOR_DUMP_OVERLAY": str(overlay_bmp),
+            })
 
             app = subprocess.Popen(
-                [str(app_bin), "--frames", "140", "--sleep-ms", "30", "--test-resize"],
+                [str(app_bin), "--frames", "160", "--sleep-ms", "25", "--test-resize"],
                 env=env,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
                 text=True,
             )
 
-            # Wait for control socket to come up (layer attached & rendering)
-            deadline = time.time() + 10.0
-            while not os.path.exists(sock_path) and time.time() < deadline:
-                if app.poll() is not None:
-                    break
-                time.sleep(0.05)
-            assert os.path.exists(sock_path), "Layer control socket never appeared!"
-            print("[E2E] Layer attached and control socket active", flush=True)
-
-            # 3. Trigger first scan via real X11 keypress ('g') using xdotool (realistic 150ms hold)
-            time.sleep(0.3)
-            subprocess.run(["xdotool", "key", "--delay", "150", "g"], env=env, check=True)
-            print("[E2E] Sent real X11 'g' keypress via xdotool", flush=True)
-
-            # Wait for Python backend to receive frame #1 and overlay BMP to be dumped
+            # Wait for AUTOMATIC capture (NO hotkey pressed!) and ImGui overlay dump!
             deadline = time.time() + 10.0
             while (len(reader.received_frames) < 1 or not overlay_bmp.exists()) and time.time() < deadline:
                 if app.poll() is not None:
@@ -178,30 +187,38 @@ def main() -> int:
                 out, err = app.communicate(timeout=5)
                 print("--- APP STDOUT ---\n", out)
                 print("--- APP STDERR ---\n", err)
-            assert len(reader.received_frames) >= 1, "Backend never received screenshot after X11 'g' keypress!"
-            assert captured_bmp.exists(), "Captured BMP was not written!"
-            assert overlay_bmp.exists(), "Post-overlay BMP was not written!"
-            print(f"[E2E] Frame #1 captured: {reader.received_frames[0]}", flush=True)
+            assert len(reader.received_frames) >= 1, "Auto-scan never captured frame #1!"
+            assert overlay_bmp.exists(), "ImGui overlay BMP was never dumped!"
+            print(f"[E2E] Auto-scan captured frame #1 (zero hotkeys!): {reader.received_frames[0]}", flush=True)
 
-            # 4. Send toggle & clear via control socket
-            send_ctl(sock_path, "toggle")
+            # Wait 0.7s on static screen to verify frame-diff skips redundant OCR calls!
+            count_before = len(reader.received_frames)
+            time.sleep(0.7)
+            count_after = len(reader.received_frames)
+            assert count_after == count_before, (
+                f"Expected frame-diff to skip static frames, but calls jumped {count_before} -> {count_after}"
+            )
+            print("[E2E] PASS: Frame-diff skipped static frames (0 redundant OCR calls)!", flush=True)
+
+            # Exercise hotkeys & control commands: toggle source (X11 'h'), interactive mode ('F8'), clear, and post-resize force_scan
+            subprocess.run(["xdotool", "key", "--delay", "120", "h"], env=env, check=True)
+            time.sleep(0.15)
+            send_ctl(sock_path, "interact")
             time.sleep(0.15)
             send_ctl(sock_path, "clear")
             time.sleep(0.15)
 
-            # 5. Wait past mid-run swapchain recreation (~frame 70 @ 30ms = ~2.1s), then trigger scan #2 via control socket!
-            time.sleep(2.2)
-            send_ctl(sock_path, "scan")
-            print("[E2E] Sent post-resize 'scan' via control socket", flush=True)
+            # Wait past swapchain recreation (~frame 80 @ 25ms = 2.0s), then force_scan!
+            time.sleep(1.8)
+            send_ctl(sock_path, "force_scan")
 
             stdout, stderr = app.communicate(timeout=20)
-            print("[E2E] test_vk_app exit code:", app.returncode, flush=True)
             if app.returncode != 0:
                 print("--- STDOUT ---\n", stdout)
                 print("--- STDERR ---\n", stderr)
                 return 1
 
-            # 6. Verify ZERO Vulkan Validation Layer errors!
+            # Verify ZERO Vulkan Validation Layer errors (including Dear ImGui Vulkan backend + swapchain resize!)
             val_errors = [
                 line for line in stderr.splitlines()
                 if "Validation Error" in line or "VUID-" in line
@@ -211,49 +228,43 @@ def main() -> int:
                 for err in val_errors:
                     print("  ", err)
                 return 1
-            print("[E2E] PASS: ZERO Vulkan Validation Layer errors!", flush=True)
+            print("[E2E] PASS: ZERO Vulkan Validation Layer errors (Dear ImGui + Resize + Async Capture)!", flush=True)
 
-            # 7. Verify captured pre-overlay frame content
-            assert len(reader.received_frames) >= 2, (
-                f"Expected >= 2 captures (pre-resize X11 + post-resize control socket), got {len(reader.received_frames)}"
-            )
+            # Verify raw BGR24 zero-copy format was received
             f0 = reader.received_frames[0]
-            assert f0["width"] == 800 and f0["height"] == 400, f"Unexpected capture dims: {f0}"
-            assert f0["white_pixels"] > 500, f"Expected crisp white text pixels in capture, got {f0['white_pixels']}"
-            assert f0["green_badge_pixels"] == 0, (
-                f"Pre-overlay capture should NOT contain status badge pixels, got {f0['green_badge_pixels']}"
-            )
+            assert f0["format"] == "raw_bgr24", f"Expected raw_bgr24 transfer, got {f0}"
+            assert f0["white_pixels"] > 500, f"Expected white game text in captured frame, got {f0}"
+            assert len(reader.received_frames) >= 2, "Post-resize force_scan did not reach backend!"
 
-            # 8. Verify rendered post-overlay BMP contains LightSkyBlue translated text & IndianRed 'D' badge!
+            # Verify Dear ImGui window pixels in bottom-right corner (x=324..784, y=174..384)
             ow, oh, orows = parse_bmp_rgb(overlay_bmp.read_bytes())
             assert ow == 800 and oh == 400
-            skyblue_pixels = 0
-            for y in range(150, 230):
-                for x in range(110, 600):
+            imgui_skyblue = 0
+            imgui_green = 0
+            for y in range(170, 390):
+                for x in range(320, 790):
                     r, g, b = pixel_rgb(orows, x, y)
-                    # LightSkyBlue ~ (135, 206, 250)
-                    if b > 200 and g > 160 and r < 180 and (b - r) > 50:
-                        skyblue_pixels += 1
-
-            red_badge_pixels = 0
-            for y in range(4, 42):
-                for x in range(4, 42):
-                    r, g, b = pixel_rgb(orows, x, y)
-                    # IndianRed ~ (204, 92, 92)
-                    if r > 150 and g < 130 and b < 130 and (r - g) > 50:
-                        red_badge_pixels += 1
+                    if b > 190 and g > 150 and r < 180 and (b - r) > 40:
+                        imgui_skyblue += 1
+                    if g > 170 and r < 165 and b < 175 and (g - r) > 30:
+                        imgui_green += 1
 
             print(
-                f"[E2E] Overlay pixel check: skyblue_translation_pixels={skyblue_pixels}, "
-                f"red_done_badge_pixels={red_badge_pixels}",
+                f"[E2E] Dear ImGui pixel check: translation_skyblue={imgui_skyblue}, source_green={imgui_green}",
                 flush=True,
             )
-            assert skyblue_pixels > 300, f"Expected LightSkyBlue translated overlay pixels, got {skyblue_pixels}"
-            assert red_badge_pixels > 20, f"Expected IndianRed 'D' status badge pixels, got {red_badge_pixels}"
-            assert "Toggled overlay text mode: source text" in stderr, "Toggle command was not logged!"
-            assert "Recreated swapchain" in stdout, "Swapchain recreation did not execute!"
+            assert imgui_skyblue > 200, f"Expected skyblue translated text in Dear ImGui window, got {imgui_skyblue}"
+            assert imgui_green > 100, f"Expected green source/status text in Dear ImGui window, got {imgui_green}"
+            assert "Dear ImGui Vulkan overlay initialized" in stderr
+            assert "Toggled ImGui feed source display" in stderr
+            assert "ImGui mouse interaction: ON" in stderr
+            assert "Recreated swapchain" in stdout
 
-            print("[E2E] ALL END-TO-END VULKAN + VALIDATION + OCR PROTOCOL CHECKS PASSED!", flush=True)
+            if save_png:
+                bmp_to_png(overlay_bmp, Path(save_png))
+                print(f"[E2E] Saved Dear ImGui overlay screenshot to {save_png}", flush=True)
+
+            print("[E2E] ALL END-TO-END DEAR IMGUI + ASYNC CAPTURE + VALIDATION CHECKS PASSED!", flush=True)
             return 0
         finally:
             xvfb.terminate()

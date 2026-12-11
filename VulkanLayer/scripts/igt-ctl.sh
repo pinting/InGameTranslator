@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Send a control command (scan | toggle | clear) to a running VK_LAYER_INGAME_TRANSLATOR instance.
-# Ideal for Wayland compositor global shortcuts (Sway, Hyprland, KDE, GNOME) or Steam Deck scripts.
+# Send a control command to a running VK_LAYER_INGAME_TRANSLATOR instance.
+# Commands: scan | force_scan | auto | pause | toggle | mode | interact | clear
+# Ideal for Wayland compositor global shortcuts (Sway, Hyprland, KDE, GNOME) or Steam Deck.
 set -euo pipefail
 
 CMD="${1:-scan}"

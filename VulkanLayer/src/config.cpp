@@ -6,10 +6,6 @@
 #include <fstream>
 #include <sstream>
 
-#ifndef _WIN32
-#include <unistd.h>
-#endif
-
 namespace igt {
 
 namespace {
@@ -40,6 +36,14 @@ bool ParseBool(const std::string& v, bool fallback) {
     return fallback;
 }
 
+GuiMode ParseGuiMode(const std::string& v, GuiMode fallback) {
+    std::string lv = ToLower(Trim(v));
+    if (lv == "imgui" || lv == "imgui_feed" || lv == "feed" || lv == "window") return GuiMode::ImGuiFeed;
+    if (lv == "both" || lv == "all") return GuiMode::Both;
+    if (lv == "overlay" || lv == "inplace" || lv == "classic") return GuiMode::Overlay;
+    return fallback;
+}
+
 void ApplyKeyValue(const std::string& raw_key, const std::string& raw_val, Config& cfg) {
     std::string key = ToLower(Trim(raw_key));
     std::string val = Trim(raw_val);
@@ -56,6 +60,59 @@ void ApplyKeyValue(const std::string& raw_key, const std::string& raw_val, Confi
         if (!val.empty()) cfg.translate_key = val;
     } else if (key == "toggle_key" || key == "helper_key") {
         if (!val.empty()) cfg.toggle_key = val;
+    } else if (key == "mode_key") {
+        if (!val.empty()) cfg.mode_key = val;
+    } else if (key == "interact_key") {
+        if (!val.empty()) cfg.interact_key = val;
+    } else if (key == "clear_key") {
+        if (!val.empty()) cfg.clear_key = val;
+    } else if (key == "gui_mode" || key == "mode") {
+        cfg.gui_mode = ParseGuiMode(val, cfg.gui_mode);
+    } else if (key == "auto_scan" || key == "auto") {
+        cfg.auto_scan = ParseBool(val, cfg.auto_scan);
+    } else if (key == "scan_interval_ms" || key == "interval_ms") {
+        try {
+            int ms = std::stoi(val);
+            if (ms >= 50 && ms <= 30000) cfg.scan_interval_ms = ms;
+        } catch (...) {}
+    } else if (key == "diff_threshold") {
+        try {
+            float d = std::stof(val);
+            if (d >= 0.0f && d <= 255.0f) cfg.diff_threshold = d;
+        } catch (...) {}
+    } else if (key == "feed_max_items" || key == "max_items") {
+        try {
+            int n = std::stoi(val);
+            if (n >= 5 && n <= 500) cfg.feed_max_items = n;
+        } catch (...) {}
+    } else if (key == "show_source_in_feed" || key == "show_source") {
+        cfg.show_source_in_feed = ParseBool(val, cfg.show_source_in_feed);
+    } else if (key == "window_x") {
+        try { cfg.window_x = std::stof(val); } catch (...) {}
+    } else if (key == "window_y") {
+        try { cfg.window_y = std::stof(val); } catch (...) {}
+    } else if (key == "window_w") {
+        try {
+            float w = std::stof(val);
+            if (w >= 180.0f && w <= 2400.0f) cfg.window_w = w;
+        } catch (...) {}
+    } else if (key == "window_h") {
+        try {
+            float h = std::stof(val);
+            if (h >= 100.0f && h <= 1600.0f) cfg.window_h = h;
+        } catch (...) {}
+    } else if (key == "window_alpha") {
+        try {
+            float a = std::stof(val);
+            if (a >= 0.1f && a <= 1.0f) cfg.window_alpha = a;
+        } catch (...) {}
+    } else if (key == "raw_transfer") {
+        cfg.raw_transfer = ParseBool(val, cfg.raw_transfer);
+    } else if (key == "max_capture_width") {
+        try {
+            int w = std::stoi(val);
+            if (w >= 320 && w <= 7680) cfg.max_capture_width = static_cast<uint32_t>(w);
+        } catch (...) {}
     } else if (key == "font" || key == "font_path") {
         cfg.font_path = val;
     } else if (key == "font_size") {
@@ -102,11 +159,19 @@ const char* GetEnvNonEmpty(const char* name) {
 
 } // namespace
 
+const char* GuiModeName(GuiMode mode) {
+    switch (mode) {
+        case GuiMode::ImGuiFeed: return "ImGui Feed";
+        case GuiMode::Both:      return "Feed+Overlay";
+        case GuiMode::Overlay:   return "Overlay";
+    }
+    return "ImGui Feed";
+}
+
 void ParseConfigText(const std::string& text, Config& cfg) {
     std::istringstream iss(text);
     std::string line;
     while (std::getline(iss, line)) {
-        // Strip comments starting with # or ;
         size_t hash_pos = line.find_first_of("#;");
         if (hash_pos != std::string::npos) {
             line = line.substr(0, hash_pos);
@@ -127,7 +192,6 @@ Config LoadConfig() {
     cfg.control_socket = "/tmp/ingame_translator.sock";
 #endif
 
-    // 1. Optional config file
     std::string config_path;
     if (const char* env_cfg = GetEnvNonEmpty("INGAME_TRANSLATOR_CONFIG")) {
         config_path = env_cfg;
@@ -154,11 +218,26 @@ Config LoadConfig() {
         }
     }
 
-    // 2. Environment variable overrides
     if (const char* v = GetEnvNonEmpty("INGAME_TRANSLATOR_HOST")) cfg.server_host = v;
     if (const char* v = GetEnvNonEmpty("INGAME_TRANSLATOR_PORT")) ApplyKeyValue("port", v, cfg);
     if (const char* v = GetEnvNonEmpty("INGAME_TRANSLATOR_KEY")) cfg.translate_key = v;
     if (const char* v = GetEnvNonEmpty("INGAME_TRANSLATOR_TOGGLE_KEY")) cfg.toggle_key = v;
+    if (const char* v = GetEnvNonEmpty("INGAME_TRANSLATOR_MODE_KEY")) cfg.mode_key = v;
+    if (const char* v = GetEnvNonEmpty("INGAME_TRANSLATOR_INTERACT_KEY")) cfg.interact_key = v;
+    if (const char* v = GetEnvNonEmpty("INGAME_TRANSLATOR_CLEAR_KEY")) cfg.clear_key = v;
+    if (const char* v = GetEnvNonEmpty("INGAME_TRANSLATOR_GUI_MODE")) ApplyKeyValue("gui_mode", v, cfg);
+    if (const char* v = GetEnvNonEmpty("INGAME_TRANSLATOR_AUTO_SCAN")) ApplyKeyValue("auto_scan", v, cfg);
+    if (const char* v = GetEnvNonEmpty("INGAME_TRANSLATOR_INTERVAL_MS")) ApplyKeyValue("scan_interval_ms", v, cfg);
+    if (const char* v = GetEnvNonEmpty("INGAME_TRANSLATOR_DIFF_THRESHOLD")) ApplyKeyValue("diff_threshold", v, cfg);
+    if (const char* v = GetEnvNonEmpty("INGAME_TRANSLATOR_MAX_ITEMS")) ApplyKeyValue("feed_max_items", v, cfg);
+    if (const char* v = GetEnvNonEmpty("INGAME_TRANSLATOR_SHOW_SOURCE")) ApplyKeyValue("show_source", v, cfg);
+    if (const char* v = GetEnvNonEmpty("INGAME_TRANSLATOR_WIN_X")) ApplyKeyValue("window_x", v, cfg);
+    if (const char* v = GetEnvNonEmpty("INGAME_TRANSLATOR_WIN_Y")) ApplyKeyValue("window_y", v, cfg);
+    if (const char* v = GetEnvNonEmpty("INGAME_TRANSLATOR_WIN_W")) ApplyKeyValue("window_w", v, cfg);
+    if (const char* v = GetEnvNonEmpty("INGAME_TRANSLATOR_WIN_H")) ApplyKeyValue("window_h", v, cfg);
+    if (const char* v = GetEnvNonEmpty("INGAME_TRANSLATOR_WIN_ALPHA")) ApplyKeyValue("window_alpha", v, cfg);
+    if (const char* v = GetEnvNonEmpty("INGAME_TRANSLATOR_RAW_TRANSFER")) ApplyKeyValue("raw_transfer", v, cfg);
+    if (const char* v = GetEnvNonEmpty("INGAME_TRANSLATOR_MAX_CAPTURE_WIDTH")) ApplyKeyValue("max_capture_width", v, cfg);
     if (const char* v = GetEnvNonEmpty("INGAME_TRANSLATOR_FONT")) cfg.font_path = v;
     if (const char* v = GetEnvNonEmpty("INGAME_TRANSLATOR_FONT_SIZE")) ApplyKeyValue("font_size", v, cfg);
     if (const char* v = GetEnvNonEmpty("INGAME_TRANSLATOR_SHADOW_RADIUS")) ApplyKeyValue("shadow_radius", v, cfg);

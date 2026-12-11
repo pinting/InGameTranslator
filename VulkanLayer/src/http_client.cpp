@@ -21,6 +21,40 @@
 
 namespace igt {
 
+namespace {
+
+std::string ToLowerCopy(std::string s) {
+    std::transform(s.begin(), s.end(), s.begin(), [](unsigned char c) {
+        return static_cast<char>(std::tolower(c));
+    });
+    return s;
+}
+
+std::string TrimCopy(const std::string& s) {
+    size_t a = 0;
+    while (a < s.size() && std::isspace(static_cast<unsigned char>(s[a]))) ++a;
+    size_t b = s.size();
+    while (b > a && std::isspace(static_cast<unsigned char>(s[b - 1]))) --b;
+    return s.substr(a, b - a);
+}
+
+void ParseResponseHeaders(const std::string& raw_headers, std::unordered_map<std::string, std::string>& out) {
+    std::istringstream iss(raw_headers);
+    std::string line;
+    bool first = true;
+    while (std::getline(iss, line)) {
+        if (!line.empty() && line.back() == '\r') line.pop_back();
+        if (first) { first = false; continue; }
+        size_t colon = line.find(':');
+        if (colon == std::string::npos) continue;
+        std::string key = ToLowerCopy(TrimCopy(line.substr(0, colon)));
+        std::string val = TrimCopy(line.substr(colon + 1));
+        if (!key.empty()) out[key] = val;
+    }
+}
+
+} // namespace
+
 #ifdef _WIN32
 
 namespace {
@@ -31,6 +65,14 @@ std::wstring ToWide(const std::string& s) {
     MultiByteToWideChar(CP_UTF8, 0, s.c_str(), static_cast<int>(s.size()), &out[0], len);
     return out;
 }
+
+std::string ToUtf8(const std::wstring& ws) {
+    if (ws.empty()) return {};
+    int len = WideCharToMultiByte(CP_UTF8, 0, ws.c_str(), static_cast<int>(ws.size()), nullptr, 0, nullptr, nullptr);
+    std::string out(static_cast<size_t>(len), '\0');
+    WideCharToMultiByte(CP_UTF8, 0, ws.c_str(), static_cast<int>(ws.size()), &out[0], len, nullptr, nullptr);
+    return out;
+}
 } // namespace
 
 HttpResponse HttpPostBinary(
@@ -39,10 +81,11 @@ HttpResponse HttpPostBinary(
     const std::string& path,
     const std::vector<uint8_t>& payload,
     const std::string& content_type,
-    int timeout_ms) {
+    int timeout_ms,
+    const HttpHeaderList& extra_headers) {
     HttpResponse resp;
     HINTERNET session = WinHttpOpen(
-        L"InGameTranslator-Vulkan/1.0",
+        L"InGameTranslator-Vulkan/2.0",
         WINHTTP_ACCESS_TYPE_NO_PROXY,
         WINHTTP_NO_PROXY_NAME,
         WINHTTP_NO_PROXY_BYPASS,
@@ -73,12 +116,18 @@ HttpResponse HttpPostBinary(
         return resp;
     }
 
-    std::wstring headers = L"Content-Type: " + ToWide(content_type) + L"\r\n";
+    std::ostringstream hdrs;
+    hdrs << "Content-Type: " << content_type << "\r\n";
+    for (const auto& kv : extra_headers) {
+        hdrs << kv.first << ": " << kv.second << "\r\n";
+    }
+    std::wstring headers = ToWide(hdrs.str());
+
     BOOL sent = WinHttpSendRequest(
         request,
         headers.c_str(),
         static_cast<DWORD>(headers.size()),
-        const_cast<uint8_t*>(payload.data()),
+        payload.empty() ? WINHTTP_NO_REQUEST_DATA : const_cast<uint8_t*>(payload.data()),
         static_cast<DWORD>(payload.size()),
         static_cast<DWORD>(payload.size()),
         0);
@@ -96,6 +145,17 @@ HttpResponse HttpPostBinary(
     if (WinHttpQueryHeaders(request, WINHTTP_QUERY_STATUS_CODE | WINHTTP_QUERY_FLAG_NUMBER,
                             WINHTTP_HEADER_NAME_BY_INDEX, &status, &status_size, WINHTTP_NO_HEADER_INDEX)) {
         resp.status_code = static_cast<int>(status);
+    }
+
+    DWORD raw_hdr_bytes = 0;
+    WinHttpQueryHeaders(request, WINHTTP_QUERY_RAW_HEADERS_CRLF, WINHTTP_HEADER_NAME_BY_INDEX,
+                        WINHTTP_NO_OUTPUT_BUFFER, &raw_hdr_bytes, WINHTTP_NO_HEADER_INDEX);
+    if (raw_hdr_bytes > 0) {
+        std::wstring wh(raw_hdr_bytes / sizeof(wchar_t), L'\0');
+        if (WinHttpQueryHeaders(request, WINHTTP_QUERY_RAW_HEADERS_CRLF, WINHTTP_HEADER_NAME_BY_INDEX,
+                                &wh[0], &raw_hdr_bytes, WINHTTP_NO_HEADER_INDEX)) {
+            ParseResponseHeaders(ToUtf8(wh), resp.headers);
+        }
     }
 
     DWORD avail = 0;
@@ -166,16 +226,9 @@ std::string DecodeChunkedBody(const std::string& raw) {
             break;
         }
         out.append(raw.data() + pos, chunk_len);
-        pos += chunk_len + 2; // skip trailing \r\n
+        pos += chunk_len + 2;
     }
     return out;
-}
-
-std::string ToLowerCopy(std::string s) {
-    std::transform(s.begin(), s.end(), s.begin(), [](unsigned char c) {
-        return static_cast<char>(std::tolower(c));
-    });
-    return s;
 }
 
 } // namespace
@@ -186,7 +239,8 @@ HttpResponse HttpPostBinary(
     const std::string& path,
     const std::vector<uint8_t>& payload,
     const std::string& content_type,
-    int timeout_ms) {
+    int timeout_ms,
+    const HttpHeaderList& extra_headers) {
     HttpResponse resp;
 
     struct addrinfo hints {};
@@ -206,7 +260,6 @@ HttpResponse HttpPostBinary(
         fd = ::socket(p->ai_family, p->ai_socktype, p->ai_protocol);
         if (fd < 0) continue;
 
-        // Non-blocking connect with timeout
         int flags = ::fcntl(fd, F_GETFL, 0);
         if (flags >= 0) ::fcntl(fd, F_SETFL, flags | O_NONBLOCK);
 
@@ -249,10 +302,13 @@ HttpResponse HttpPostBinary(
     std::ostringstream req;
     req << "POST " << req_path << " HTTP/1.1\r\n"
         << "Host: " << host << ":" << port << "\r\n"
-        << "User-Agent: InGameTranslator-Vulkan/1.0\r\n"
+        << "User-Agent: InGameTranslator-Vulkan/2.0\r\n"
         << "Content-Type: " << content_type << "\r\n"
-        << "Content-Length: " << payload.size() << "\r\n"
-        << "Connection: close\r\n\r\n";
+        << "Content-Length: " << payload.size() << "\r\n";
+    for (const auto& kv : extra_headers) {
+        req << kv.first << ": " << kv.second << "\r\n";
+    }
+    req << "Connection: close\r\n\r\n";
 
     std::string header_str = req.str();
     if (!SendAll(fd, reinterpret_cast<const uint8_t*>(header_str.data()), header_str.size(), timeout_ms) ||
@@ -301,7 +357,6 @@ HttpResponse HttpPostBinary(
     std::string headers_part = raw_response.substr(0, header_end);
     std::string body_part = raw_response.substr(header_end + 4);
 
-    // Parse status line: HTTP/1.x 200 OK
     size_t first_sp = headers_part.find(' ');
     if (first_sp != std::string::npos) {
         try {
@@ -311,8 +366,9 @@ HttpResponse HttpPostBinary(
         }
     }
 
-    std::string headers_lower = ToLowerCopy(headers_part);
-    if (headers_lower.find("transfer-encoding: chunked") != std::string::npos) {
+    ParseResponseHeaders(headers_part, resp.headers);
+    auto te_it = resp.headers.find("transfer-encoding");
+    if (te_it != resp.headers.end() && ToLowerCopy(te_it->second).find("chunked") != std::string::npos) {
         resp.body = DecodeChunkedBody(body_part);
     } else {
         resp.body = std::move(body_part);

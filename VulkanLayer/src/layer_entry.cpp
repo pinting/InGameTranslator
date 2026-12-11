@@ -170,6 +170,7 @@ VKAPI_ATTR VkResult VKAPI_CALL InGameTranslator_CreateDevice(
     LOAD_DEVICE_FN(dt, *pDevice, pfn_next_gdpa, DestroyFence);
     LOAD_DEVICE_FN(dt, *pDevice, pfn_next_gdpa, WaitForFences);
     LOAD_DEVICE_FN(dt, *pDevice, pfn_next_gdpa, ResetFences);
+    LOAD_DEVICE_FN(dt, *pDevice, pfn_next_gdpa, GetFenceStatus);
 
     LOAD_DEVICE_FN(dt, *pDevice, pfn_next_gdpa, CreateSemaphore);
     LOAD_DEVICE_FN(dt, *pDevice, pfn_next_gdpa, DestroySemaphore);

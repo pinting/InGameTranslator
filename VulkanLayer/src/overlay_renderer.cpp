@@ -65,11 +65,21 @@ void WriteFileBytes(const std::string& path, const std::vector<uint8_t>& data) {
 } // namespace
 
 OverlayRenderer::OverlayRenderer(DeviceData* device_data, const Config& cfg)
-    : dev_(device_data), cfg_(cfg) {
+    : dev_(device_data),
+      cfg_(cfg),
+      gui_mode_(cfg.gui_mode),
+      auto_scan_(cfg.auto_scan),
+      show_source_in_feed_(cfg.show_source_in_feed) {
     font_atlas_.Init(cfg_.font_path, cfg_.font_size);
     input_.Init(cfg_);
     translate_client_ = std::make_unique<TranslateClient>(cfg_);
     translate_client_->Start();
+    imgui_overlay_ = std::make_unique<ImGuiOverlay>(dev_, cfg_);
+
+    auto now = std::chrono::steady_clock::now();
+    last_frame_time_ = now;
+    // Allow first auto-scan right after startup without waiting an entire interval
+    last_auto_capture_time_ = now - std::chrono::milliseconds(cfg_.scan_interval_ms);
 }
 
 OverlayRenderer::~OverlayRenderer() {
@@ -90,6 +100,11 @@ void OverlayRenderer::DestroyAll() {
 
     if (dt.DeviceWaitIdle) {
         dt.DeviceWaitIdle(dev_->device);
+    }
+
+    if (imgui_overlay_) {
+        imgui_overlay_->Shutdown();
+        imgui_overlay_.reset();
     }
 
     for (auto& kv : swapchains_) {
@@ -187,7 +202,6 @@ bool OverlayRenderer::CreateBuffer(
 
     uint32_t mem_type = FindMemoryType(mem_req.memoryTypeBits, properties);
     if (mem_type == UINT32_MAX && (properties & VK_MEMORY_PROPERTY_HOST_COHERENT_BIT)) {
-        // Retry without coherent bit if device only offers non-coherent host-visible memory
         mem_type = FindMemoryType(mem_req.memoryTypeBits, properties & ~VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
     }
     if (mem_type == UINT32_MAX) {
@@ -229,7 +243,6 @@ bool OverlayRenderer::EnsureSharedResources() {
 
     auto& dt = dev_->dt;
 
-    // 1. Font atlas image (R8_UNORM)
     VkImageCreateInfo ici{};
     ici.sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO;
     ici.imageType = VK_IMAGE_TYPE_2D;
@@ -269,7 +282,6 @@ bool OverlayRenderer::EnsureSharedResources() {
         return false;
     }
 
-    // 2. Atlas staging buffer
     const VkDeviceSize atlas_bytes = static_cast<VkDeviceSize>(font_atlas_.Width()) * font_atlas_.Height();
     if (!CreateBuffer(
             atlas_bytes,
@@ -286,19 +298,13 @@ bool OverlayRenderer::EnsureSharedResources() {
         return false;
     }
 
-    // 3. Atlas image view & sampler
     VkImageViewCreateInfo ivci{};
     ivci.sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO;
     ivci.image = atlas_image_;
     ivci.viewType = VK_IMAGE_VIEW_TYPE_2D;
     ivci.format = VK_FORMAT_R8_UNORM;
-    ivci.subresourceRange.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
-    ivci.subresourceRange.baseMipLevel = 0;
-    ivci.subresourceRange.levelCount = 1;
-    ivci.subresourceRange.baseArrayLayer = 0;
-    ivci.subresourceRange.layerCount = 1;
+    ivci.subresourceRange = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 1, 0, 1};
     if (dt.CreateImageView(dev_->device, &ivci, nullptr, &atlas_view_) != VK_SUCCESS) {
-        IGT_LOG_ERROR("Failed to create font atlas image view");
         return false;
     }
 
@@ -311,11 +317,9 @@ bool OverlayRenderer::EnsureSharedResources() {
     sci.addressModeV = VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE;
     sci.addressModeW = VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE;
     if (dt.CreateSampler(dev_->device, &sci, nullptr, &atlas_sampler_) != VK_SUCCESS) {
-        IGT_LOG_ERROR("Failed to create font atlas sampler");
         return false;
     }
 
-    // 4. Descriptor set layout, pool, and set
     VkDescriptorSetLayoutBinding binding{};
     binding.binding = 0;
     binding.descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
@@ -327,7 +331,6 @@ bool OverlayRenderer::EnsureSharedResources() {
     dslci.bindingCount = 1;
     dslci.pBindings = &binding;
     if (dt.CreateDescriptorSetLayout(dev_->device, &dslci, nullptr, &desc_set_layout_) != VK_SUCCESS) {
-        IGT_LOG_ERROR("Failed to create descriptor set layout");
         return false;
     }
 
@@ -341,7 +344,6 @@ bool OverlayRenderer::EnsureSharedResources() {
     dpci.poolSizeCount = 1;
     dpci.pPoolSizes = &pool_size;
     if (dt.CreateDescriptorPool(dev_->device, &dpci, nullptr, &desc_pool_) != VK_SUCCESS) {
-        IGT_LOG_ERROR("Failed to create descriptor pool");
         return false;
     }
 
@@ -351,7 +353,6 @@ bool OverlayRenderer::EnsureSharedResources() {
     dsai.descriptorSetCount = 1;
     dsai.pSetLayouts = &desc_set_layout_;
     if (dt.AllocateDescriptorSets(dev_->device, &dsai, &desc_set_) != VK_SUCCESS) {
-        IGT_LOG_ERROR("Failed to allocate descriptor set");
         return false;
     }
 
@@ -369,7 +370,6 @@ bool OverlayRenderer::EnsureSharedResources() {
     wds.pImageInfo = &dii;
     dt.UpdateDescriptorSets(dev_->device, 1, &wds, 0, nullptr);
 
-    // 5. Pipeline layout & shader modules
     VkPushConstantRange pcr{};
     pcr.stageFlags = VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT;
     pcr.offset = 0;
@@ -382,7 +382,6 @@ bool OverlayRenderer::EnsureSharedResources() {
     plci.pushConstantRangeCount = 1;
     plci.pPushConstantRanges = &pcr;
     if (dt.CreatePipelineLayout(dev_->device, &plci, nullptr, &pipeline_layout_) != VK_SUCCESS) {
-        IGT_LOG_ERROR("Failed to create pipeline layout");
         return false;
     }
 
@@ -391,7 +390,6 @@ bool OverlayRenderer::EnsureSharedResources() {
     vsm.codeSize = sizeof(kOverlayVertSpv);
     vsm.pCode = kOverlayVertSpv;
     if (dt.CreateShaderModule(dev_->device, &vsm, nullptr, &vert_shader_) != VK_SUCCESS) {
-        IGT_LOG_ERROR("Failed to create vertex shader module");
         return false;
     }
 
@@ -400,12 +398,12 @@ bool OverlayRenderer::EnsureSharedResources() {
     fsm.codeSize = sizeof(kOverlayFragSpv);
     fsm.pCode = kOverlayFragSpv;
     if (dt.CreateShaderModule(dev_->device, &fsm, nullptr, &frag_shader_) != VK_SUCCESS) {
-        IGT_LOG_ERROR("Failed to create fragment shader module");
         return false;
     }
 
     shared_ready_ = true;
-    IGT_LOG_INFO("Shared Vulkan overlay resources initialized");
+    IGT_LOG_INFO("Shared Vulkan overlay resources initialized (mode=%s, auto_scan=%d, raw=%d)",
+                 GuiModeName(gui_mode_), auto_scan_ ? 1 : 0, cfg_.raw_transfer ? 1 : 0);
     return true;
 }
 
@@ -445,6 +443,9 @@ void OverlayRenderer::OnDestroySwapchain(VkSwapchainKHR swapchain) {
     if (dev_ && dev_->dt.DeviceWaitIdle) {
         dev_->dt.DeviceWaitIdle(dev_->device);
     }
+    if (imgui_overlay_) {
+        imgui_overlay_->Shutdown();
+    }
     if (it->second) {
         DestroySwapchainState(*it->second);
     }
@@ -455,6 +456,7 @@ void OverlayRenderer::DestroySwapchainState(SwapchainOverlayState& sc) {
     auto& dt = dev_->dt;
     VkDevice device = dev_->device;
 
+    sc.async_capture_pending = false;
     for (uint32_t i = 0; i < SwapchainOverlayState::kMaxFramesInFlight; ++i) {
         auto& slot = sc.slots[i];
         if (slot.vertex_mapped && slot.vertex_memory != VK_NULL_HANDLE) {
@@ -534,6 +536,7 @@ bool OverlayRenderer::EnsureSwapchainResources(SwapchainOverlayState& sc, uint32
 
     if (sc.render_pass != VK_NULL_HANDLE) {
         dev_->dt.DeviceWaitIdle(dev_->device);
+        if (imgui_overlay_) imgui_overlay_->Shutdown();
         DestroySwapchainState(sc);
     }
 
@@ -541,17 +544,14 @@ bool OverlayRenderer::EnsureSwapchainResources(SwapchainOverlayState& sc, uint32
     VkDevice device = dev_->device;
     sc.queue_family_index = queue_family;
 
-    // 1. Command pool
     VkCommandPoolCreateInfo cpci{};
     cpci.sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO;
     cpci.flags = VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT;
     cpci.queueFamilyIndex = queue_family;
     if (dt.CreateCommandPool(device, &cpci, nullptr, &sc.command_pool) != VK_SUCCESS) {
-        IGT_LOG_ERROR("Failed to create overlay command pool");
         return false;
     }
 
-    // 2. RenderPass preserving existing game frame (LOAD_OP_LOAD)
     VkAttachmentDescription color_att{};
     color_att.format = sc.format;
     color_att.samples = VK_SAMPLE_COUNT_1_BIT;
@@ -596,12 +596,10 @@ bool OverlayRenderer::EnsureSwapchainResources(SwapchainOverlayState& sc, uint32
     rpci.pDependencies = deps;
 
     if (dt.CreateRenderPass(device, &rpci, nullptr, &sc.render_pass) != VK_SUCCESS) {
-        IGT_LOG_ERROR("Failed to create overlay render pass");
         DestroySwapchainState(sc);
         return false;
     }
 
-    // 3. Graphics Pipeline
     VkPipelineShaderStageCreateInfo stages[2]{};
     stages[0].sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
     stages[0].stage = VK_SHADER_STAGE_VERTEX_BIT;
@@ -618,18 +616,9 @@ bool OverlayRenderer::EnsureSwapchainResources(SwapchainOverlayState& sc, uint32
     vbind.inputRate = VK_VERTEX_INPUT_RATE_VERTEX;
 
     VkVertexInputAttributeDescription vattrs[3]{};
-    vattrs[0].location = 0;
-    vattrs[0].binding = 0;
-    vattrs[0].format = VK_FORMAT_R32G32_SFLOAT;
-    vattrs[0].offset = offsetof(OverlayVertex, x);
-    vattrs[1].location = 1;
-    vattrs[1].binding = 0;
-    vattrs[1].format = VK_FORMAT_R32G32_SFLOAT;
-    vattrs[1].offset = offsetof(OverlayVertex, u);
-    vattrs[2].location = 2;
-    vattrs[2].binding = 0;
-    vattrs[2].format = VK_FORMAT_R32G32B32A32_SFLOAT;
-    vattrs[2].offset = offsetof(OverlayVertex, r);
+    vattrs[0] = {0, 0, VK_FORMAT_R32G32_SFLOAT, offsetof(OverlayVertex, x)};
+    vattrs[1] = {1, 0, VK_FORMAT_R32G32_SFLOAT, offsetof(OverlayVertex, u)};
+    vattrs[2] = {2, 0, VK_FORMAT_R32G32B32A32_SFLOAT, offsetof(OverlayVertex, r)};
 
     VkPipelineVertexInputStateCreateInfo vi{};
     vi.sType = VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO;
@@ -696,12 +685,10 @@ bool OverlayRenderer::EnsureSwapchainResources(SwapchainOverlayState& sc, uint32
     gpci.subpass = 0;
 
     if (dt.CreateGraphicsPipelines(device, VK_NULL_HANDLE, 1, &gpci, nullptr, &sc.pipeline) != VK_SUCCESS) {
-        IGT_LOG_ERROR("Failed to create overlay graphics pipeline");
         DestroySwapchainState(sc);
         return false;
     }
 
-    // 4. ImageViews & Framebuffers per swapchain image
     sc.image_views.resize(sc.images.size(), VK_NULL_HANDLE);
     sc.framebuffers.resize(sc.images.size(), VK_NULL_HANDLE);
 
@@ -711,14 +698,9 @@ bool OverlayRenderer::EnsureSwapchainResources(SwapchainOverlayState& sc, uint32
         ivci.image = sc.images[i];
         ivci.viewType = VK_IMAGE_VIEW_TYPE_2D;
         ivci.format = sc.format;
-        ivci.subresourceRange.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
-        ivci.subresourceRange.baseMipLevel = 0;
-        ivci.subresourceRange.levelCount = 1;
-        ivci.subresourceRange.baseArrayLayer = 0;
-        ivci.subresourceRange.layerCount = 1;
+        ivci.subresourceRange = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 1, 0, 1};
 
         if (dt.CreateImageView(device, &ivci, nullptr, &sc.image_views[i]) != VK_SUCCESS) {
-            IGT_LOG_ERROR("Failed to create swapchain image view %zu", i);
             DestroySwapchainState(sc);
             return false;
         }
@@ -733,13 +715,11 @@ bool OverlayRenderer::EnsureSwapchainResources(SwapchainOverlayState& sc, uint32
         fbci.layers = 1;
 
         if (dt.CreateFramebuffer(device, &fbci, nullptr, &sc.framebuffers[i]) != VK_SUCCESS) {
-            IGT_LOG_ERROR("Failed to create swapchain framebuffer %zu", i);
             DestroySwapchainState(sc);
             return false;
         }
     }
 
-    // 5. Per-frame sync slots & command buffers
     VkCommandBuffer cmd_bufs[SwapchainOverlayState::kMaxFramesInFlight]{};
     VkCommandBufferAllocateInfo cbai{};
     cbai.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO;
@@ -748,15 +728,11 @@ bool OverlayRenderer::EnsureSwapchainResources(SwapchainOverlayState& sc, uint32
     cbai.commandBufferCount = SwapchainOverlayState::kMaxFramesInFlight;
 
     if (dt.AllocateCommandBuffers(device, &cbai, cmd_bufs) != VK_SUCCESS) {
-        IGT_LOG_ERROR("Failed to allocate overlay command buffers");
         DestroySwapchainState(sc);
         return false;
     }
 
     for (uint32_t i = 0; i < SwapchainOverlayState::kMaxFramesInFlight; ++i) {
-        // Propagate the loader dispatch table pointer from VkDevice to our layer-allocated
-        // VkCommandBuffer so downstream layers (e.g. Validation, Steam Overlay, MangoHud)
-        // compute the same dispatch key.
         *reinterpret_cast<void**>(cmd_bufs[i]) = *reinterpret_cast<void**>(device);
         sc.slots[i].cmd = cmd_bufs[i];
 
@@ -813,7 +789,6 @@ bool OverlayRenderer::EnsureCaptureBuffer(SwapchainOverlayState& sc) {
             sc.capture_buffer,
             sc.capture_memory,
             &sc.capture_coherent)) {
-        // Fallback without HOST_CACHED_BIT
         if (!CreateBuffer(
                 needed,
                 VK_BUFFER_USAGE_TRANSFER_DST_BIT,
@@ -821,13 +796,11 @@ bool OverlayRenderer::EnsureCaptureBuffer(SwapchainOverlayState& sc) {
                 sc.capture_buffer,
                 sc.capture_memory,
                 &sc.capture_coherent)) {
-            IGT_LOG_ERROR("Failed to allocate screenshot staging buffer (%zu bytes)", needed);
             return false;
         }
     }
 
     if (dt.MapMemory(dev_->device, sc.capture_memory, 0, needed, 0, &sc.capture_mapped) != VK_SUCCESS) {
-        IGT_LOG_ERROR("Failed to map screenshot staging buffer");
         return false;
     }
     sc.capture_size_bytes = needed;
@@ -846,9 +819,7 @@ bool OverlayRenderer::EnsureCaptureBuffer(SwapchainOverlayState& sc) {
         ici.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
         ici.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
 
-        if (dt.CreateImage(dev_->device, &ici, nullptr, &sc.blit_image) != VK_SUCCESS) {
-            return false;
-        }
+        if (dt.CreateImage(dev_->device, &ici, nullptr, &sc.blit_image) != VK_SUCCESS) return false;
         VkMemoryRequirements mr{};
         dt.GetImageMemoryRequirements(dev_->device, sc.blit_image, &mr);
         uint32_t mt = FindMemoryType(mr.memoryTypeBits, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT);
@@ -969,25 +940,27 @@ void OverlayRenderer::BuildOverlayVertices(
     const ClientSnapshot& snap,
     std::vector<OverlayVertex>& out_verts) {
     out_verts.clear();
+    if (gui_mode_ == GuiMode::ImGuiFeed) {
+        return; // Pure ImGui feed mode draws everything via Dear ImGui
+    }
 
     const float sw = static_cast<float>(sc.extent.width);
     const float sh = static_cast<float>(sc.extent.height);
     const float wu = font_atlas_.SolidWhiteU();
     const float wv = font_atlas_.SolidWhiteV();
 
-    // 1. Status indicator badge in top-left corner (matching original InGameTranslator)
-    if (cfg_.show_status_badge) {
+    if (cfg_.show_status_badge && gui_mode_ == GuiMode::Overlay) {
         const char* status_text = "R";
-        float sr = 0.56f, sg = 0.93f, sb = 0.56f; // LightGreen
+        float sr = 0.56f, sg = 0.93f, sb = 0.56f;
         if (!snap.entries.empty()) {
             status_text = "D";
-            sr = 0.80f; sg = 0.36f; sb = 0.36f; // IndianRed
+            sr = 0.80f; sg = 0.36f; sb = 0.36f;
         } else if (snap.status == ClientStatus::InProgress) {
             status_text = "...";
-            sr = 1.00f; sg = 1.00f; sb = 0.65f; // LightYellow
+            sr = 1.00f; sg = 1.00f; sb = 0.65f;
         } else if (snap.status == ClientStatus::Error) {
             status_text = "E";
-            sr = 1.00f; sg = 0.35f; sb = 0.20f; // OrangeRed
+            sr = 1.00f; sg = 0.35f; sb = 0.20f;
         }
 
         font_atlas_.EnsureGlyphsForString(status_text);
@@ -1003,7 +976,6 @@ void OverlayRenderer::BuildOverlayVertices(
                            sr, sg, sb, 1.0f, std::min(cfg_.shadow_radius, 2.0f));
     }
 
-    // 2. Render OCR / translation entries
     for (const auto& entry : snap.entries) {
         const std::string& text = (show_translations_ && !entry.translation.empty())
                                       ? entry.translation
@@ -1011,7 +983,6 @@ void OverlayRenderer::BuildOverlayVertices(
         if (text.empty()) continue;
 
         font_atlas_.EnsureGlyphsForString(text);
-
         const float bake_h = font_atlas_.BakePixelHeight();
         TextMetrics base_tm = font_atlas_.MeasureText(text, bake_h);
         if (base_tm.width <= 0.5f || base_tm.height <= 0.5f) continue;
@@ -1027,7 +998,6 @@ void OverlayRenderer::BuildOverlayVertices(
         } else {
             float target_h = std::clamp(entry.h > 4.0f ? entry.h : cfg_.font_size, 18.0f, 64.0f);
             float uniform_scale = target_h / base_tm.height;
-            // Shrink gently if translated text would exceed viewport width
             float max_w = std::max(64.0f, sw - 16.0f);
             if (base_tm.width * uniform_scale > max_w) {
                 uniform_scale = max_w / base_tm.width;
@@ -1047,22 +1017,16 @@ void OverlayRenderer::BuildOverlayVertices(
 
         if (cfg_.draw_backdrop) {
             const float pad = 5.0f;
-            float bx0 = std::min(draw_x, static_cast<float>(entry.x)) - pad;
-            float by0 = std::min(draw_y, static_cast<float>(entry.y)) - pad;
-            float bx1 = std::max(draw_x + drawn_w, static_cast<float>(entry.x) + entry.w) + pad;
-            float by1 = std::max(draw_y + drawn_h, static_cast<float>(entry.y) + entry.h) + pad;
-            bx0 = std::max(0.0f, bx0);
-            by0 = std::max(0.0f, by0);
-            bx1 = std::min(sw, bx1);
-            by1 = std::min(sh, by1);
+            float bx0 = std::max(0.0f, std::min(draw_x, static_cast<float>(entry.x)) - pad);
+            float by0 = std::max(0.0f, std::min(draw_y, static_cast<float>(entry.y)) - pad);
+            float bx1 = std::min(sw, std::max(draw_x + drawn_w, static_cast<float>(entry.x) + entry.w) + pad);
+            float by1 = std::min(sh, std::max(draw_y + drawn_h, static_cast<float>(entry.y) + entry.h) + pad);
             AppendQuad(out_verts, bx0, by0, bx1, by1, wu, wv, wu, wv, 0.0f, 0.0f, 0.0f, 0.85f);
         }
 
-        // LightSkyBlue for translation, LightGreen for source text (matching original)
         float tr = show_translations_ ? 0.53f : 0.56f;
         float tg = show_translations_ ? 0.81f : 0.93f;
         float tb = show_translations_ ? 0.98f : 0.56f;
-
         AppendOutlinedText(out_verts, text, draw_x, draw_y, scale_x, scale_y,
                            tr, tg, tb, 1.0f, cfg_.shadow_radius);
     }
@@ -1075,7 +1039,6 @@ void OverlayRenderer::RecordAtlasUploadIfNeeded(VkCommandBuffer cmd, SwapchainOv
 
     auto& dt = dev_->dt;
 
-    // Wait on all other sync slots before overwriting the shared atlas staging buffer
     VkFence fences[SwapchainOverlayState::kMaxFramesInFlight];
     uint32_t fence_count = 0;
     for (uint32_t i = 0; i < SwapchainOverlayState::kMaxFramesInFlight; ++i) {
@@ -1220,9 +1183,7 @@ void OverlayRenderer::RecordCaptureCommands(
         0, 0, nullptr, 1, &buf_barrier, 0, nullptr);
 }
 
-void OverlayRenderer::ReadbackAndSubmitScreenshot(
-    SwapchainOverlayState& sc,
-    bool is_debug_overlay_dump) {
+void OverlayRenderer::ProcessCompletedCapture(SwapchainOverlayState& sc, bool is_debug_overlay_dump) {
     if (!sc.capture_mapped) return;
 
     if (!sc.capture_coherent && dev_->dt.InvalidateMappedMemoryRanges) {
@@ -1240,28 +1201,54 @@ void OverlayRenderer::ReadbackAndSubmitScreenshot(
         TryMapDirectPixelFormat(sc.format, pf, bpp);
     }
 
-    std::vector<uint8_t> bmp = EncodeBMP24(
-        static_cast<const uint8_t*>(sc.capture_mapped),
-        sc.extent.width,
-        sc.extent.height,
-        static_cast<size_t>(sc.extent.width) * bpp,
-        pf);
+    const auto* raw_ptr = static_cast<const uint8_t*>(sc.capture_mapped);
+    const size_t pitch = static_cast<size_t>(sc.extent.width) * bpp;
 
     if (is_debug_overlay_dump) {
+        std::vector<uint8_t> bmp = EncodeBMP24(raw_ptr, sc.extent.width, sc.extent.height, pitch, pf);
         WriteFileBytes(cfg_.dump_overlay_path, bmp);
         IGT_LOG_INFO("Wrote post-overlay debug frame to %s (%zu bytes)",
                      cfg_.dump_overlay_path.c_str(), bmp.size());
         return;
     }
 
+    // Fast frame-diff check (<0.15ms): skip OCR if screen is unchanged on automatic scans
+    if (!sc.async_capture_forced && cfg_.diff_threshold > 0.0f) {
+        FrameDiffGrid grid = ComputeFrameDiffGrid(raw_ptr, sc.extent.width, sc.extent.height, pitch, pf);
+        if (has_last_diff_grid_) {
+            float diff = ComputeFrameGridDiff(grid, last_diff_grid_);
+            if (diff < cfg_.diff_threshold) {
+                ++frames_skipped_diff_;
+                IGT_LOG_DEBUG("Frame unchanged (diff=%.2f < %.2f), skipping OCR", diff, cfg_.diff_threshold);
+                return;
+            }
+        }
+        last_diff_grid_ = grid;
+        has_last_diff_grid_ = true;
+    } else if (cfg_.diff_threshold > 0.0f) {
+        last_diff_grid_ = ComputeFrameDiffGrid(raw_ptr, sc.extent.width, sc.extent.height, pitch, pf);
+        has_last_diff_grid_ = true;
+    }
+
     if (!cfg_.dump_screenshot_path.empty()) {
+        std::vector<uint8_t> bmp = EncodeBMP24(raw_ptr, sc.extent.width, sc.extent.height, pitch, pf);
         WriteFileBytes(cfg_.dump_screenshot_path, bmp);
         IGT_LOG_INFO("Wrote captured pre-overlay frame to %s (%zu bytes)",
                      cfg_.dump_screenshot_path.c_str(), bmp.size());
     }
 
-    if (translate_client_ && !bmp.empty()) {
-        translate_client_->SubmitScreenshot(std::move(bmp));
+    if (!translate_client_) return;
+
+    if (cfg_.raw_transfer) {
+        RawBgrFrame frame = EncodeRawBGR24(raw_ptr, sc.extent.width, sc.extent.height, pitch, pf, cfg_.max_capture_width);
+        if (!frame.bgr24.empty()) {
+            translate_client_->SubmitRawFrame(std::move(frame.bgr24), frame.width, frame.height);
+        }
+    } else {
+        std::vector<uint8_t> bmp = EncodeBMP24(raw_ptr, sc.extent.width, sc.extent.height, pitch, pf);
+        if (!bmp.empty()) {
+            translate_client_->SubmitScreenshot(std::move(bmp));
+        }
     }
 }
 
@@ -1271,7 +1258,6 @@ VkResult OverlayRenderer::OnQueuePresent(VkQueue queue, const VkPresentInfoKHR* 
         return dt.QueuePresentKHR(queue, pPresentInfo);
     }
 
-    // Determine queue family and verify graphics capability
     uint32_t queue_family = dev_->default_graphics_family;
     bool queue_supports_graphics = false;
     {
@@ -1291,7 +1277,6 @@ VkResult OverlayRenderer::OnQueuePresent(VkQueue queue, const VkPresentInfoKHR* 
 
     std::lock_guard<std::mutex> lock(mutex_);
 
-    // Locate primary swapchain state
     VkSwapchainKHR sc_handle = pPresentInfo->pSwapchains[0];
     uint32_t image_index = pPresentInfo->pImageIndices[0];
     auto it = swapchains_.find(sc_handle);
@@ -1306,39 +1291,106 @@ VkResult OverlayRenderer::OnQueuePresent(VkQueue queue, const VkPresentInfoKHR* 
         return dt.QueuePresentKHR(queue, pPresentInfo);
     }
 
-    // 1. Poll hotkeys / control socket
-    InputActions actions = input_.Poll();
-    ClientSnapshot snap = translate_client_ ? translate_client_->GetSnapshot() : ClientSnapshot{};
-    bool capture_this_frame = false;
+    const auto now = std::chrono::steady_clock::now();
+    float dt_sec = std::chrono::duration<float>(now - last_frame_time_).count();
+    last_frame_time_ = now;
 
+    // 0. Non-blocking completion check for any previous async GPU capture (ZERO stall!)
+    if (sc.async_capture_pending && dt.GetFenceStatus) {
+        VkFence cap_fence = sc.slots[sc.async_capture_slot].fence;
+        if (dt.GetFenceStatus(dev_->device, cap_fence) == VK_SUCCESS) {
+            ProcessCompletedCapture(sc, false);
+            sc.async_capture_pending = false;
+        }
+    }
+
+    // 1. Poll hotkeys, control socket, and optional mouse state for Dear ImGui
+    InputActions actions = input_.Poll(interactive_mode_);
+    ClientSnapshot snap = translate_client_ ? translate_client_->GetSnapshot() : ClientSnapshot{};
+
+    if (actions.trigger_interact) {
+        interactive_mode_ = !interactive_mode_;
+        IGT_LOG_INFO("ImGui mouse interaction: %s", interactive_mode_ ? "ON" : "OFF");
+    }
+    if (actions.trigger_mode) {
+        gui_mode_ = static_cast<GuiMode>((static_cast<int>(gui_mode_) + 1) % 3);
+        IGT_LOG_INFO("Switched GUI mode: %s", GuiModeName(gui_mode_));
+    }
     if (actions.trigger_toggle) {
-        show_translations_ = !show_translations_;
-        IGT_LOG_INFO("Toggled overlay text mode: %s", show_translations_ ? "translations" : "source text");
+        if (gui_mode_ == GuiMode::Overlay) {
+            show_translations_ = !show_translations_;
+            IGT_LOG_INFO("Toggled overlay text mode: %s", show_translations_ ? "translations" : "source text");
+        } else {
+            show_source_in_feed_ = !show_source_in_feed_;
+            IGT_LOG_INFO("Toggled ImGui feed source display: %s", show_source_in_feed_ ? "ON" : "OFF");
+        }
+    }
+    if (actions.set_auto_on) {
+        auto_scan_ = true;
+        IGT_LOG_INFO("Auto-scan: ON");
+    }
+    if (actions.set_auto_off) {
+        auto_scan_ = false;
+        IGT_LOG_INFO("Auto-scan: PAUSED");
     }
     if (actions.trigger_clear) {
         if (translate_client_) translate_client_->ClearEntries();
+        has_last_diff_grid_ = false;
         snap = translate_client_ ? translate_client_->GetSnapshot() : ClientSnapshot{};
+        IGT_LOG_INFO("Cleared translation feed and overlay");
     }
-    if (actions.trigger_translate) {
-        if (!snap.entries.empty()) {
-            IGT_LOG_INFO("Clearing displayed translations");
-            if (translate_client_) translate_client_->ClearEntries();
-            snap = translate_client_ ? translate_client_->GetSnapshot() : ClientSnapshot{};
-        } else if (snap.status != ClientStatus::InProgress) {
-            capture_this_frame = true;
-            IGT_LOG_INFO("Capture requested on frame (swapchain %ux%u)", sc.extent.width, sc.extent.height);
+
+    bool trigger_capture = false;
+    bool capture_forced = false;
+
+    if (actions.trigger_force_scan || force_next_scan_) {
+        trigger_capture = true;
+        capture_forced = true;
+        force_next_scan_ = false;
+    } else if (actions.trigger_translate) {
+        if (gui_mode_ == GuiMode::Overlay && !auto_scan_) {
+            // Classic manual overlay behavior: G scans, second G clears
+            if (!snap.entries.empty()) {
+                if (translate_client_) translate_client_->ClearEntries();
+                snap = translate_client_ ? translate_client_->GetSnapshot() : ClientSnapshot{};
+            } else {
+                trigger_capture = true;
+                capture_forced = true;
+            }
+        } else {
+            // ImGui feed mode: G toggles auto-scan; turning ON also triggers immediate scan
+            auto_scan_ = !auto_scan_;
+            IGT_LOG_INFO("Auto-scan toggled via hotkey: %s", auto_scan_ ? "ON" : "PAUSED");
+            if (auto_scan_) {
+                trigger_capture = true;
+                capture_forced = true;
+            }
+        }
+    }
+
+    // Automatic periodic non-blocking capture
+    if (!trigger_capture && auto_scan_ && !sc.async_capture_pending &&
+        translate_client_ && !translate_client_->IsBusy()) {
+        auto elapsed_ms = std::chrono::duration_cast<std::chrono::milliseconds>(now - last_auto_capture_time_).count();
+        if (elapsed_ms >= cfg_.scan_interval_ms) {
+            trigger_capture = true;
+            capture_forced = false;
         }
     }
 
     // 2. Acquire per-frame sync slot
     FrameSyncSlot& slot = sc.slots[sc.current_slot];
     dt.WaitForFences(dev_->device, 1, &slot.fence, VK_TRUE, 2'000'000'000ULL);
+    // If this very slot held an earlier async capture, harvest it right before resetting its fence!
+    if (sc.async_capture_pending && sc.async_capture_slot == sc.current_slot) {
+        ProcessCompletedCapture(sc, false);
+        sc.async_capture_pending = false;
+    }
     dt.ResetFences(dev_->device, 1, &slot.fence);
 
-    // 3. Build overlay vertices (also ensures all UTF-8 glyphs are rasterized before atlas upload)
+    // 3. Build classic in-place overlay vertices (if in Overlay or Both mode)
     std::vector<OverlayVertex> verts;
     BuildOverlayVertices(sc, snap, verts);
-
     const size_t vbytes = verts.size() * sizeof(OverlayVertex);
     if (vbytes > 0) {
         if (!EnsureVertexBuffer(slot, vbytes)) {
@@ -1348,10 +1400,20 @@ VkResult OverlayRenderer::OnQueuePresent(VkQueue queue, const VkPresentInfoKHR* 
         }
     }
 
-    bool do_capture = capture_this_frame && sc.can_transfer_src && EnsureCaptureBuffer(sc);
-    bool do_overlay_dump = !do_capture && !cfg_.dump_overlay_path.empty() &&
-                           !dumped_overlay_once_ && !snap.entries.empty() &&
-                           sc.can_transfer_src && EnsureCaptureBuffer(sc);
+    // Initialize Dear ImGui lazily if needed
+    bool draw_imgui = (gui_mode_ == GuiMode::ImGuiFeed || gui_mode_ == GuiMode::Both);
+    if (draw_imgui && imgui_overlay_) {
+        draw_imgui = imgui_overlay_->EnsureInitialized(
+            queue, queue_family, sc.render_pass,
+            static_cast<uint32_t>(sc.images.size()), sc.is_srgb);
+    }
+
+    bool do_capture = trigger_capture && !sc.async_capture_pending &&
+                      sc.can_transfer_src && EnsureCaptureBuffer(sc);
+    bool have_content_to_dump = !snap.feed.empty() || !snap.entries.empty();
+    bool do_overlay_dump = !do_capture && !sc.async_capture_pending &&
+                           !cfg_.dump_overlay_path.empty() && !dumped_overlay_once_ &&
+                           have_content_to_dump && sc.can_transfer_src && EnsureCaptureBuffer(sc);
 
     // 4. Record command buffer
     dt.ResetCommandBuffer(slot.cmd, 0);
@@ -1360,12 +1422,13 @@ VkResult OverlayRenderer::OnQueuePresent(VkQueue queue, const VkPresentInfoKHR* 
     cbbi.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
     dt.BeginCommandBuffer(slot.cmd, &cbbi);
 
-    RecordAtlasUploadIfNeeded(slot.cmd, sc);
+    if (!verts.empty()) {
+        RecordAtlasUploadIfNeeded(slot.cmd, sc);
+    }
 
     VkImage target_image = sc.images[image_index];
 
     if (do_capture) {
-        // PRESENT_SRC_KHR -> TRANSFER_SRC_OPTIMAL
         VkImageMemoryBarrier to_src{};
         to_src.sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER;
         to_src.srcAccessMask = VK_ACCESS_MEMORY_READ_BIT;
@@ -1381,7 +1444,6 @@ VkResult OverlayRenderer::OnQueuePresent(VkQueue queue, const VkPresentInfoKHR* 
 
         RecordCaptureCommands(slot.cmd, sc, target_image);
 
-        // TRANSFER_SRC_OPTIMAL -> COLOR_ATTACHMENT_OPTIMAL
         VkImageMemoryBarrier to_att{};
         to_att.sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER;
         to_att.srcAccessMask = VK_ACCESS_TRANSFER_READ_BIT;
@@ -1395,7 +1457,6 @@ VkResult OverlayRenderer::OnQueuePresent(VkQueue queue, const VkPresentInfoKHR* 
         dt.CmdPipelineBarrier(slot.cmd, VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT,
                               0, 0, nullptr, 0, nullptr, 1, &to_att);
     } else {
-        // PRESENT_SRC_KHR -> COLOR_ATTACHMENT_OPTIMAL
         VkImageMemoryBarrier to_att{};
         to_att.sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER;
         to_att.srcAccessMask = VK_ACCESS_MEMORY_READ_BIT;
@@ -1410,44 +1471,57 @@ VkResult OverlayRenderer::OnQueuePresent(VkQueue queue, const VkPresentInfoKHR* 
                               0, 0, nullptr, 0, nullptr, 1, &to_att);
     }
 
-    // Begin overlay render pass (transitions back to PRESENT_SRC_KHR on EndRenderPass)
     VkRenderPassBeginInfo rpbi{};
     rpbi.sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO;
     rpbi.renderPass = sc.render_pass;
     rpbi.framebuffer = sc.framebuffers[image_index];
     rpbi.renderArea.offset = {0, 0};
     rpbi.renderArea.extent = sc.extent;
-
     dt.CmdBeginRenderPass(slot.cmd, &rpbi, VK_SUBPASS_CONTENTS_INLINE);
 
+    // Draw classic in-place overlay (if active)
     if (!verts.empty()) {
         dt.CmdBindPipeline(slot.cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, sc.pipeline);
         dt.CmdBindDescriptorSets(slot.cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, pipeline_layout_,
                                  0, 1, &desc_set_, 0, nullptr);
 
-        VkViewport viewport{};
-        viewport.x = 0.0f;
-        viewport.y = 0.0f;
-        viewport.width = static_cast<float>(sc.extent.width);
-        viewport.height = static_cast<float>(sc.extent.height);
-        viewport.minDepth = 0.0f;
-        viewport.maxDepth = 1.0f;
+        VkViewport viewport{0.0f, 0.0f, static_cast<float>(sc.extent.width), static_cast<float>(sc.extent.height), 0.0f, 1.0f};
         dt.CmdSetViewport(slot.cmd, 0, 1, &viewport);
-
         VkRect2D scissor{{0, 0}, sc.extent};
         dt.CmdSetScissor(slot.cmd, 0, 1, &scissor);
 
-        OverlayPushConstants pc{};
-        pc.screen_w = static_cast<float>(sc.extent.width);
-        pc.screen_h = static_cast<float>(sc.extent.height);
-        pc.is_srgb = sc.is_srgb ? 1u : 0u;
-        dt.CmdPushConstants(slot.cmd, pipeline_layout_,
-                            VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT,
+        OverlayPushConstants pc{static_cast<float>(sc.extent.width), static_cast<float>(sc.extent.height), sc.is_srgb ? 1u : 0u, 0u};
+        dt.CmdPushConstants(slot.cmd, pipeline_layout_, VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT,
                             0, sizeof(pc), &pc);
 
         VkDeviceSize offset = 0;
         dt.CmdBindVertexBuffers(slot.cmd, 0, 1, &slot.vertex_buffer, &offset);
         dt.CmdDraw(slot.cmd, static_cast<uint32_t>(verts.size()), 1, 0, 0);
+    }
+
+    // Draw Dear ImGui live translation feed window (if active)
+    if (draw_imgui && imgui_overlay_) {
+        ImGuiFeedViewState view{};
+        view.gui_mode = gui_mode_;
+        view.auto_scan = auto_scan_;
+        view.show_source = show_source_in_feed_;
+        view.interactive = interactive_mode_;
+        view.is_srgb = sc.is_srgb;
+        view.screen_w = sc.extent.width;
+        view.screen_h = sc.extent.height;
+        view.delta_time = dt_sec;
+        view.frames_skipped_diff = frames_skipped_diff_;
+        view.snapshot = &snap;
+        view.input = &actions;
+
+        ImGuiUiActions ui_act = imgui_overlay_->Render(slot.cmd, view);
+        if (ui_act.clicked_toggle_auto) auto_scan_ = !auto_scan_;
+        if (ui_act.clicked_scan_now) force_next_scan_ = true;
+        if (ui_act.clicked_toggle_source) show_source_in_feed_ = !show_source_in_feed_;
+        if (ui_act.clicked_clear) {
+            if (translate_client_) translate_client_->ClearEntries();
+            has_last_diff_grid_ = false;
+        }
     }
 
     dt.CmdEndRenderPass(slot.cmd);
@@ -1505,13 +1579,15 @@ VkResult OverlayRenderer::OnQueuePresent(VkQueue queue, const VkPresentInfoKHR* 
     }
 
     if (do_capture) {
-        if (dt.WaitForFences(dev_->device, 1, &slot.fence, VK_TRUE, 2'000'000'000ULL) == VK_SUCCESS) {
-            ReadbackAndSubmitScreenshot(sc, false);
-        }
+        // 100% Asynchronous! Do NOT wait on the fence here; harvest on the next frame with GetFenceStatus!
+        sc.async_capture_pending = true;
+        sc.async_capture_forced = capture_forced;
+        sc.async_capture_slot = sc.current_slot;
+        last_auto_capture_time_ = now;
     } else if (do_overlay_dump) {
         if (dt.WaitForFences(dev_->device, 1, &slot.fence, VK_TRUE, 2'000'000'000ULL) == VK_SUCCESS) {
             dumped_overlay_once_ = true;
-            ReadbackAndSubmitScreenshot(sc, true);
+            ProcessCompletedCapture(sc, true);
         }
     }
 

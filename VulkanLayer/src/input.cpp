@@ -51,12 +51,13 @@ int KeyNameToVk(const std::string& name, int fallback) {
 }
 #else
 
-// Minimal X11 function pointer types (avoids hard-linking libX11.so)
 using XOpenDisplayFn = void* (*)(const char*);
 using XCloseDisplayFn = int (*)(void*);
 using XStringToKeysymFn = unsigned long (*)(const char*);
 using XKeysymToKeycodeFn = unsigned char (*)(void*, unsigned long);
 using XQueryKeymapFn = int (*)(void*, char[32]);
+using XGetInputFocusFn = int (*)(void*, unsigned long*, int*);
+using XQueryPointerFn = int (*)(void*, unsigned long, unsigned long*, unsigned long*, int*, int*, int*, int*, unsigned int*);
 
 struct X11Api {
     XOpenDisplayFn open_display = nullptr;
@@ -64,16 +65,14 @@ struct X11Api {
     XStringToKeysymFn string_to_keysym = nullptr;
     XKeysymToKeycodeFn keysym_to_keycode = nullptr;
     XQueryKeymapFn query_keymap = nullptr;
+    XGetInputFocusFn get_input_focus = nullptr;
+    XQueryPointerFn query_pointer = nullptr;
 };
 
 X11Api g_x11;
 
 unsigned short KeyNameToEvdev(const std::string& name) {
     std::string u = Upper(name);
-    if (u == "G") return KEY_G;
-    if (u == "H") return KEY_H;
-    if (u == "T") return KEY_T;
-    if (u == "Y") return KEY_Y;
     if (u == "F1") return KEY_F1;
     if (u == "F2") return KEY_F2;
     if (u == "F3") return KEY_F3;
@@ -104,11 +103,11 @@ unsigned int ResolveX11Keycode(void* display, const std::string& key_name) {
     if (!display || !g_x11.string_to_keysym || !g_x11.keysym_to_keycode || key_name.empty()) {
         return 0;
     }
-    // Try exact name, lowercase (for single letters like 'g'), and uppercase
-    std::string candidates[3] = {key_name, key_name, Upper(key_name)};
-    std::transform(candidates[1].begin(), candidates[1].end(), candidates[1].begin(), [](unsigned char c) {
+    std::string lower = key_name;
+    std::transform(lower.begin(), lower.end(), lower.begin(), [](unsigned char c) {
         return static_cast<char>(std::tolower(c));
     });
+    std::string candidates[3] = {key_name, lower, Upper(key_name)};
     for (const auto& c : candidates) {
         unsigned long sym = g_x11.string_to_keysym(c.c_str());
         if (sym != 0) {
@@ -137,9 +136,12 @@ void InputController::Init(const Config& cfg) {
 #ifdef _WIN32
     translate_vk_ = KeyNameToVk(cfg.translate_key, 'G');
     toggle_vk_ = KeyNameToVk(cfg.toggle_key, 'H');
-    IGT_LOG_INFO("Win32 input initialized: translate=0x%X, toggle=0x%X", translate_vk_, toggle_vk_);
+    mode_vk_ = KeyNameToVk(cfg.mode_key, 'M');
+    interact_vk_ = KeyNameToVk(cfg.interact_key, VK_F8);
+    clear_vk_ = KeyNameToVk(cfg.clear_key, VK_F9);
+    IGT_LOG_INFO("Win32 input initialized (translate=0x%X, toggle=0x%X, mode=0x%X, interact=0x%X, clear=0x%X)",
+                 translate_vk_, toggle_vk_, mode_vk_, interact_vk_, clear_vk_);
 #else
-    // 1. Dynamically load libX11 if DISPLAY is available
     const char* display_env = std::getenv("DISPLAY");
     if (display_env && display_env[0] != '\0') {
         x11_lib_ = ::dlopen("libX11.so.6", RTLD_LAZY | RTLD_LOCAL);
@@ -150,21 +152,25 @@ void InputController::Init(const Config& cfg) {
             g_x11.string_to_keysym = reinterpret_cast<XStringToKeysymFn>(::dlsym(x11_lib_, "XStringToKeysym"));
             g_x11.keysym_to_keycode = reinterpret_cast<XKeysymToKeycodeFn>(::dlsym(x11_lib_, "XKeysymToKeycode"));
             g_x11.query_keymap = reinterpret_cast<XQueryKeymapFn>(::dlsym(x11_lib_, "XQueryKeymap"));
+            g_x11.get_input_focus = reinterpret_cast<XGetInputFocusFn>(::dlsym(x11_lib_, "XGetInputFocus"));
+            g_x11.query_pointer = reinterpret_cast<XQueryPointerFn>(::dlsym(x11_lib_, "XQueryPointer"));
 
             if (g_x11.open_display && g_x11.query_keymap) {
                 x11_display_ = g_x11.open_display(nullptr);
                 if (x11_display_) {
                     translate_keycode_ = ResolveX11Keycode(x11_display_, cfg.translate_key);
                     toggle_keycode_ = ResolveX11Keycode(x11_display_, cfg.toggle_key);
-                    IGT_LOG_INFO("X11 hotkey input enabled on DISPLAY=%s (translate '%s'->kc=%u, toggle '%s'->kc=%u)",
-                                 display_env, cfg.translate_key.c_str(), translate_keycode_,
-                                 cfg.toggle_key.c_str(), toggle_keycode_);
+                    mode_keycode_ = ResolveX11Keycode(x11_display_, cfg.mode_key);
+                    interact_keycode_ = ResolveX11Keycode(x11_display_, cfg.interact_key);
+                    clear_keycode_ = ResolveX11Keycode(x11_display_, cfg.clear_key);
+                    IGT_LOG_INFO("X11 hotkey input enabled on DISPLAY=%s (G=%u, H=%u, M=%u, F8=%u, F9=%u)",
+                                 display_env, translate_keycode_, toggle_keycode_,
+                                 mode_keycode_, interact_keycode_, clear_keycode_);
                 }
             }
         }
     }
 
-    // 2. Unix datagram control socket (universal: Wayland, X11, Steam Deck, headless testing)
     if (!cfg.control_socket.empty() && cfg.control_socket.size() < sizeof(sockaddr_un::sun_path)) {
         int fd = ::socket(AF_UNIX, SOCK_DGRAM, 0);
         if (fd >= 0) {
@@ -174,15 +180,13 @@ void InputController::Init(const Config& cfg) {
             struct sockaddr_un addr {};
             addr.sun_family = AF_UNIX;
             std::strncpy(addr.sun_path, cfg.control_socket.c_str(), sizeof(addr.sun_path) - 1);
-
-            // Clean up stale socket file if present
             ::unlink(cfg.control_socket.c_str());
 
             if (::bind(fd, reinterpret_cast<struct sockaddr*>(&addr), sizeof(addr)) == 0) {
                 ::chmod(cfg.control_socket.c_str(), 0666);
                 ctrl_sock_fd_ = fd;
                 ctrl_sock_path_ = cfg.control_socket;
-                IGT_LOG_INFO("Control socket listening at %s (commands: scan, toggle, clear)",
+                IGT_LOG_INFO("Control socket listening at %s (commands: scan, force_scan, auto, pause, toggle, mode, interact, clear)",
                              ctrl_sock_path_.c_str());
             } else {
                 IGT_LOG_WARN("Failed to bind control socket %s: %s",
@@ -192,10 +196,12 @@ void InputController::Init(const Config& cfg) {
         }
     }
 
-    // 3. Optional Linux evdev keyboard polling (for pure Wayland if user is in 'input' group)
     if (cfg.allow_evdev) {
         translate_evdev_code_ = KeyNameToEvdev(cfg.translate_key);
         toggle_evdev_code_ = KeyNameToEvdev(cfg.toggle_key);
+        mode_evdev_code_ = KeyNameToEvdev(cfg.mode_key);
+        interact_evdev_code_ = KeyNameToEvdev(cfg.interact_key);
+        clear_evdev_code_ = KeyNameToEvdev(cfg.clear_key);
         DIR* dir = ::opendir("/dev/input");
         if (dir) {
             struct dirent* ent = nullptr;
@@ -203,15 +209,10 @@ void InputController::Init(const Config& cfg) {
                 if (std::strncmp(ent->d_name, "event", 5) == 0) {
                     std::string dev_path = std::string("/dev/input/") + ent->d_name;
                     int efd = ::open(dev_path.c_str(), O_RDONLY | O_NONBLOCK);
-                    if (efd >= 0) {
-                        evdev_fds_.push_back(efd);
-                    }
+                    if (efd >= 0) evdev_fds_.push_back(efd);
                 }
             }
             ::closedir(dir);
-            if (!evdev_fds_.empty()) {
-                IGT_LOG_INFO("Opened %zu evdev input devices", evdev_fds_.size());
-            }
         }
     }
 #endif
@@ -245,41 +246,70 @@ void InputController::Shutdown() {
 #endif
 }
 
-InputActions InputController::Poll() {
+InputActions InputController::Poll(bool poll_mouse) {
     InputActions actions{};
     if (!initialized_) return actions;
 
 #ifdef _WIN32
-    bool t_down = (GetAsyncKeyState(translate_vk_) & 0x8000) != 0;
-    bool h_down = (GetAsyncKeyState(toggle_vk_) & 0x8000) != 0;
+    auto edge = [](int vk, bool& prev) -> bool {
+        bool down = (GetAsyncKeyState(vk) & 0x8000) != 0;
+        bool fired = down && !prev;
+        prev = down;
+        return fired;
+    };
 
-    if (t_down && !prev_translate_down_) actions.trigger_translate = true;
-    if (h_down && !prev_toggle_down_) actions.trigger_toggle = true;
+    actions.trigger_translate = edge(translate_vk_, prev_translate_down_);
+    actions.trigger_toggle = edge(toggle_vk_, prev_toggle_down_);
+    actions.trigger_mode = edge(mode_vk_, prev_mode_down_);
+    actions.trigger_interact = edge(interact_vk_, prev_interact_down_);
+    actions.trigger_clear = edge(clear_vk_, prev_clear_down_);
 
-    prev_translate_down_ = t_down;
-    prev_toggle_down_ = h_down;
+    if (poll_mouse) {
+        HWND fg = GetForegroundWindow();
+        POINT pt{};
+        if (fg && GetCursorPos(&pt) && ScreenToClient(fg, &pt)) {
+            actions.mouse_valid = true;
+            actions.mouse_x = static_cast<float>(pt.x);
+            actions.mouse_y = static_cast<float>(pt.y);
+            actions.mouse_left = (GetAsyncKeyState(VK_LBUTTON) & 0x8000) != 0;
+        }
+    }
 #else
-    // 1. Poll X11 keymap
     if (x11_display_ && g_x11.query_keymap) {
         char keys[32] = {};
         g_x11.query_keymap(x11_display_, keys);
 
-        auto is_down = [&keys](unsigned int kc) -> bool {
-            if (kc == 0 || kc >= 256) return false;
-            return (keys[kc / 8] & (1 << (kc % 8))) != 0;
+        auto edge = [&keys](unsigned int kc, bool& prev) -> bool {
+            bool down = (kc > 0 && kc < 256) && ((keys[kc / 8] & (1 << (kc % 8))) != 0);
+            bool fired = down && !prev;
+            prev = down;
+            return fired;
         };
 
-        bool t_down = is_down(translate_keycode_);
-        bool h_down = is_down(toggle_keycode_);
+        actions.trigger_translate = edge(translate_keycode_, prev_translate_down_);
+        actions.trigger_toggle = edge(toggle_keycode_, prev_toggle_down_);
+        actions.trigger_mode = edge(mode_keycode_, prev_mode_down_);
+        actions.trigger_interact = edge(interact_keycode_, prev_interact_down_);
+        actions.trigger_clear = edge(clear_keycode_, prev_clear_down_);
 
-        if (t_down && !prev_translate_down_) actions.trigger_translate = true;
-        if (h_down && !prev_toggle_down_) actions.trigger_toggle = true;
-
-        prev_translate_down_ = t_down;
-        prev_toggle_down_ = h_down;
+        if (poll_mouse && g_x11.get_input_focus && g_x11.query_pointer) {
+            unsigned long focus_win = 0;
+            int revert = 0;
+            g_x11.get_input_focus(x11_display_, &focus_win, &revert);
+            if (focus_win > 1) {
+                unsigned long root = 0, child = 0;
+                int rx = 0, ry = 0, wx = 0, wy = 0;
+                unsigned int mask = 0;
+                if (g_x11.query_pointer(x11_display_, focus_win, &root, &child, &rx, &ry, &wx, &wy, &mask)) {
+                    actions.mouse_valid = true;
+                    actions.mouse_x = static_cast<float>(wx);
+                    actions.mouse_y = static_cast<float>(wy);
+                    actions.mouse_left = (mask & (1u << 8)) != 0; // Button1Mask
+                }
+            }
+        }
     }
 
-    // 2. Drain non-blocking Unix control socket messages
     if (ctrl_sock_fd_ >= 0) {
         char buf[128];
         for (;;) {
@@ -293,24 +323,33 @@ InputActions InputController::Poll() {
             std::string u = Upper(cmd);
             if (u == "SCAN" || u == "TRANSLATE" || u == "G") {
                 actions.trigger_translate = true;
+            } else if (u == "FORCE_SCAN" || u == "FORCE") {
+                actions.trigger_force_scan = true;
             } else if (u == "TOGGLE" || u == "H") {
                 actions.trigger_toggle = true;
-            } else if (u == "CLEAR") {
+            } else if (u == "CLEAR" || u == "F9") {
                 actions.trigger_clear = true;
+            } else if (u == "MODE" || u == "M") {
+                actions.trigger_mode = true;
+            } else if (u == "INTERACT" || u == "F8") {
+                actions.trigger_interact = true;
+            } else if (u == "AUTO" || u == "RESUME") {
+                actions.set_auto_on = true;
+            } else if (u == "PAUSE" || u == "STOP") {
+                actions.set_auto_off = true;
             }
         }
     }
 
-    // 3. Drain optional evdev events
     for (int efd : evdev_fds_) {
         struct input_event ev {};
         while (::read(efd, &ev, sizeof(ev)) == sizeof(ev)) {
             if (ev.type == EV_KEY && ev.value == 1) {
-                if (translate_evdev_code_ && ev.code == translate_evdev_code_) {
-                    actions.trigger_translate = true;
-                } else if (toggle_evdev_code_ && ev.code == toggle_evdev_code_) {
-                    actions.trigger_toggle = true;
-                }
+                if (translate_evdev_code_ && ev.code == translate_evdev_code_) actions.trigger_translate = true;
+                else if (toggle_evdev_code_ && ev.code == toggle_evdev_code_) actions.trigger_toggle = true;
+                else if (mode_evdev_code_ && ev.code == mode_evdev_code_) actions.trigger_mode = true;
+                else if (interact_evdev_code_ && ev.code == interact_evdev_code_) actions.trigger_interact = true;
+                else if (clear_evdev_code_ && ev.code == clear_evdev_code_) actions.trigger_clear = true;
             }
         }
     }

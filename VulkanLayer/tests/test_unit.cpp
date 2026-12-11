@@ -67,6 +67,19 @@ void TestBmpEncoder() {
     assert(bmp16[55] == 0);   // G=0.0 -> 0
     assert(bmp16[54] > 180 && bmp16[54] < 195); // B=0.5 linear -> ~188 sRGB
 
+    // Zero-copy raw BGR24 & frame diff grid test
+    auto raw = EncodeRawBGR24(bgra, 3, 2, 3 * 4, PixelFormat::BGRA8);
+    assert(raw.width == 3 && raw.height == 2 && raw.bgr24.size() == 3 * 2 * 3);
+    assert(raw.bgr24[0] == 0 && raw.bgr24[1] == 0 && raw.bgr24[2] == 255); // Row 0 col 0 Red (BGR)
+
+    auto g1 = ComputeFrameDiffGrid(bgra, 3, 2, 3 * 4, PixelFormat::BGRA8);
+    auto g2 = ComputeFrameDiffGrid(bgra, 3, 2, 3 * 4, PixelFormat::BGRA8);
+    assert(ComputeFrameGridDiff(g1, g2) == 0.0f);
+    uint8_t white_img[3 * 2 * 4];
+    std::memset(white_img, 255, sizeof(white_img));
+    auto g3 = ComputeFrameDiffGrid(white_img, 3, 2, 3 * 4, PixelFormat::BGRA8);
+    assert(ComputeFrameGridDiff(g1, g3) > 50.0f);
+
     std::printf("[PASS] TestBmpEncoder\n");
 }
 

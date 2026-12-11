@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(InGameTranslatorVulkanLayer VERSION 1.0.0 LANGUAGES CXX)
+project(InGameTranslatorVulkanLayer VERSION 2.0.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -9,7 +9,6 @@ option(IGT_BUILD_TESTS "Build unit tests and Vulkan end-to-end test app" ON)
 
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 
-# Locate Vulkan headers (do not require linking libvulkan for the layer itself!)
 find_path(VULKAN_INCLUDE_DIR
     NAMES vulkan/vulkan.h
     HINTS
@@ -21,7 +20,6 @@ if(NOT VULKAN_INCLUDE_DIR)
     message(FATAL_ERROR "Could not find vulkan/vulkan.h. Install libvulkan-dev or the Vulkan SDK.")
 endif()
 
-# Locate GLSL -> SPIR-V compiler (glslc or glslangValidator)
 find_program(GLSLC_EXECUTABLE NAMES glslc HINTS "$ENV{VULKAN_SDK}/Bin" "$ENV{VULKAN_SDK}/bin")
 find_program(GLSLANG_EXECUTABLE NAMES glslangValidator HINTS "$ENV{VULKAN_SDK}/Bin" "$ENV{VULKAN_SDK}/bin")
 
@@ -74,7 +72,34 @@ add_custom_command(
 
 add_custom_target(igt_shaders DEPENDS "${SHADERS_HEADER}")
 
-# Reusable static core library (shared between the Vulkan layer and unit tests)
+# Vendored Dear ImGui + Vulkan backend (compiled with NO_PROTOTYPES and hidden visibility)
+add_library(igt_imgui STATIC
+    third_party/imgui/imgui.cpp
+    third_party/imgui/imgui_draw.cpp
+    third_party/imgui/imgui_tables.cpp
+    third_party/imgui/imgui_widgets.cpp
+    third_party/imgui/backends/imgui_impl_vulkan.cpp
+)
+set_target_properties(igt_imgui PROPERTIES
+    POSITION_INDEPENDENT_CODE ON
+    CXX_VISIBILITY_PRESET hidden
+    VISIBILITY_INLINES_HIDDEN ON
+)
+target_include_directories(igt_imgui PUBLIC
+    "${CMAKE_CURRENT_SOURCE_DIR}/third_party/imgui"
+    "${VULKAN_INCLUDE_DIR}"
+)
+target_compile_definitions(igt_imgui PUBLIC
+    IMGUI_IMPL_VULKAN_NO_PROTOTYPES
+    VK_NO_PROTOTYPES
+)
+if(MSVC)
+    target_compile_options(igt_imgui PRIVATE /w)
+else()
+    target_compile_options(igt_imgui PRIVATE -w)
+endif()
+
+# Reusable static core library
 add_library(igt_core STATIC
     src/config.cpp
     src/logger.cpp
@@ -85,7 +110,11 @@ add_library(igt_core STATIC
     src/input.cpp
 )
 
-set_target_properties(igt_core PROPERTIES POSITION_INDEPENDENT_CODE ON)
+set_target_properties(igt_core PROPERTIES
+    POSITION_INDEPENDENT_CODE ON
+    CXX_VISIBILITY_PRESET hidden
+    VISIBILITY_INLINES_HIDDEN ON
+)
 target_include_directories(igt_core PUBLIC
     "${CMAKE_CURRENT_SOURCE_DIR}/include"
     "${CMAKE_CURRENT_SOURCE_DIR}/third_party"
@@ -99,6 +128,7 @@ endif()
 
 # Vulkan Layer shared library
 set(LAYER_SOURCES
+    src/imgui_overlay.cpp
     src/overlay_renderer.cpp
     src/layer_entry.cpp
     "${SHADERS_HEADER}"
@@ -118,7 +148,7 @@ target_include_directories(VkLayer_ingame_translator PRIVATE
     "${VULKAN_INCLUDE_DIR}"
 )
 
-target_link_libraries(VkLayer_ingame_translator PRIVATE igt_core)
+target_link_libraries(VkLayer_ingame_translator PRIVATE igt_core igt_imgui)
 
 if(WIN32)
     set_target_properties(VkLayer_ingame_translator PROPERTIES
@@ -140,7 +170,6 @@ else()
         CXX_VISIBILITY_PRESET hidden
         VISIBILITY_INLINES_HIDDEN ON
     )
-    # Build-dir manifest (points to absolute path for easy VK_LAYER_PATH testing)
     set(IGT_LAYER_LIBRARY_PATH "${CMAKE_CURRENT_BINARY_DIR}/libVkLayer_ingame_translator.so")
     configure_file(
         "${CMAKE_CURRENT_SOURCE_DIR}/manifests/VkLayer_ingame_translator.json.in"
@@ -157,7 +186,6 @@ else()
     target_compile_options(VkLayer_ingame_translator PRIVATE -Wall -Wextra -Wno-unused-parameter)
 endif()
 
-# Tests
 if(IGT_BUILD_TESTS AND NOT WIN32)
     enable_testing()
 
