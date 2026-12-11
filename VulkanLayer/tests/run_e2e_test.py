@@ -200,9 +200,16 @@ def main() -> int:
             )
             print("[E2E] PASS: Frame-diff skipped static frames (0 redundant OCR calls)!", flush=True)
 
-            # Exercise hotkeys & control commands: toggle source (X11 'h'), interactive mode ('F8'), clear, and post-resize force_scan
+            # Exercise hotkeys & control commands: toggle source (X11 'h'), cycle all 3 GUI modes ('mode'),
+            # interactive mode ('interact'), clear, and post-resize force_scan
             subprocess.run(["xdotool", "key", "--delay", "120", "h"], env=env, check=True)
             time.sleep(0.15)
+            send_ctl(sock_path, "mode")  # -> Feed+Overlay
+            time.sleep(0.10)
+            send_ctl(sock_path, "mode")  # -> Overlay
+            time.sleep(0.10)
+            send_ctl(sock_path, "mode")  # -> ImGui Feed
+            time.sleep(0.10)
             send_ctl(sock_path, "interact")
             time.sleep(0.15)
             send_ctl(sock_path, "clear")

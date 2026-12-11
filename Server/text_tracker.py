@@ -24,7 +24,7 @@ def is_meaningful_text(text: str, min_chars: int = 3) -> bool:
     return alpha_count >= 2
 
 
-def group_multiline_blocks(entries: List[Dict[str, Any]], max_line_gap_ratio: float = 0.75) -> List[Dict[str, Any]]:
+def group_multiline_blocks(entries: List[Dict[str, Any]], max_line_gap_ratio: float = 0.55) -> List[Dict[str, Any]]:
     """
     2-pass spatial grouping:
       Pass 1: Assemble horizontal word/phrase fragments on the same row (left-to-right)
@@ -78,7 +78,9 @@ def group_multiline_blocks(entries: List[Dict[str, Any]], max_line_gap_ratio: fl
         merged = False
         if grouped:
             prev = grouped[-1]
-            avg_h = max(12.0, (prev["h"] + cur["h"]) * 0.5)
+            prev_line_h = float(prev.get("_line_h", prev["h"]))
+            cur_line_h = float(cur["h"])
+            avg_h = max(12.0, (prev_line_h + cur_line_h) * 0.5)
             vertical_gap = cur["y"] - (prev["y"] + prev["h"])
             prev_cx = prev["x"] + prev["w"] * 0.5
             cur_cx = cur["x"] + cur["w"] * 0.5
@@ -87,17 +89,23 @@ def group_multiline_blocks(entries: List[Dict[str, Any]], max_line_gap_ratio: fl
             centered_together = abs(prev_cx - cur_cx) <= max(prev["w"], cur["w"]) * 0.45
 
             if 0 <= vertical_gap <= avg_h * max_line_gap_ratio and (x_overlap > 0 or left_aligned or centered_together):
-                height_ratio = max(prev["h"], cur["h"]) / max(1.0, min(prev["h"], cur["h"]))
-                if height_ratio <= 1.5:
+                height_ratio = max(prev_line_h, cur_line_h) / max(1.0, min(prev_line_h, cur_line_h))
+                if height_ratio <= 1.35:
                     prev["message"] = f"{prev['message']} {cur['message']}".strip()
                     x1 = min(prev["x"], cur["x"])
                     y1 = min(prev["y"], cur["y"])
                     x2 = max(prev["x"] + prev["w"], cur["x"] + cur["w"])
                     y2 = max(prev["y"] + prev["h"], cur["y"] + cur["h"])
                     prev["x"], prev["y"], prev["w"], prev["h"] = x1, y1, x2 - x1, y2 - y1
+                    prev["_line_h"] = cur_line_h
                     merged = True
         if not merged:
-            grouped.append(dict(cur))
+            item_copy = dict(cur)
+            item_copy["_line_h"] = float(cur["h"])
+            grouped.append(item_copy)
+
+    for g in grouped:
+        g.pop("_line_h", None)
 
     return grouped
 

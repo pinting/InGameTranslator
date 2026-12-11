@@ -385,6 +385,8 @@ void TranslateClient::SubmitScreenshot(std::vector<uint8_t> bmp_bytes) {
         pending_.is_raw_bgr = false;
         pending_.raw_width = 0;
         pending_.raw_height = 0;
+        pending_.coord_scale_x = 1.0f;
+        pending_.coord_scale_y = 1.0f;
         has_pending_request_ = true;
         status_ = ClientStatus::InProgress;
         last_error_.clear();
@@ -392,7 +394,12 @@ void TranslateClient::SubmitScreenshot(std::vector<uint8_t> bmp_bytes) {
     cv_.notify_one();
 }
 
-void TranslateClient::SubmitRawFrame(std::vector<uint8_t> bgr24_bytes, uint32_t width, uint32_t height) {
+void TranslateClient::SubmitRawFrame(
+    std::vector<uint8_t> bgr24_bytes,
+    uint32_t width,
+    uint32_t height,
+    float coord_scale_x,
+    float coord_scale_y) {
     {
         std::lock_guard<std::mutex> lock(mutex_);
         if (!running_) {
@@ -403,6 +410,8 @@ void TranslateClient::SubmitRawFrame(std::vector<uint8_t> bgr24_bytes, uint32_t 
         pending_.is_raw_bgr = true;
         pending_.raw_width = width;
         pending_.raw_height = height;
+        pending_.coord_scale_x = (coord_scale_x > 0.0f) ? coord_scale_x : 1.0f;
+        pending_.coord_scale_y = (coord_scale_y > 0.0f) ? coord_scale_y : 1.0f;
         has_pending_request_ = true;
         status_ = ClientStatus::InProgress;
         last_error_.clear();
@@ -515,6 +524,15 @@ void TranslateClient::WorkerLoop() {
                 last_error_ = parse_err;
             }
             continue;
+        }
+
+        if (req.coord_scale_x != 1.0f || req.coord_scale_y != 1.0f) {
+            for (auto& e : parsed) {
+                e.x = static_cast<int>(std::lround(static_cast<float>(e.x) * req.coord_scale_x));
+                e.y = static_cast<int>(std::lround(static_cast<float>(e.y) * req.coord_scale_y));
+                e.w *= req.coord_scale_x;
+                e.h *= req.coord_scale_y;
+            }
         }
 
         float ocr_ms = ParseHeaderFloat(resp.headers, "x-igt-ocr-ms");

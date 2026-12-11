@@ -70,7 +70,13 @@ public:
     void SubmitScreenshot(std::vector<uint8_t> bmp_bytes);
 
     // Enqueues zero-copy raw BGR24 bytes for ultra-fast decoding in Server/server.py.
-    void SubmitRawFrame(std::vector<uint8_t> bgr24_bytes, uint32_t width, uint32_t height);
+    // coord_scale_x/y map OCR boxes back to swapchain resolution when frames are downscaled.
+    void SubmitRawFrame(
+        std::vector<uint8_t> bgr24_bytes,
+        uint32_t width,
+        uint32_t height,
+        float coord_scale_x = 1.0f,
+        float coord_scale_y = 1.0f);
 
     // Returns true if a request is currently in flight or queued.
     bool IsBusy() const;
@@ -86,6 +92,8 @@ private:
         bool is_raw_bgr = false;
         uint32_t raw_width = 0;
         uint32_t raw_height = 0;
+        float coord_scale_x = 1.0f;
+        float coord_scale_y = 1.0f;
     };
 
     void WorkerLoop();

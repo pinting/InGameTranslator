@@ -389,6 +389,10 @@ ImGuiUiActions ImGuiOverlay::Render(VkCommandBuffer cmd, const ImGuiFeedViewStat
                 ui_actions.clicked_toggle_source = true;
             }
             ImGui::SameLine();
+            if (ImGui::SmallButton("Mode")) {
+                ui_actions.clicked_cycle_mode = true;
+            }
+            ImGui::SameLine();
             if (ImGui::SmallButton("Clear")) {
                 ui_actions.clicked_clear = true;
             }

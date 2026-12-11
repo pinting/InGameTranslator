@@ -301,12 +301,15 @@ class TranslatorService:
                     x, y, w, h, src_text, conf = self.map_item(item)
                     if conf < self.min_confidence or not src_text:
                         continue
-                    if self.filter_hud_noise and not is_meaningful_text(src_text):
-                        continue
                     entries.append(self.create_entry(x, y, w, h, src_text, ""))
 
+                # Group horizontal fragments into full lines BEFORE filtering short HUD noise
+                # so 1-2 letter words inside sentences ("al", "La", "de", "o") are preserved!
                 if self.group_lines and not self.merge_x_overlapping:
                     entries = group_multiline_blocks(entries)
+
+                if self.filter_hud_noise:
+                    entries = [e for e in entries if is_meaningful_text(e["message"])]
 
                 t_tr0 = time.perf_counter()
                 texts = [e["message"] for e in entries]

@@ -59,6 +59,32 @@ class TestTextTracker(unittest.TestCase):
             "No te preocupes. En cuanto instalemos los últimos, cerraremos esa puerta.",
         )
 
+    def test_short_words_preserved_before_noise_filter(self):
+        # Regression test: 1-2 letter words ("La", "al", "o", "de") detected as separate
+        # OCR boxes on the same line must be stitched into sentences before HUD noise filtering.
+        reader = FakeReader([
+            [[[40, 120], [180, 120], [180, 148], [40, 148]], "Bienvenido", 0.99],
+            [[[190, 120], [218, 120], [218, 148], [190, 148]], "al", 0.98],
+            [[[228, 120], [340, 120], [340, 148], [228, 148]], "Refugio!", 0.99],
+            [[[40, 160], [72, 160], [72, 188], [40, 188]], "La", 0.99],
+            [[[82, 160], [260, 160], [260, 188], [82, 188]], "puerta esta cerrada.", 0.99],
+            [[[120, 16], [148, 16], [148, 38], [120, 38]], "95", 0.99],  # standalone HUD number -> filtered
+        ])
+        translator = FakeTranslator({
+            "Bienvenido al Refugio! La puerta esta cerrada.": "Welcome to the Shelter! The door is closed.",
+        })
+        svc = server.TranslatorService(
+            source_lang="es",
+            dest_lang="en",
+            report_file_path="",
+            reader=reader,
+            translator=translator,
+        )
+        entries = svc.create_entries(b"BMfake")
+        self.assertEqual(len(entries), 1)
+        self.assertEqual(entries[0]["message"], "Bienvenido al Refugio! La puerta esta cerrada.")
+        self.assertEqual(entries[0]["translation"], "Welcome to the Shelter! The door is closed.")
+
     def test_incremental_fuzzy_dedup(self):
         tracker = IncrementalTextTracker()
         batch1 = [{"message": "Personal de Vault-Tec", "translation": "Vault-Tec staff"}]

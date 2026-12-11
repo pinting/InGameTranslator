@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import base64
 import ctypes
+import gc
 import glob
 import json
 import os
@@ -173,8 +174,10 @@ class RapidOCREngine:
         if want_cuda:
             try:
                 eng = self._build_engine(use_cuda=True)
-                # Probe with realistic detection resolution so OOM is caught up front
-                probe = np.zeros((416, 736, 3), dtype=np.uint8)
+                # Probe with realistic text at detection resolution so BOTH det and rec ONNX
+                # sessions warm up on CUDA and any VRAM shortfall is caught at startup.
+                probe = np.full((416, 736, 3), 24, dtype=np.uint8)
+                cv2.putText(probe, "HELLO WORLD 12345", (60, 200), cv2.FONT_HERSHEY_SIMPLEX, 1.5, (255, 255, 255), 3)
                 _ = eng(probe)
                 self._engine = eng
                 self.active_device = "cuda"
@@ -185,6 +188,7 @@ class RapidOCREngine:
                 return
             except Exception as exc:
                 print(f"[OCR] CUDA init failed ({exc}); falling back to 0-VRAM CPU mode", flush=True)
+                gc.collect()
 
         self._engine = self._build_engine(use_cuda=False)
         self.active_device = "cpu"
@@ -200,6 +204,8 @@ class RapidOCREngine:
         except Exception as exc:
             if self.active_device == "cuda" and self.requested_device != "cuda":
                 print(f"[OCR] CUDA runtime error ({exc}); switching to 0-VRAM CPU fallback", flush=True)
+                self._engine = None
+                gc.collect()
                 self._engine = self._build_engine(use_cuda=False)
                 self.active_device = "cpu"
                 res = self._engine(img)

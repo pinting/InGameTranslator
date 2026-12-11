@@ -1241,8 +1241,10 @@ void OverlayRenderer::ProcessCompletedCapture(SwapchainOverlayState& sc, bool is
 
     if (cfg_.raw_transfer) {
         RawBgrFrame frame = EncodeRawBGR24(raw_ptr, sc.extent.width, sc.extent.height, pitch, pf, cfg_.max_capture_width);
-        if (!frame.bgr24.empty()) {
-            translate_client_->SubmitRawFrame(std::move(frame.bgr24), frame.width, frame.height);
+        if (!frame.bgr24.empty() && frame.width > 0 && frame.height > 0) {
+            float sx = static_cast<float>(sc.extent.width) / static_cast<float>(frame.width);
+            float sy = static_cast<float>(sc.extent.height) / static_cast<float>(frame.height);
+            translate_client_->SubmitRawFrame(std::move(frame.bgr24), frame.width, frame.height, sx, sy);
         }
     } else {
         std::vector<uint8_t> bmp = EncodeBMP24(raw_ptr, sc.extent.width, sc.extent.height, pitch, pf);
@@ -1368,13 +1370,16 @@ VkResult OverlayRenderer::OnQueuePresent(VkQueue queue, const VkPresentInfoKHR* 
         }
     }
 
-    // Automatic periodic non-blocking capture
+    // Automatic periodic non-blocking capture (with automatic recovery retry if backend was offline)
     if (!trigger_capture && auto_scan_ && !sc.async_capture_pending &&
         translate_client_ && !translate_client_->IsBusy()) {
         auto elapsed_ms = std::chrono::duration_cast<std::chrono::milliseconds>(now - last_auto_capture_time_).count();
-        if (elapsed_ms >= cfg_.scan_interval_ms) {
+        int effective_interval = (snap.status == ClientStatus::Error)
+                                     ? std::max(cfg_.scan_interval_ms, 2000)
+                                     : cfg_.scan_interval_ms;
+        if (elapsed_ms >= effective_interval) {
             trigger_capture = true;
-            capture_forced = false;
+            capture_forced = (snap.status == ClientStatus::Error);
         }
     }
 
@@ -1518,6 +1523,9 @@ VkResult OverlayRenderer::OnQueuePresent(VkQueue queue, const VkPresentInfoKHR* 
         if (ui_act.clicked_toggle_auto) auto_scan_ = !auto_scan_;
         if (ui_act.clicked_scan_now) force_next_scan_ = true;
         if (ui_act.clicked_toggle_source) show_source_in_feed_ = !show_source_in_feed_;
+        if (ui_act.clicked_cycle_mode) {
+            gui_mode_ = static_cast<GuiMode>((static_cast<int>(gui_mode_) + 1) % 3);
+        }
         if (ui_act.clicked_clear) {
             if (translate_client_) translate_client_->ClearEntries();
             has_last_diff_grid_ = false;
