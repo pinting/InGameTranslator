@@ -11,7 +11,6 @@ Built using the following projects:
 - <a href="https://github.com/RapidAI/RapidOCR">RapidAI/RapidOCR</a> (PP-OCRv5 ONNX Runtime, CUDA or 0-VRAM CPU)
 - <a href="https://github.com/ggml-org/llama.cpp">ggml-org/llama.cpp</a> via <a href="https://github.com/abetlen/llama-cpp-python">llama-cpp-python</a> (`HY-MT1.5-1.8B-Q4_K_M`, ~1.7 GiB total VRAM with OCR)
 - <a href="https://github.com/OpenNMT/CTranslate2">OpenNMT/CTranslate2</a> & <a href="https://github.com/nidhaloff/deep-translator">nidhaloff/deep-translator</a> (fast CPU / online translation alternatives)
-- <a href="https://github.com/techiew/DirectXHook">techiew/DirectXHook</a> (legacy Windows DX11/DX12 hook)
 
 ## How to
 
@@ -41,8 +40,6 @@ Build and install the implicit Vulkan layer (covers native Vulkan, DX8–DX11 vi
 cd VulkanLayer && cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build build && ./scripts/install_layer.sh
 ENABLE_INGAME_TRANSLATOR=1 ./your_game
 ```
-
-_(legacy)_ Prebuilt Windows DX11/DX12 `font.spritefont` and `d3d11.dll` remain in `DirectXHook/build/`.
 
 ### Controls
 

@@ -47,7 +47,7 @@ packages = ["Server"]
 target-version = "py311"
 line-length = 110
 src = ["Server", "VulkanLayer/tests", "VulkanLayer/cmake", "scripts"]
-extend-exclude = ["DirectXHook", "VulkanLayer/build", "VulkanLayer/build-win", "VulkanLayer/third_party", "dist", "models"]
+extend-exclude = ["VulkanLayer/build", "VulkanLayer/build-win", "VulkanLayer/third_party", "dist", "models"]
 
 [tool.ruff.lint]
 select = [

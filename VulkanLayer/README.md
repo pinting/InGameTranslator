@@ -9,8 +9,8 @@ Because **DXVK** translates DirectX 8/9/10/11 to Vulkan and **VKD3D-Proton** tra
 | Game Graphics API | Linux (Native / Wine / Proton / Steam Deck) | Windows |
 | --- | --- | --- |
 | **Vulkan** | Native (`ENABLE_INGAME_TRANSLATOR=1`) | Native (`ENABLE_INGAME_TRANSLATOR=1`) |
-| **DirectX 8 / 9 / 10 / 11** | Via **DXVK** (default in Proton/Wine) | Via **DXVK** (`d3d9.dll`/`d3d11.dll`/`dxgi.dll`) or legacy `DirectXHook` (DX11) |
-| **DirectX 12** | Via **VKD3D-Proton** (default in Proton) | Via legacy `DirectXHook` (DX12) |
+| **DirectX 8 / 9 / 10 / 11** | Via **DXVK** (default in Proton/Wine) | Via **DXVK** (`d3d9.dll`/`d3d11.dll`/`dxgi.dll`) |
+| **DirectX 12** | Via **VKD3D-Proton** (default in Proton) | Via **VKD3D-Proton** |
 
 ## Key Features
 
