@@ -223,20 +223,17 @@ void RenderMiniGameFrame(Canvas& c, igt::FontAtlas& atlas, uint32_t w, uint32_t 
 
     // 6. RPG Dialogue Box (positioned in upper-left / mid-left so bottom-right ImGui window never covers it!)
     const int box_x = 28;
-    const int box_y = 56;
-    const int box_w = 660;
-    const int box_h = 166;
-    c.FillRect(box_x, box_y, box_w, box_h, 10, 14, 22, 236);
+    const int box_y = 60;
+    const int box_w = 640;
+    const int box_h = 152;
+    c.FillRect(box_x, box_y, box_w, box_h, 10, 14, 22, 232);
     c.StrokeRect(box_x, box_y, box_w, box_h, 2, 130, 175, 225);
 
-    // Speaker header bar + separator line (just like a real RPG dialogue box)
-    c.FillRect(box_x + 2, box_y + 2, box_w - 4, 42, 20, 28, 44, 240);
-    c.FillRect(box_x + 2, box_y + 44, box_w - 4, 2, 85, 120, 165);
-    c.DrawText(atlas, sc.speaker, box_x + 18, box_y + 10, 0.85f, 255, 218, 105);
-
+    // Speaker name in warm gold
+    c.DrawText(atlas, sc.speaker, box_x + 18, box_y + 14, 0.85f, 255, 218, 105);
     // Crisp white Spanish dialogue lines
-    c.DrawText(atlas, sc.line1, box_x + 18, box_y + 68, 0.92f, 250, 252, 255);
-    c.DrawText(atlas, sc.line2, box_x + 18, box_y + 108, 0.92f, 250, 252, 255);
+    c.DrawText(atlas, sc.line1, box_x + 18, box_y + 58, 0.92f, 250, 252, 255);
+    c.DrawText(atlas, sc.line2, box_x + 18, box_y + 100, 0.92f, 250, 252, 255);
 }
 
 } // namespace

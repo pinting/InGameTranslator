@@ -17,12 +17,18 @@ def get_default_models_dir() -> Path:
 
     Priority:
     1. IGT_MODELS_DIR environment variable (if set)
-    2. <repo_or_bundle_root>/models (parent of Server/)
+    2. Existing models/ in parent of server/ (bundle) or repo root (src/server/)
     """
     env_dir = os.environ.get("IGT_MODELS_DIR", "").strip()
     if env_dir:
         return Path(env_dir).expanduser().resolve()
-    return (Path(__file__).resolve().parents[1] / "models").resolve()
+    here = Path(__file__).resolve()
+    for root in (here.parents[1], here.parents[2]):
+        candidate = root / "models"
+        if candidate.is_dir():
+            return candidate.resolve()
+    fallback_root = here.parents[2] if here.parents[1].name == "src" else here.parents[1]
+    return (fallback_root / "models").resolve()
 
 
 def ensure_cuda_runtime_loaded() -> list[str]:

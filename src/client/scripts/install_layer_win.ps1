@@ -1,9 +1,16 @@
 param(
     [Parameter(Mandatory=$false)]
-    [string]$BuildDir = "$PSScriptRoot\..\build-win"
+    [string]$BuildDir = ""
 )
 
 $ErrorActionPreference = "Stop"
+if ([string]::IsNullOrEmpty($BuildDir)) {
+    if (Test-Path (Join-Path $PSScriptRoot "VkLayer_ingame_translator.json")) {
+        $BuildDir = $PSScriptRoot
+    } else {
+        $BuildDir = "$PSScriptRoot\..\build-win"
+    }
+}
 $JsonPath = (Resolve-Path (Join-Path $BuildDir "VkLayer_ingame_translator.json")).Path
 $RegPath = "HKCU:\Software\Khronos\Vulkan\ImplicitLayers"
 

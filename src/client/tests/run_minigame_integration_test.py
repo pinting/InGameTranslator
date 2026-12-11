@@ -12,56 +12,22 @@ Full ZERO-MOCK integration test using the Vulkan mini-game (mini_game_demo):
 """
 
 import os
-import struct
 import subprocess
 import sys
 import tempfile
 import threading
 import time
-import zlib
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(REPO_ROOT / "Server"))
+REPO_ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(REPO_ROOT / "src" / "server"))
 import server as igt_server  # noqa: E402
 
 
-def bmp_to_png(bmp_path: Path, png_path: Path):
-    data = bmp_path.read_bytes()
-    off = struct.unpack_from("<I", data, 10)[0]
-    w, h = struct.unpack_from("<ii", data, 18)
-    stride = (w * 3 + 3) & ~3
-    raw = bytearray()
-    for y in range(h):
-        raw.append(0)
-        src = off + (h - 1 - y) * stride
-        for x in range(w):
-            raw.extend((data[src + x * 3 + 2], data[src + x * 3 + 1], data[src + x * 3]))
-
-    def chunk(tag, payload):
-        return (
-            struct.pack(">I", len(payload))
-            + tag
-            + payload
-            + struct.pack(">I", zlib.crc32(tag + payload) & 0xFFFFFFFF)
-        )
-
-    ihdr = struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)
-    png = (
-        b"\x89PNG\r\n\x1a\n"
-        + chunk(b"IHDR", ihdr)
-        + chunk(b"IDAT", zlib.compress(bytes(raw), 6))
-        + chunk(b"IEND", b"")
-    )
-    png_path.write_bytes(png)
-
-
 def main() -> int:
-    build_dir = REPO_ROOT / "VulkanLayer" / "build"
+    build_dir = REPO_ROOT / "src" / "client" / "build"
     game_bin = build_dir / "mini_game_demo"
-    assert game_bin.exists(), f"Missing {game_bin}. Build VulkanLayer first."
-
-    save_png = os.environ.get("IGT_MINIGAME_SAVE_PNG", "")
+    assert game_bin.exists(), f"Missing {game_bin}. Build client first."
 
     with tempfile.TemporaryDirectory(prefix="igt_minigame_") as tmpdir:
         tmp = Path(tmpdir)
@@ -181,9 +147,6 @@ def main() -> int:
 
             # 5. Verify ImGui overlay dump exists
             assert overlay_bmp.exists(), "Post-overlay Dear ImGui screenshot was not created!"
-            if save_png:
-                bmp_to_png(overlay_bmp, Path(save_png))
-                print(f"[INT] Saved live mini-game + Dear ImGui screenshot to {save_png}", flush=True)
 
             print(
                 "[INT] ALL REAL VULKAN MINI-GAME + RAPIDOCR + CTRANSLATE2 + DEAR IMGUI CHECKS PASSED!",

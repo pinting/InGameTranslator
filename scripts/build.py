@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Build self-contained, single-command NVIDIA CUDA 13.5 InGameTranslator server bundles
-for BOTH Linux x64 and Windows x64 (can be cross-built from Linux with zero MSVC/Wine!).
+Build self-contained, single-command NVIDIA CUDA 13.5 InGameTranslator release bundles
+for BOTH Linux x64 and Windows x64 (built on Linux and cross-built to Windows!).
 
 Each bundle contains:
   - Relocatable standalone CPython 3.12 runtime (python-build-standalone)
@@ -9,8 +9,8 @@ Each bundle contains:
     CTranslate2, Transformers, OpenCV, NumPy, deep-translator, huggingface-hub)
   - Official ggml-org/llama.cpp NVIDIA CUDA 13.5 llama-server + CUDA runtime libs
   - Prefetched offline models/ (HY-MT1.5-1.8B-Q4_K_M.gguf, RapidOCR PP-OCRv5 ONNX, CT2 INT8)
-  - Prebuilt VulkanLayer (.so on Linux, .dll on Windows) if present
-  - Single-command launcher (run_server.sh / run_server.bat)
+  - Prebuilt client (.so on Linux, .dll on Windows)
+  - server/ and single-command launcher (run_server.sh / run_server.bat)
 """
 
 from __future__ import annotations
@@ -204,12 +204,15 @@ def install_site_packages(target_os: str, bundle_dir: Path) -> None:
 
 
 def copy_server_and_models(bundle_dir: Path, models_dir: Path, link_models: bool) -> None:
-    srv_dst = bundle_dir / "Server"
+    srv_dst = bundle_dir / "server"
     if srv_dst.exists():
         shutil.rmtree(srv_dst)
+    legacy_srv = bundle_dir / "Server"
+    if legacy_srv.exists():
+        shutil.rmtree(legacy_srv)
     srv_dst.mkdir(parents=True, exist_ok=True)
     for fname in SERVER_FILES:
-        shutil.copy2(ROOT_DIR / "Server" / fname, srv_dst / fname)
+        shutil.copy2(ROOT_DIR / "src" / "server" / fname, srv_dst / fname)
 
     models_dst = bundle_dir / "models"
     if models_dst.exists() or models_dst.is_symlink():
@@ -236,33 +239,46 @@ def copy_server_and_models(bundle_dir: Path, models_dir: Path, link_models: bool
         shutil.copytree(models_dir, models_dst)
 
 
-def copy_vulkan_layer(target_os: str, bundle_dir: Path) -> None:
-    vk_dst = bundle_dir / "VulkanLayer"
-    vk_dst.mkdir(parents=True, exist_ok=True)
+def copy_injected_client(target_os: str, bundle_dir: Path) -> None:
+    client_dst = bundle_dir / "client"
+    if client_dst.exists():
+        shutil.rmtree(client_dst)
+    client_dst.mkdir(parents=True, exist_ok=True)
+    for legacy_name in ("VulkanLayer", "InjectedClient"):
+        legacy_dst = bundle_dir / legacy_name
+        if legacy_dst.exists():
+            shutil.rmtree(legacy_dst)
+
     if target_os == "linux":
-        build_dir = ROOT_DIR / "VulkanLayer" / "build"
+        build_dir = ROOT_DIR / "src" / "client" / "build"
         so = build_dir / "libVkLayer_ingame_translator.so"
-        if so.is_file():
-            shutil.copy2(so, vk_dst / so.name)
-            manifest = build_dir / "VkLayer_ingame_translator.json"
-            if manifest.is_file():
-                shutil.copy2(manifest, vk_dst / manifest.name)
-            installer = ROOT_DIR / "VulkanLayer" / "scripts" / "install_layer.sh"
-            if installer.is_file():
-                shutil.copy2(installer, vk_dst / installer.name)
-            print(f"[Build] Bundled Linux Vulkan layer: {so.name}", flush=True)
+        if not so.is_file():
+            raise RuntimeError(f"Missing {so}. Run 'make -C src/client linux' first.")
+        shutil.copy2(so, client_dst / so.name)
+        manifest_in = ROOT_DIR / "src" / "client" / "manifests" / "VkLayer_ingame_translator.json.in"
+        manifest_txt = manifest_in.read_text(encoding="utf-8").replace(
+            "@IGT_LAYER_LIBRARY_PATH@", "./libVkLayer_ingame_translator.so"
+        )
+        (client_dst / "VkLayer_ingame_translator.json").write_text(manifest_txt, encoding="utf-8")
+        for script_name in ("install_layer.sh", "uninstall_layer.sh", "igt-ctl.sh"):
+            script = ROOT_DIR / "src" / "client" / "scripts" / script_name
+            if script.is_file():
+                shutil.copy2(script, client_dst / script.name)
+        print(f"[Build] Bundled Linux client: {so.name}", flush=True)
     else:
-        build_dir = ROOT_DIR / "VulkanLayer" / "build-win"
+        build_dir = ROOT_DIR / "src" / "client" / "build-win"
         dll = build_dir / "VkLayer_ingame_translator.dll"
-        if dll.is_file():
-            shutil.copy2(dll, vk_dst / dll.name)
-            manifest = build_dir / "VkLayer_ingame_translator.json"
-            if manifest.is_file():
-                shutil.copy2(manifest, vk_dst / manifest.name)
-            installer = ROOT_DIR / "VulkanLayer" / "scripts" / "install_layer_win.ps1"
-            if installer.is_file():
-                shutil.copy2(installer, vk_dst / installer.name)
-            print(f"[Build] Bundled Windows Vulkan layer: {dll.name}", flush=True)
+        if not dll.is_file():
+            raise RuntimeError(f"Missing {dll}. Run 'make -C src/client windows' first.")
+        shutil.copy2(dll, client_dst / dll.name)
+        manifest = build_dir / "VkLayer_ingame_translator.json"
+        if not manifest.is_file():
+            raise RuntimeError(f"Missing {manifest}. Run 'make -C src/client windows' first.")
+        shutil.copy2(manifest, client_dst / manifest.name)
+        installer = ROOT_DIR / "src" / "client" / "scripts" / "install_layer_win.ps1"
+        if installer.is_file():
+            shutil.copy2(installer, client_dst / installer.name)
+        print(f"[Build] Bundled Windows client: {dll.name}", flush=True)
 
 
 def write_launcher(target_os: str, bundle_dir: Path) -> None:
@@ -273,7 +289,7 @@ def write_launcher(target_os: str, bundle_dir: Path) -> None:
 set -euo pipefail
 
 BUNDLE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-export PYTHONPATH="$BUNDLE_DIR/site-packages:$BUNDLE_DIR/Server${PYTHONPATH:+:$PYTHONPATH}"
+export PYTHONPATH="$BUNDLE_DIR/site-packages:$BUNDLE_DIR/server${PYTHONPATH:+:$PYTHONPATH}"
 export IGT_MODELS_DIR="${IGT_MODELS_DIR:-$BUNDLE_DIR/models}"
 
 # Add bundled NVIDIA CUDA 13 + cuDNN 9 + llama.cpp shared libraries
@@ -285,7 +301,7 @@ for d in "$BUNDLE_DIR"/site-packages/nvidia/*/lib; do
 done
 export LD_LIBRARY_PATH="$EXTRA_LD${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 
-exec "$BUNDLE_DIR/python/bin/python3" "$BUNDLE_DIR/Server/server.py" --models-dir "$IGT_MODELS_DIR" "$@"
+exec "$BUNDLE_DIR/python/bin/python3" "$BUNDLE_DIR/server/server.py" --models-dir "$IGT_MODELS_DIR" "$@"
 """,
             encoding="utf-8",
         )
@@ -298,11 +314,11 @@ setlocal
 set "BUNDLE_DIR=%~dp0"
 if "%BUNDLE_DIR:~-1%"=="\\" set "BUNDLE_DIR=%BUNDLE_DIR:~0,-1%"
 
-set "PYTHONPATH=%BUNDLE_DIR%\\site-packages;%BUNDLE_DIR%\\Server"
+set "PYTHONPATH=%BUNDLE_DIR%\\site-packages;%BUNDLE_DIR%\\server"
 if "%IGT_MODELS_DIR%"=="" set "IGT_MODELS_DIR=%BUNDLE_DIR%\\models"
 set "PATH=%BUNDLE_DIR%\\runtime\\llama-cpp;%PATH%"
 
-"%BUNDLE_DIR%\\python\\python.exe" "%BUNDLE_DIR%\\Server\\server.py" --models-dir "%IGT_MODELS_DIR%" %*
+"%BUNDLE_DIR%\\python\\python.exe" "%BUNDLE_DIR%\\server\\server.py" --models-dir "%IGT_MODELS_DIR%" %*
 """,
             encoding="utf-8",
             newline="\r\n",
@@ -311,9 +327,12 @@ set "PATH=%BUNDLE_DIR%\\runtime\\llama-cpp;%PATH%"
 
 def build_target(target_os: str, models_dir: Path, hardlink_models: bool) -> Path:
     suffix = "linux-x64" if target_os == "linux" else "win-x64"
-    bundle_dir = DIST_DIR / f"ingame-translator-server-{suffix}"
+    legacy_dir = DIST_DIR / f"ingame-translator-server-{suffix}"
+    if legacy_dir.exists():
+        shutil.rmtree(legacy_dir)
+    bundle_dir = DIST_DIR / f"ingame-translator-{suffix}"
     bundle_dir.mkdir(parents=True, exist_ok=True)
-    print(f"\n=== Building {target_os.upper()} x64 NVIDIA CUDA 13.5 Server Bundle ===", flush=True)
+    print(f"\n=== Building {target_os.upper()} x64 NVIDIA CUDA 13.5 Release Bundle ===", flush=True)
 
     py_arc = download_cached(STANDALONE_PYTHON_URLS[target_os])
     llama_arcs = [download_cached(u) for u in LLAMA_CPP_ASSETS[target_os]]
@@ -322,7 +341,7 @@ def build_target(target_os: str, models_dir: Path, hardlink_models: bool) -> Pat
     install_site_packages(target_os, bundle_dir)
     extract_llama_cpp(llama_arcs, target_os, bundle_dir)
     copy_server_and_models(bundle_dir, models_dir, link_models=hardlink_models)
-    copy_vulkan_layer(target_os, bundle_dir)
+    copy_injected_client(target_os, bundle_dir)
     write_launcher(target_os, bundle_dir)
 
     size_mb = sum(p.stat().st_size for p in bundle_dir.rglob("*") if p.is_file() and not p.is_symlink()) / 1e6
@@ -332,7 +351,7 @@ def build_target(target_os: str, models_dir: Path, hardlink_models: bool) -> Pat
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Build standalone NVIDIA CUDA 13.5 InGameTranslator server bundles for Linux and Windows"
+        description="Build standalone NVIDIA CUDA 13.5 InGameTranslator release bundles for Linux and Windows"
     )
     parser.add_argument(
         "--targets",
@@ -357,7 +376,7 @@ def main() -> int:
         subprocess.run(
             [
                 sys.executable,
-                str(ROOT_DIR / "Server" / "prefetch_models.py"),
+                str(ROOT_DIR / "src" / "server" / "prefetch_models.py"),
                 "--models-dir",
                 str(models_dir),
             ],

@@ -8,6 +8,7 @@ from difflib import SequenceMatcher
 from typing import Any
 
 _NORM_RE = re.compile(r"[^\w]+", re.UNICODE)
+_CHOICE_PREFIX_RE = re.compile(r"^\s*\d+[.)]\s+")
 
 
 def normalize_text(text: str) -> str:
@@ -89,8 +90,11 @@ def group_multiline_blocks(
             left_aligned = abs(prev["x"] - cur["x"]) <= avg_h * 1.5
             centered_together = abs(prev_cx - cur_cx) <= max(prev["w"], cur["w"]) * 0.45
 
-            if 0 <= vertical_gap <= avg_h * max_line_gap_ratio and (
-                x_overlap > 0 or left_aligned or centered_together
+            starts_choice = bool(_CHOICE_PREFIX_RE.match(cur["message"]))
+            if (
+                not starts_choice
+                and -avg_h * 0.45 <= vertical_gap <= avg_h * max_line_gap_ratio
+                and (x_overlap > 0 or left_aligned or centered_together)
             ):
                 height_ratio = max(prev_line_h, cur_line_h) / max(1.0, min(prev_line_h, cur_line_h))
                 if height_ratio <= 1.35:

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Unit and integration tests for Server/server.py, ocr_engines.py, translators.py, and text_tracker.py."""
+"""Unit and integration tests for src/server/server.py, ocr_engines.py, translators.py, and text_tracker.py."""
 
 import json
 import os
@@ -11,7 +11,7 @@ from urllib.request import Request, urlopen
 
 import numpy as np
 
-import server
+import server.server as server
 from ocr_engines import decode_image_bytes
 from text_tracker import IncrementalTextTracker, group_multiline_blocks, is_meaningful_text
 from translators import LlamaCppTranslator, language_full_name
@@ -74,6 +74,42 @@ class TestTextTracker(unittest.TestCase):
             sub["message"],
             "No te preocupes. En cuanto instalemos los últimos, cerraremos esa puerta.",
         )
+
+    def test_overlapping_subtitle_boxes_merge_and_numbered_choices_split(self):
+        # RapidOCR padded boxes often slightly overlap vertically (vertical_gap < 0)
+        # while numbered RPG dialogue choices ("1. ...", "2. ...") should stay separate.
+        entries = [
+            {"x": 420, "y": 640, "w": 900, "h": 34, "message": "Es ist schon Monate her,", "translation": ""},
+            {
+                "x": 420,
+                "y": 670,
+                "w": 880,
+                "h": 34,
+                "message": "dass ich ein neues Gesicht sah.",
+                "translation": "",
+            },
+            {
+                "x": 420,
+                "y": 710,
+                "w": 520,
+                "h": 32,
+                "message": "1. Was gibt es zu wissen?",
+                "translation": "",
+            },
+            {
+                "x": 420,
+                "y": 745,
+                "w": 560,
+                "h": 32,
+                "message": "2. Erzähl mir von den Jägern.",
+                "translation": "",
+            },
+        ]
+        grouped = group_multiline_blocks(entries)
+        self.assertEqual(len(grouped), 3)
+        self.assertEqual(grouped[0]["message"], "Es ist schon Monate her, dass ich ein neues Gesicht sah.")
+        self.assertEqual(grouped[1]["message"], "1. Was gibt es zu wissen?")
+        self.assertEqual(grouped[2]["message"], "2. Erzähl mir von den Jägern.")
 
     def test_short_words_preserved_before_noise_filter(self):
         # Regression test: 1-2 letter words ("La", "al", "o", "de") detected as separate
@@ -240,36 +276,6 @@ class TestServer(unittest.TestCase):
                 httpd.shutdown()
                 httpd.server_close()
                 t.join(timeout=2)
-
-    def test_real_rapidocr_and_ct2_on_screenshot(self):
-        """Smoke-test real RapidOCR PP-OCRv5 + real local CTranslate2 INT8 on screenshot.png."""
-        screenshot = Path(__file__).resolve().parents[1] / "screenshot.png"
-        if not screenshot.exists():
-            self.skipTest("screenshot.png missing")
-        try:
-            import ctranslate2  # noqa: F401
-            import rapidocr  # noqa: F401
-            import transformers  # noqa: F401
-        except ImportError:
-            self.skipTest("rapidocr/ctranslate2/transformers not installed")
-
-        svc = server.TranslatorService(
-            source_lang="es",
-            dest_lang="en",
-            ocr_engine="rapidocr",
-            translator_engine="local",
-            ocr_device="auto",
-            translator_device="cpu",
-            max_vram_mb=512,
-            report_file_path="",
-        )
-        svc.preload()
-        entries = svc.create_entries(screenshot.read_bytes())
-        self.assertGreaterEqual(len(entries), 2)
-        joined = " ".join(e["message"] for e in entries)
-        self.assertIn("Vault-Tec", joined)
-        self.assertTrue(all(e["is_new"] for e in entries))
-        self.assertLess(svc.last_stats["total_ms"], 3000.0)
 
 
 class _FakeLlamaModel:

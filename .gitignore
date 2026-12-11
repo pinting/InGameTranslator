@@ -4,8 +4,8 @@
 .pytest_cache/
 models/
 dist/
-VulkanLayer/build/
-VulkanLayer/build-*/
-Server/__pycache__/
-Server/report.txt
+src/client/build/
+src/client/build-*/
+src/server/__pycache__/
+src/server/report.txt
 scripts/__pycache__/

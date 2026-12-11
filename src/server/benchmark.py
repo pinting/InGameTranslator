@@ -31,7 +31,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Benchmark InGameTranslator OCR + Translation pipeline")
     parser.add_argument(
         "--image",
-        default=str(Path(__file__).resolve().parents[1] / "screenshot.png"),
+        default=str(Path(__file__).resolve().parents[2] / "screenshot.png"),
         help="Path to test screenshot (default: ../screenshot.png)",
     )
     parser.add_argument("--source-lang", default="es")

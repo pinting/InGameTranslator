@@ -49,7 +49,7 @@ struct ClientSnapshot {
     std::string engine_name;
 };
 
-// Parses the JSON array returned by Server/server.py into TranslationEntry items.
+// Parses the JSON array returned by src/server/server.py into TranslationEntry items.
 bool ParseTranslationJson(
     const std::string& json_text,
     std::vector<TranslationEntry>& out_entries,
@@ -69,7 +69,7 @@ public:
     // Enqueues an encoded BMP screenshot for async HTTP POST to the Python backend.
     void SubmitScreenshot(std::vector<uint8_t> bmp_bytes);
 
-    // Enqueues zero-copy raw BGR24 bytes for ultra-fast decoding in Server/server.py.
+    // Enqueues zero-copy raw BGR24 bytes for ultra-fast decoding in src/server/server.py.
     // coord_scale_x/y map OCR boxes back to swapchain resolution when frames are downscaled.
     void SubmitRawFrame(
         std::vector<uint8_t> bgr24_bytes,

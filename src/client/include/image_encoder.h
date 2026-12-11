@@ -35,7 +35,7 @@ std::vector<uint8_t> EncodeBMP24(
     PixelFormat format);
 
 // Encodes raw top-to-bottom pixel data into tight BGR24 bytes (optionally downscaled
-// to max_width) for zero-copy decoding (<0.01ms) in Server/server.py.
+// to max_width) for zero-copy decoding (<0.01ms) in src/server/server.py.
 RawBgrFrame EncodeRawBGR24(
     const uint8_t* pixels,
     uint32_t width,

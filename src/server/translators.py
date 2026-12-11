@@ -292,13 +292,14 @@ class LlamaCppTranslator(BaseTranslator):
         if os.environ.get("IGT_LLAMA_INPROCESS", "").strip() == "1":
             return None
         exe_name = "llama-server.exe" if sys.platform == "win32" else "llama-server"
-        root = Path(__file__).resolve().parents[1]
-        for candidate in (
-            root / "runtime" / "llama-cpp" / exe_name,
-            root / "runtime" / "llama-cpp" / "build" / "bin" / exe_name,
-        ):
-            if candidate.is_file():
-                return str(candidate)
+        here = Path(__file__).resolve()
+        for root in (here.parents[1], here.parents[2]):
+            for candidate in (
+                root / "runtime" / "llama-cpp" / exe_name,
+                root / "runtime" / "llama-cpp" / "build" / "bin" / exe_name,
+            ):
+                if candidate.is_file():
+                    return str(candidate)
         return None
 
     @property

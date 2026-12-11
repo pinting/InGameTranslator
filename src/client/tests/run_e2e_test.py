@@ -3,7 +3,7 @@
 End-to-end test for VK_LAYER_INGAME_TRANSLATOR v2 (Dear ImGui Live Feed + Async Capture + Frame Diff):
 - Runs a real Vulkan X11 app (test_vk_app) on Mesa Lavapipe under Xvfb
 - Loads VK_LAYER_INGAME_TRANSLATOR + VK_LAYER_KHRONOS_validation
-- Runs Server/server.py HTTP backend (testing zero-copy raw BGR24 transfer + incremental dedup + /reset)
+- Runs src/server/server.py HTTP backend (testing zero-copy raw BGR24 transfer + incremental dedup + /reset)
 - Verifies AUTOMATIC non-blocking capture (no hotkey needed!) populates the Dear ImGui window
 - Verifies frame-diff skips duplicate static frames
 - Verifies real X11 hotkeys (H/M/F8/F9) & control socket commands + swapchain resize recreation
@@ -18,11 +18,10 @@ import sys
 import tempfile
 import threading
 import time
-import zlib
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(REPO_ROOT / "Server"))
+REPO_ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(REPO_ROOT / "src" / "server"))
 import server as igt_server  # noqa: E402
 from ocr_engines import decode_image_bytes  # noqa: E402
 
@@ -46,33 +45,6 @@ def parse_bmp_rgb(data: bytes):
 def pixel_rgb(rows, x, y):
     row = rows[y]
     return row[x * 3 + 2], row[x * 3 + 1], row[x * 3]
-
-
-def bmp_to_png(bmp_path: Path, png_path: Path):
-    w, h, rows = parse_bmp_rgb(bmp_path.read_bytes())
-    raw = bytearray()
-    for y in range(h):
-        raw.append(0)
-        row = rows[y]
-        for x in range(w):
-            raw.extend((row[x * 3 + 2], row[x * 3 + 1], row[x * 3]))
-
-    def chunk(tag, payload):
-        return (
-            struct.pack(">I", len(payload))
-            + tag
-            + payload
-            + struct.pack(">I", zlib.crc32(tag + payload) & 0xFFFFFFFF)
-        )
-
-    ihdr = struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)
-    png = (
-        b"\x89PNG\r\n\x1a\n"
-        + chunk(b"IHDR", ihdr)
-        + chunk(b"IDAT", zlib.compress(bytes(raw), 6))
-        + chunk(b"IEND", b"")
-    )
-    png_path.write_bytes(png)
 
 
 def send_ctl(sock_path: str, cmd: str):
@@ -122,13 +94,11 @@ class DictTranslator:
 
 
 def main() -> int:
-    build_dir = REPO_ROOT / "VulkanLayer" / "build"
+    build_dir = REPO_ROOT / "src" / "client" / "build"
     app_bin = build_dir / "test_vk_app"
     layer_so = build_dir / "libVkLayer_ingame_translator.so"
     assert app_bin.exists(), f"Missing {app_bin}"
     assert layer_so.exists(), f"Missing {layer_so}"
-
-    save_png = os.environ.get("IGT_E2E_SAVE_PNG", "")
 
     with tempfile.TemporaryDirectory(prefix="igt_e2e_v2_") as tmpdir:
         tmp = Path(tmpdir)
@@ -291,10 +261,6 @@ def main() -> int:
             assert "Toggled ImGui feed source display" in stderr
             assert "ImGui mouse interaction: ON" in stderr
             assert "Recreated swapchain" in stdout
-
-            if save_png:
-                bmp_to_png(overlay_bmp, Path(save_png))
-                print(f"[E2E] Saved Dear ImGui overlay screenshot to {save_png}", flush=True)
 
             print("[E2E] ALL END-TO-END DEAR IMGUI + ASYNC CAPTURE + VALIDATION CHECKS PASSED!", flush=True)
             return 0
