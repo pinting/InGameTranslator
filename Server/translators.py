@@ -5,13 +5,17 @@ from __future__ import annotations
 import atexit
 import json
 import os
+import shutil
 import socket
 import subprocess
+import sys
 import threading
 import time
 import urllib.request
 from collections import OrderedDict
 from pathlib import Path
+
+from cuda_runtime import ensure_cuda_runtime_loaded, get_default_models_dir
 
 # Well-known Helsinki-NLP Opus-MT models for fast INT8 CTranslate2 translation
 OPUS_MT_OVERRIDES: dict[tuple[str, str], str] = {
@@ -150,10 +154,7 @@ class CTranslate2OpusTranslator(BaseTranslator):
         self.device = device
         self.threads = max(1, int(threads))
         self.model_id = model_id or self._resolve_model_id(self.source_lang, self.dest_lang)
-        default_cache = (
-            Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "ingame-translator" / "ct2"
-        )
-        self.cache_root = Path(cache_dir) if cache_dir else default_cache
+        self.cache_root = Path(cache_dir) if cache_dir else (get_default_models_dir() / "ct2")
         self._translator = None
         self._tokenizer = None
         self._lock = threading.Lock()
@@ -184,13 +185,35 @@ class CTranslate2OpusTranslator(BaseTranslator):
             model_bin = out_dir / "model.bin"
 
             if not model_bin.exists():
-                print(
-                    f"[Translator] Converting {self.model_id} -> CTranslate2 INT8 ({out_dir})...",
-                    flush=True,
+                legacy_dir = (
+                    Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache"))
+                    / "ingame-translator"
+                    / "ct2"
+                    / slug
                 )
-                TransformersConverter(self.model_id).convert(str(out_dir), quantization="int8", force=True)
+                if (legacy_dir / "model.bin").is_file() and legacy_dir.resolve() != out_dir.resolve():
+                    print(
+                        f"[Translator] Copying cached CTranslate2 INT8 model -> {out_dir}...",
+                        flush=True,
+                    )
+                    shutil.copytree(legacy_dir, out_dir, dirs_exist_ok=True)
+                else:
+                    print(
+                        f"[Translator] Converting {self.model_id} -> CTranslate2 INT8 ({out_dir})...",
+                        flush=True,
+                    )
+                    TransformersConverter(self.model_id).convert(
+                        str(out_dir), quantization="int8", force=True
+                    )
 
-            self._tokenizer = AutoTokenizer.from_pretrained(self.model_id)
+            if (out_dir / "tokenizer_config.json").exists():
+                self._tokenizer = AutoTokenizer.from_pretrained(str(out_dir))
+            else:
+                self._tokenizer = AutoTokenizer.from_pretrained(self.model_id)
+                try:
+                    self._tokenizer.save_pretrained(str(out_dir))
+                except Exception:
+                    pass
             compute_type = "int8" if self.device == "cpu" else "int8_float16"
             self._translator = ctranslate2.Translator(
                 str(out_dir),
@@ -241,6 +264,7 @@ class LlamaCppTranslator(BaseTranslator):
         n_ctx: int = 1024,
         n_threads: int = 4,
         server_bin: str | None = None,
+        models_dir: str | Path | None = None,
     ):
         super().__init__()
         self.source_lang = source_lang
@@ -253,13 +277,29 @@ class LlamaCppTranslator(BaseTranslator):
         self.n_gpu_layers = int(n_gpu_layers)
         self.n_ctx = max(256, int(n_ctx))
         self.n_threads = max(1, int(n_threads))
-        self.server_bin = server_bin
+        self.models_dir = Path(models_dir) if models_dir else get_default_models_dir()
+        self.server_bin = server_bin or self._discover_bundled_llama_server()
 
         self.active_gpu_layers = self.n_gpu_layers
         self._llm = None
         self._proc: subprocess.Popen | None = None
         self._server_url: str | None = None
         self._lock = threading.Lock()
+
+    @staticmethod
+    def _discover_bundled_llama_server() -> str | None:
+        """Auto-discover bundled NVIDIA llama-server binary in <root>/runtime/llama-cpp/."""
+        if os.environ.get("IGT_LLAMA_INPROCESS", "").strip() == "1":
+            return None
+        exe_name = "llama-server.exe" if sys.platform == "win32" else "llama-server"
+        root = Path(__file__).resolve().parents[1]
+        for candidate in (
+            root / "runtime" / "llama-cpp" / exe_name,
+            root / "runtime" / "llama-cpp" / "build" / "bin" / exe_name,
+        ):
+            if candidate.is_file():
+                return str(candidate)
+        return None
 
     @property
     def name(self) -> str:
@@ -280,13 +320,30 @@ class LlamaCppTranslator(BaseTranslator):
                 raise FileNotFoundError(f"GGUF model file not found: {p}")
             return str(p)
 
-        from huggingface_hub import hf_hub_download
+        gguf_dir = self.models_dir / "gguf"
+        local_file = gguf_dir / self.filename
+        if local_file.is_file() and local_file.stat().st_size > 1_000_000:
+            return str(local_file)
+
+        gguf_dir.mkdir(parents=True, exist_ok=True)
+        from huggingface_hub import hf_hub_download, try_to_load_from_cache
+
+        cached = try_to_load_from_cache(repo_id=self.repo_id, filename=self.filename)
+        if isinstance(cached, str) and Path(cached).is_file():
+            print(f"[Translator] Copying cached GGUF model into {local_file}...", flush=True)
+            shutil.copy2(cached, local_file)
+            return str(local_file)
 
         print(
-            f"[Translator] Resolving GGUF model {self.repo_id}/{self.filename}...",
+            f"[Translator] Downloading GGUF model {self.repo_id}/{self.filename} -> {local_file}...",
             flush=True,
         )
-        return hf_hub_download(repo_id=self.repo_id, filename=self.filename)
+        downloaded = hf_hub_download(
+            repo_id=self.repo_id,
+            filename=self.filename,
+            local_dir=str(gguf_dir),
+        )
+        return str(downloaded)
 
     def _build_messages(self, text: str) -> list[dict[str, str]]:
         if self._is_hymt_model():
@@ -329,14 +386,15 @@ class LlamaCppTranslator(BaseTranslator):
             text = text[1:-1].strip()
         return text
 
-    def _start_managed_server(self, gguf_path: str) -> None:
+    def _launch_server_once(self, gguf_path: str, gpu_layers: int) -> None:
         sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
         sock.close()
 
+        ngl = max(0, gpu_layers) if gpu_layers >= 0 else 99
         cmd = [
-            self.server_bin,
+            str(self.server_bin),
             "--model",
             gguf_path,
             "--host",
@@ -348,27 +406,67 @@ class LlamaCppTranslator(BaseTranslator):
             "--threads",
             str(self.n_threads),
             "--n-gpu-layers",
-            str(max(0, self.n_gpu_layers) if self.n_gpu_layers >= 0 else 99),
+            str(ngl),
+            "--flash-attn",
+            "auto",
         ]
-        print(f"[Translator] Starting managed llama-server on 127.0.0.1:{port}...", flush=True)
-        self._proc = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        env = os.environ.copy()
+        bin_dir = str(Path(str(self.server_bin)).resolve().parent)
+        if sys.platform == "win32":
+            env["PATH"] = f"{bin_dir}{os.pathsep}{env.get('PATH', '')}"
+        else:
+            cur_ld = env.get("LD_LIBRARY_PATH", "")
+            env["LD_LIBRARY_PATH"] = f"{bin_dir}{os.pathsep}{cur_ld}" if cur_ld else bin_dir
+
+        print(
+            f"[Translator] Starting managed llama-server ({Path(str(self.server_bin)).name}, "
+            f"ngl={ngl}) on 127.0.0.1:{port}...",
+            flush=True,
+        )
+        self._proc = subprocess.Popen(
+            cmd,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            env=env,
+        )
         atexit.register(self.close)
 
         base_url = f"http://127.0.0.1:{port}"
-        deadline = time.monotonic() + 30.0
+        deadline = time.monotonic() + 45.0
         while time.monotonic() < deadline:
             if self._proc.poll() is not None:
-                raise RuntimeError(f"llama-server exited prematurely with code {self._proc.returncode}")
+                rc = self._proc.returncode
+                self._proc = None
+                raise RuntimeError(f"llama-server exited prematurely with code {rc}")
             try:
                 with urllib.request.urlopen(f"{base_url}/health", timeout=1.0) as resp:
                     if resp.status == 200:
                         self._server_url = f"{base_url}/v1"
-                        print(f"[Translator] Managed llama-server ready at {self._server_url}", flush=True)
+                        self.active_gpu_layers = gpu_layers
+                        print(
+                            f"[Translator] Managed llama-server ready at {self._server_url} "
+                            f"(ngl={ngl}, model={Path(gguf_path).name})",
+                            flush=True,
+                        )
                         return
             except Exception:
                 time.sleep(0.15)
         self.close()
         raise RuntimeError("Timed out waiting for managed llama-server /health")
+
+    def _start_managed_server(self, gguf_path: str) -> None:
+        try:
+            self._launch_server_once(gguf_path, self.n_gpu_layers)
+        except Exception as exc:
+            if self.n_gpu_layers != 0:
+                print(
+                    f"[Translator] Managed llama-server GPU start failed ({exc}); "
+                    "retrying with 0-VRAM CPU mode",
+                    flush=True,
+                )
+                self._launch_server_once(gguf_path, 0)
+            else:
+                raise
 
     def ensure_loaded(self) -> None:
         if self._llm is not None or self._server_url is not None:
@@ -376,6 +474,7 @@ class LlamaCppTranslator(BaseTranslator):
         with self._lock:
             if self._llm is not None or self._server_url is not None:
                 return
+            ensure_cuda_runtime_loaded()
             gguf_path = self._resolve_gguf_path()
 
             if self.server_bin:
@@ -389,7 +488,8 @@ class LlamaCppTranslator(BaseTranslator):
                 print(
                     "[Translator] llama-cpp-python was built without GPU offload (CPU-only); "
                     "running with 0 VRAM on CPU. For CUDA offload rebuild with: "
-                    "CMAKE_ARGS='-DGGML_CUDA=on' uv sync --reinstall-package llama-cpp-python",
+                    "CMAKE_ARGS='-DGGML_CUDA=on -DGGML_NATIVE=OFF -DGGML_AVX2=ON -DGGML_AVX512=OFF' "
+                    "uv sync --reinstall-package llama-cpp-python",
                     flush=True,
                 )
                 effective_gpu_layers = 0

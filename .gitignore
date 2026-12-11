@@ -2,7 +2,10 @@
 .venv/
 .ruff_cache/
 .pytest_cache/
+models/
+dist/
 VulkanLayer/build/
 VulkanLayer/build-*/
 Server/__pycache__/
 Server/report.txt
+scripts/__pycache__/

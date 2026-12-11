@@ -4,8 +4,10 @@ import os
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 from typing import Any
 
+from cuda_runtime import ensure_cuda_runtime_loaded, get_default_models_dir
 from ocr_engines import (
     EasyOCREngine,
     OpenAIVLMEngine,
@@ -30,7 +32,7 @@ PORT = 8888
 SOURCE_LANG = "es"
 DEST_LANG = "en"
 OCR_ENGINE = "rapidocr"  # rapidocr | easyocr | vlm
-TRANSLATOR_ENGINE = "auto"  # auto (local ct2 -> online) | local | llamacpp | online | llm
+TRANSLATOR_ENGINE = "llamacpp"  # llamacpp | auto | local | online | llm
 OCR_DEVICE = "auto"  # auto (cuda w/ cap -> cpu) | cuda | cpu
 TRANSLATOR_DEVICE = "cpu"  # cpu (0 MiB VRAM!) | cuda
 MAX_VRAM_MB = 1024  # Hard ORT CUDA arena cap (keeps >= 6 GB free on 12 GB GPUs)
@@ -80,6 +82,7 @@ class TranslatorService:
         llama_gpu_layers: int = -1,
         llama_ctx: int = 1024,
         llama_server_bin: str | None = None,
+        models_dir: str | Path | None = None,
         reader: Any = None,
         translator: Any = None,
     ):
@@ -108,6 +111,7 @@ class TranslatorService:
         self.llama_gpu_layers = 0 if not use_gpu else llama_gpu_layers
         self.llama_ctx = llama_ctx
         self.llama_server_bin = llama_server_bin
+        self.models_dir = Path(models_dir) if models_dir else get_default_models_dir()
 
         self._reader = reader
         self._translator = translator
@@ -129,6 +133,7 @@ class TranslatorService:
                     device=self.ocr_device,
                     max_vram_mb=self.max_vram_mb,
                     cpu_threads=self.workers,
+                    models_dir=self.models_dir,
                 )
             elif self.ocr_engine_name == "easyocr":
                 self._reader = EasyOCREngine(
@@ -157,6 +162,7 @@ class TranslatorService:
                     device=self.translator_device,
                     model_id=self.local_model,
                     threads=self.workers,
+                    cache_dir=str(self.models_dir / "ct2"),
                 )
             elif self.translator_engine_name == "online":
                 self._translator = OnlineGoogleTranslator(
@@ -174,6 +180,7 @@ class TranslatorService:
                     n_ctx=self.llama_ctx,
                     n_threads=self.workers,
                     server_bin=self.llama_server_bin,
+                    models_dir=self.models_dir,
                 )
             elif self.translator_engine_name == "llm":
                 self._translator = OpenAILLMTranslator(
@@ -189,6 +196,7 @@ class TranslatorService:
                     device=self.translator_device,
                     model_id=self.local_model,
                     threads=self.workers,
+                    cache_dir=str(self.models_dir / "ct2"),
                 )
                 online_tr = OnlineGoogleTranslator(
                     source_lang="auto",
@@ -550,14 +558,28 @@ def parse_args():
     parser.add_argument("--llm-url", default=os.environ.get("IGT_LLM_URL", "http://127.0.0.1:11434/v1"))
     parser.add_argument("--llm-model", default=os.environ.get("IGT_LLM_MODEL", "qwen2.5:3b"))
     parser.add_argument("--vlm-model", default=os.environ.get("IGT_VLM_MODEL", "qwen2.5vl:3b"))
+    parser.add_argument(
+        "--models-dir",
+        default=os.environ.get("IGT_MODELS_DIR"),
+        help="Directory for prefetched OCR/GGUF/CT2 models (default: <repo>/models)",
+    )
     parser.add_argument("--report", default=REPORT_FILE_PATH)
     parser.add_argument(
-        "--preload", action="store_true", help="Preload OCR and translation models at startup"
+        "--preload",
+        action="store_true",
+        default=True,
+        help="Preload OCR and translation models at startup (default: enabled)",
+    )
+    parser.add_argument(
+        "--no-preload",
+        action="store_true",
+        help="Defer loading OCR and translation models until the first frame arrives",
     )
     return parser.parse_args()
 
 
 def main():
+    ensure_cuda_runtime_loaded()
     args = parse_args()
 
     if args.report:
@@ -590,27 +612,31 @@ def main():
         llama_gpu_layers=args.llama_gpu_layers,
         llama_ctx=args.llama_ctx,
         llama_server_bin=args.llama_server_bin,
+        models_dir=args.models_dir,
         llm_base_url=args.llm_url,
         llm_model=args.llm_model,
         vlm_model=args.vlm_model,
         report_file_path=args.report,
     )
 
-    if args.preload:
+    if args.preload and not args.no_preload:
         service.preload()
 
     server = create_server(args.host, args.port, service)
     print(
         f"Listening on {args.host}:{args.port} "
-        f"({args.source_lang} -> {args.dest_lang} | ocr={args.ocr_engine}:{ocr_dev} | "
-        f"translator={args.translator}:{tr_dev} | vram_cap={args.max_vram_mb} MiB)",
+        f"({args.source_lang} -> {args.dest_lang} | engine={service.engine_summary()} | "
+        f"models={service.models_dir} | vram_cap={args.max_vram_mb} MiB)",
         flush=True,
     )
-    server.serve_forever()
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        print("Interrupted, exiting")
+    finally:
+        if hasattr(service._translator, "close"):
+            service._translator.close()
 
 
 if __name__ == "__main__":
-    try:
-        main()
-    except KeyboardInterrupt:
-        print("Interrupted, exiting")
+    main()

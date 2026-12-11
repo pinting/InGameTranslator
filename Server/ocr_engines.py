@@ -9,17 +9,21 @@ import glob
 import json
 import os
 import urllib.request
+from pathlib import Path
 from typing import Any
 
 import cv2
 import numpy as np
+
+from cuda_runtime import ensure_cuda_runtime_loaded, get_default_models_dir
 
 # Standard detection tuple: (box_4pts, text, confidence)
 OcrItem = tuple[list[list[float]], str, float]
 
 
 def preload_cuda_libraries() -> None:
-    """Preload pip-installed NVIDIA cuDNN/cuBLAS shared libraries so ONNX Runtime CUDA EP works cleanly."""
+    """Preload pip/uv-installed NVIDIA CUDA & cuDNN shared libraries so ONNX Runtime CUDA EP works cleanly."""
+    ensure_cuda_runtime_loaded()
     try:
         import onnxruntime as ort
 
@@ -139,12 +143,14 @@ class RapidOCREngine:
         max_vram_mb: int = 1024,
         limit_side_len: int = 736,
         cpu_threads: int = 4,
+        models_dir: str | Path | None = None,
     ):
         self.source_lang = source_lang
         self.requested_device = device
         self.max_vram_mb = max(256, int(max_vram_mb))
         self.limit_side_len = limit_side_len
         self.cpu_threads = max(1, int(cpu_threads))
+        self.models_dir = Path(models_dir) if models_dir else get_default_models_dir()
         self.active_device = "cpu"
         self._engine = None
 
@@ -156,8 +162,13 @@ class RapidOCREngine:
         from rapidocr import ModelType, OCRVersion, RapidOCR
 
         rec_lang = _rapidocr_rec_lang(self.source_lang)
+        rapidocr_dir = self.models_dir / "rapidocr"
+        rapidocr_dir.mkdir(parents=True, exist_ok=True)
         params: dict[str, Any] = {
             "Global.use_cls": False,
+            "Global.model_root_dir": str(rapidocr_dir),
+            "Det.model_root_dir": str(rapidocr_dir),
+            "Rec.model_root_dir": str(rapidocr_dir),
             "Det.ocr_version": OCRVersion.PPOCRV5,
             "Det.model_type": ModelType.MOBILE,
             "Det.limit_side_len": self.limit_side_len,
