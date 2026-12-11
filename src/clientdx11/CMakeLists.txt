@@ -5,7 +5,7 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-set(IGT_CLIENT_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../client")
+set(IGT_CLIENT_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../clientvk")
 set(IGT_CORE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../core")
 
 # Dear ImGui core (shared from src/client/third_party/imgui)
