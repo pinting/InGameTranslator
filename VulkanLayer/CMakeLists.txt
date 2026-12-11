@@ -204,5 +204,14 @@ if(IGT_BUILD_TESTS AND NOT WIN32)
         )
         target_compile_definitions(test_vk_app PRIVATE VK_USE_PLATFORM_XLIB_KHR)
         target_link_libraries(test_vk_app PRIVATE igt_core "${VULKAN_LIBRARY}" "${X11_LIBRARY}")
+
+        add_executable(mini_game_demo tests/mini_game_demo.cpp)
+        target_include_directories(mini_game_demo PRIVATE
+            "${CMAKE_CURRENT_SOURCE_DIR}/include"
+            "${CMAKE_CURRENT_SOURCE_DIR}/third_party"
+            "${VULKAN_INCLUDE_DIR}"
+        )
+        target_compile_definitions(mini_game_demo PRIVATE VK_USE_PLATFORM_XLIB_KHR)
+        target_link_libraries(mini_game_demo PRIVATE igt_core "${VULKAN_LIBRARY}" "${X11_LIBRARY}")
     endif()
 endif()

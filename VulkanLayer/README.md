@@ -125,6 +125,12 @@ python3 -m unittest discover -s Server -p 'test_*.py' -v
 # End-to-end Dear ImGui + Vulkan + Khronos Validation Layers + Xvfb test
 python3 VulkanLayer/tests/run_e2e_test.py
 
+# Zero-mock Vulkan RPG mini-game integration test (real RapidOCR + real local CTranslate2 + Dear ImGui + Validation)
+python3 VulkanLayer/tests/run_minigame_integration_test.py
+
+# Or play the Vulkan mini-game interactively on your desktop with the live ImGui feed:
+ENABLE_INGAME_TRANSLATOR=1 ./VulkanLayer/build/mini_game_demo --interactive
+
 # Reproducible OCR + Translation latency/VRAM benchmark
 python3 Server/benchmark.py
 ```
