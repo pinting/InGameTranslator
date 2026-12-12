@@ -123,7 +123,7 @@ fn find_models_dir() -> Result<PathBuf> {
         .chain(std::env::current_dir().iter().map(PathBuf::as_path))
         .map(|dir| dir.join("models"))
         .find(|dir| dir.join("ocr").is_dir())
-        .ok_or_else(|| anyhow!("no models folder found next to the executable (run scripts/fetch_models.sh)"))
+        .ok_or_else(|| anyhow!("no models folder found next to the executable (run the get-models script)"))
 }
 
 fn find_ort_lib() -> PathBuf {

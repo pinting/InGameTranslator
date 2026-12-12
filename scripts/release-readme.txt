@@ -4,14 +4,17 @@ InGameTranslator
 Reads the text of a running game, translates it and draws the translation into the game.
 Two parts: the server (OCR + translation, runs on the CPU) and a small client inside the game.
 
-1. Start the server
+1. Download the models (once, needs internet)
+   Windows: server\get-models.bat          Linux: server/get-models.sh
+   Then start the server
    server/igt-server (Windows: server\igt-server.exe). Settings are in server/igt-server.ini:
    languages (es -> en and en -> es work offline), port, translation engine, OCR speed.
    The server folder is self-contained and can be moved anywhere.
-   Windows can also use an offline LLM translator (HY-MT1.5 with llama.cpp): run
-   server\get-llama.bat once (needs internet), then set translator = llama in the ini. It is slower than the default but handles context better.
-   It uses an NVIDIA GPU (CUDA 12.4, driver 551 or newer) when there is one; set llama_device
-   = cpu or cuda in the ini to choose. Without a usable GPU it runs on the CPU.
+   There is also an offline LLM translator (HY-MT1.5 with llama.cpp): run
+   server\get-llama.bat (Linux: server/get-llama.sh) once, then set translator = llama in the
+   ini. It is slower than the default but handles context better. It uses an NVIDIA GPU when
+   there is one; set llama_device = cpu or cuda in the ini to choose. Without a usable GPU it
+   runs on the CPU.
 
 2. Add the client to a game
    Windows, Direct3D 9/10/11/12 games:

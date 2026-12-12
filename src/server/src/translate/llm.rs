@@ -102,7 +102,7 @@ pub struct LlamaOptions<'a> {
 impl LlamaServer {
     pub fn start(opts: &LlamaOptions, dest: &str) -> Result<LlamaServer> {
         if !opts.model.is_file() {
-            bail!("GGUF model not found: {} (run get-llama.bat, or scripts/fetch_models.sh --llama)", opts.model.display());
+            bail!("GGUF model not found: {} (run the get-llama script)", opts.model.display());
         }
         let port = TcpListener::bind("127.0.0.1:0")?.local_addr()?.port();
         let bin_dir: PathBuf = opts.binary.parent().map(Path::to_path_buf).unwrap_or_default();

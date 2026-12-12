@@ -42,7 +42,7 @@ server-win: $(DEPS)/onnxruntime-windows/.ok $(DEPS)/vendor/.ok $(DEPS)/rust-wind
 	cp $(DEPS)/onnxruntime-windows/*.dll src/server/igt-server.ini build/server-win-x64/release/
 
 models:
-	scripts/fetch_models.sh
+	scripts/get-models.sh
 
 # Bundled with the Windows release: DXVK (Direct3D 8-11 on Vulkan, so the Vulkan layer serves
 # those games too).
@@ -66,9 +66,8 @@ $(DEPS)/rust-windows-x64.msi:
 #   directx/   d3d9/d3d10/d3d11/d3d12.dll   copy the one the game uses next to its .exe
 #   vulkan/    vulkan-1.dll + igt_layer.*   copy all three next to a Vulkan game's .exe
 #   dxvk/      DXVK + the vulkan/ files     copy all next to a Direct3D 8-11 game's .exe
-#   server/    igt-server + igt-server.ini + ONNX Runtime + models/ (OCR mobile + server, es<->en)
-#              (Windows also: get-llama.bat, which downloads llama.cpp and its GGUF model)
-dist: all models $(DEPS)/dxvk/.ok
+#   server/    igt-server + igt-server.ini + ONNX Runtime + get-models / get-llama download scripts
+dist: all $(DEPS)/dxvk/.ok
 	rm -rf dist && mkdir -p dist
 	set -e; for arch in x64 x86; do \
 	  b=build/win-$$arch/src/client; d=dist/InGameTranslator-$(VERSION)-windows/client-$$arch; \
@@ -78,22 +77,21 @@ dist: all models $(DEPS)/dxvk/.ok
 	  cp $$b/{vulkan-1.dll,igt_layer.dll,igt_layer.json} $(DEPS)/dxvk/$${arch/x86/x32}/*.dll src/client/igt_overlay.ini $$d/dxvk/; \
 	  cp $(DEPS)/dxvk/LICENSE $$d/dxvk/LICENSE.dxvk; \
 	done
-	$(call package_server,windows,build/server-win-x64/release,igt-server.exe *.dll igt-server.ini)
-	cp scripts/get-llama.bat dist/InGameTranslator-$(VERSION)-windows/server/
+	$(call package_server,windows,build/server-win-x64/release,igt-server.exe *.dll igt-server.ini,bat)
 	d=dist/InGameTranslator-$(VERSION)-linux/client; mkdir -p $$d && \
 	  cp build/linux/src/client/libigt_layer.so src/client/scripts/*.sh src/client/igt_overlay.ini $$d/ && \
 	  sed 's|"library_path": "[^"]*"|"library_path": "./libigt_layer.so"|' \
 	    build/linux/src/client/igt_layer.json > $$d/igt_layer.json
-	$(call package_server,linux,build/server-linux/release,igt-server *.so igt-server.ini)
+	$(call package_server,linux,build/server-linux/release,igt-server *.so igt-server.ini,sh)
 	for p in linux windows; do cp LICENSE scripts/release-readme.txt dist/InGameTranslator-$(VERSION)-$$p/ && \
 	  mv dist/InGameTranslator-$(VERSION)-$$p/release-readme.txt dist/InGameTranslator-$(VERSION)-$$p/README.txt; done
 	cd dist && tar -czf InGameTranslator-$(VERSION)-linux.tar.gz InGameTranslator-$(VERSION)-linux && \
 	  python3 -I -m zipfile -c InGameTranslator-$(VERSION)-windows.zip InGameTranslator-$(VERSION)-windows
 
-# $(call package_server,<platform>,<build dir>,<files>)
+# $(call package_server,<platform>,<build dir>,<files>,<download script type>)
 define package_server
-	d=dist/InGameTranslator-$(VERSION)-$(1)/server; mkdir -p $$d/models && \
-	  (cd $(2) && cp $(3) $(CURDIR)/$$d/) && cp -r models/ocr models/opus-mt $$d/models/
+	d=dist/InGameTranslator-$(VERSION)-$(1)/server; mkdir -p $$d && \
+	  (cd $(2) && cp $(3) $(CURDIR)/$$d/) && cp scripts/get-{models,llama}.$(4) $$d/
 endef
 
 # ------------------------------------------------------------------------------------ tests

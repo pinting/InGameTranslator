@@ -61,12 +61,15 @@ OCR uses the small, fast PP-OCRv5 mobile models; lines they read with low confid
 by the larger server recognizer (`fallback_below`), and `det_model = server` swaps in the larger
 detector for text the small one misses.
 
-Offline translation needs the `models/opus-mt/<src>-<dst>` pair (`scripts/fetch_models.sh
+Offline translation needs the `models/opus-mt/<src>-<dst>` pair (`scripts/get-models.sh
 --pairs fr-en`); without it the server falls back to Google Translate. Other engines:
-`--translator online | llm | llama`. For `llama` on Windows, run the release's
-`server/get-llama.bat` once: it downloads `llama-server` (CUDA 12.4 build if an NVIDIA driver is
-installed, else CPU; or pass `cuda` / `cpu`) and the HY-MT1.5 GGUF model. `llama_device` in
-`igt-server.ini` selects `auto`, `cpu` or `cuda`, falling back to the CPU without a usable GPU.
+`--translator online | llm | llama`.
+
+Releases ship no models. Run `server/get-models.sh` (Windows: `get-models.bat`) once, and for
+`llama` also `get-llama.sh` / `get-llama.bat`: it downloads `llama-server` (CUDA build if an NVIDIA
+driver is installed, else CPU; or pass `cuda` / `cpu`) and the HY-MT1.5 GGUF model.
+`llama_device` in `igt-server.ini` selects `auto`, `cpu` or `cuda`, falling back to the CPU
+without a usable GPU.
 
 ### Client
 

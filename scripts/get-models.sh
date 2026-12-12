@@ -1,15 +1,17 @@
 #!/usr/bin/env bash
-# Downloads the server models into a models/ folder (default: <repo>/models), the layout the server
-# expects next to its executable:
+# Downloads the server models into a models/ folder next to the server executable (in the source
+# tree: <repo>/models):
 #
 #   models/ocr/       PP-OCRv5 detection + recognition, mobile + server sizes (ONNX, from RapidOCR)
 #   models/opus-mt/   Helsinki-NLP opus-mt translation models (ONNX, quantized, from Xenova)
 #   models/gguf/      optional GGUF model for --translator llama
 #
-# Usage: fetch_models.sh [--dir DIR] [--pairs es-en,en-es] [--llama]
+# Usage: get-models.sh [--dir DIR] [--pairs es-en,en-es] [--llama]
 set -euo pipefail
 
-DIR="$(cd "$(dirname "$0")/.." && pwd)/models"
+HERE="$(cd "$(dirname "$0")" && pwd)"
+[[ -f "$HERE/../CMakeLists.txt" ]] && HERE="$HERE/.."
+DIR="$HERE/models"
 PAIRS=es-en,en-es
 LLAMA=0
 while [[ $# -gt 0 ]]; do
@@ -35,7 +37,7 @@ fetch() {
 }
 
 echo "OCR (PP-OCRv5) -> $DIR/ocr"
-RAPIDOCR=https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.10.0/onnx/PP-OCRv5
+RAPIDOCR=${OCR_URL:-https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.10.0/onnx/PP-OCRv5}
 fetch "$RAPIDOCR/det/ch_PP-OCRv5_det_mobile.onnx" "$DIR/ocr/ch_PP-OCRv5_det_mobile.onnx" \
     4d97c44a20d30a81aad087d6a396b08f786c4635742afc391f6621f5c6ae78ae
 fetch "$RAPIDOCR/rec/latin_PP-OCRv5_rec_mobile.onnx" "$DIR/ocr/latin_PP-OCRv5_rec_mobile.onnx" \
@@ -50,7 +52,7 @@ fetch "$RAPIDOCR/det/ch_PP-OCRv5_det_server.onnx" "$DIR/ocr/ch_PP-OCRv5_det_serv
 
 for pair in ${PAIRS//,/ }; do
     echo "Translation (opus-mt-$pair) -> $DIR/opus-mt/$pair"
-    HF="https://huggingface.co/Xenova/opus-mt-$pair/resolve/main"
+    HF="${HF_URL:-https://huggingface.co/Xenova}/opus-mt-$pair/resolve/main"
     fetch "$HF/onnx/encoder_model_quantized.onnx" "$DIR/opus-mt/$pair/encoder.onnx"
     fetch "$HF/onnx/decoder_model_quantized.onnx" "$DIR/opus-mt/$pair/decoder.onnx"
     fetch "$HF/onnx/decoder_with_past_model_quantized.onnx" "$DIR/opus-mt/$pair/decoder_with_past.onnx"
