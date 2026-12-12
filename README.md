@@ -23,7 +23,7 @@ src/client    the in-game client
   proxies/      drop-in DLLs (d3d.cpp -> d3d9/10/11/12.dll, vulkan.cpp -> vulkan-1.dll)
   manifests/    Vulkan layer manifests
 src/server    OCR + translation server (Rust)
-scripts       model / runtime downloads, Windows VM helper
+scripts       model / llama.cpp downloaders, runtime downloads, Windows VM helper
 ```
 
 ## Build
@@ -32,7 +32,7 @@ scripts       model / runtime downloads, Windows VM helper
 make            # Linux x64 + Windows x86/x64 clients, Linux + Windows x64 servers
 make linux      # or only one platform
 make windows
-make models     # download the OCR + translation models into models/
+make models     # download the default (English + Spanish) models into models/
 make dist       # release folders + archives in dist/
 make test       # unit tests, Vulkan e2e under Xvfb, Direct3D matrix (native + DXVK) on the VM
 ```
@@ -46,10 +46,17 @@ tests it needs a Vulkan driver; the test VM uses Mesa's lavapipe (CPU) with the 
 
 ## Use
 
+### Quick start
+
+1. Download the models (once, needs internet): `server/get-models.sh`, on Windows
+   `server\get-models.bat`.
+2. Set `source_lang` and `dest_lang` in `server/igt-server.ini` and start `igt-server`.
+3. Add the client to the game (see [Client](#client)) and play.
+
 ### Server
 
-Copy the `server/` folder of a release anywhere and start it; everything it needs (ONNX Runtime,
-models) sits next to the executable. It runs on the CPU.
+The `server/` folder of a release holds the server, its settings, ONNX Runtime and the download
+scripts; copy it anywhere. Releases ship no models.
 
 ```sh
 ./igt-server --source-lang es --dest-lang en          # Windows: igt-server.exe ...
@@ -58,19 +65,47 @@ models) sits next to the executable. It runs on the CPU.
 
 Settings live in `igt-server.ini` next to the executable (command-line options override it).
 OCR uses the small, fast PP-OCRv5 mobile models; lines they read with low confidence are re-read
-by the larger server recognizer (`fallback_below`), and `det_model = server` swaps in the larger
-detector for text the small one misses.
+by the larger server recognizer (`fallback_below`, Latin and CJK scripts only), and
+`det_model = server` swaps in the larger detector for text the small one misses.
 
-Offline translation needs the `models/opus-mt/<src>-<dst>` pair (`scripts/get-models.sh
---pairs fr-en`); without it the server falls back to Google Translate. Other engines:
-`--translator online | llm | llama`.
+### Models and languages
 
-Releases ship no models. Run `server/get-models.sh` (Windows: `get-models.bat`) once (it asks for
-each language; only English and Spanish default to yes), and for
-`llama` also `get-llama.sh` / `get-llama.bat`: it downloads `llama-server` (CUDA build if an NVIDIA
-driver is installed, else CPU; or pass `cuda` / `cpu`) and the HY-MT1.5 GGUF model.
-`llama_device` in `igt-server.ini` selects `auto`, `cpu` or `cuda`, falling back to the CPU
-without a usable GPU.
+`get-models` asks for each language; only English and Spanish default to yes. For every chosen
+language it downloads the recognizer of its script and the offline translation to and from
+English where opus-mt has one.
+
+| Languages | Offline translation |
+|---|---|
+| Spanish, French, German, Italian, Dutch, Swedish, Danish, Finnish, Czech, Hungarian, Indonesian, Vietnamese, Afrikaans, Russian, Ukrainian, Chinese, Hindi, Arabic | to and from English |
+| Polish, Turkish, Estonian, Japanese, Korean, Thai | into English only |
+| Romanian | from English only |
+| Portuguese, Norwegian, Bulgarian, Greek, Tamil, Telugu | none (read offline, translated online) |
+
+To skip the questions:
+
+```sh
+./get-models.sh --defaults                  # Windows: get-models.bat /defaults
+./get-models.sh --pairs fr-en,en-fr         # Windows: get-models.bat fr-en en-fr
+```
+
+Without the `<src>-<dst>` pair in `models/opus-mt/`, the server falls back to Google Translate.
+
+### LLM translator (optional)
+
+Slower than opus-mt, but handles context better. Run `get-llama.sh` (Windows: `get-llama.bat`)
+once, then set in `igt-server.ini`:
+
+```ini
+translator = llama
+llama_device = auto     ; auto | cpu | cuda
+```
+
+The script downloads llama.cpp and the HY-MT1.5 model (1.1 GB). It takes the CUDA build if an
+NVIDIA driver is installed, else the CPU build; pass `cuda` or `cpu` to choose. Without a usable
+GPU the server runs llama.cpp on the CPU. On Windows the CUDA build needs driver 551 or newer.
+
+Other engines: `translator = online` (Google Translate) or `llm` (any OpenAI-compatible API,
+`llm_url` / `llm_model`).
 
 ### Client
 
@@ -91,24 +126,35 @@ The log goes to `ingame_translator.log` next to the DLL on Windows.
 
 ### Controls
 
-By default, new on-screen text is automatically detected and shown with its translation in a compact feed window (skipping static frames).
+New on-screen text is detected automatically (static frames are skipped) and shown with its
+translation in a panel docked to the screen edge. There is one hotkey:
 
-- `M` — move the window to the next screen corner; after the fourth corner, switch the UI mode
-  (`Feed` → `Feed+Overlay` → `Overlay`)
+- `M`: move the panel to the next corner (bottom right, bottom left, top left, top right); after
+  the fourth, switch the mode (`Feed` → `Feed+Overlay` → `Overlay`)
 
-On Wayland, where global hotkeys don't reach games, bind `client/igt-ctl.sh <command>`
-(`mode`, `pause`, `auto`, `force_scan`, `clear`) to compositor shortcuts instead.
+`client/igt-ctl.sh <command>` (Linux) sends `mode`, `pause`, `auto`, `force_scan` or `clear` to a
+running game. On Wayland, where global hotkeys don't reach games, bind it to compositor shortcuts.
 
 ### Appearance
 
-`igt_overlay.ini`, next to the client library, sets the panel size (`window_w`, `window_h`) and
-its colour, from which all other colours are derived:
+`igt_overlay.ini`, next to the client library, sets the panel's size and colour. All other colours
+of the overlay are derived from that one, and each game can have its own:
 
 ```ini
-color = #4775AD
+window_w = 460
+window_h = 480
+color = #4775AD             # default
+
 [colors]
-FalloutNV.exe = #B8792E
+FalloutNV.exe = #B8792E     # by executable name, case-insensitive
 ```
+
+The overlay font covers Latin, Greek and Cyrillic. For a Japanese, Chinese or Korean target
+language also set `font_glyphs = japanese`, `chinese` or `korean` (and `font_path` if the system
+font lacks those characters). Arabic and Indic scripts are not rendered properly yet.
+
+The per-user `config.ini` (`~/.config/ingame-translator/`, on Windows
+`%APPDATA%\InGameTranslator\`) and `INGAME_TRANSLATOR_*` variables override this file.
 
 ## Contribution
 
