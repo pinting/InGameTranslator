@@ -65,7 +65,8 @@ Offline translation needs the `models/opus-mt/<src>-<dst>` pair (`scripts/get-mo
 --pairs fr-en`); without it the server falls back to Google Translate. Other engines:
 `--translator online | llm | llama`.
 
-Releases ship no models. Run `server/get-models.sh` (Windows: `get-models.bat`) once, and for
+Releases ship no models. Run `server/get-models.sh` (Windows: `get-models.bat`) once (it asks for
+each language; only English and Spanish default to yes), and for
 `llama` also `get-llama.sh` / `get-llama.bat`: it downloads `llama-server` (CUDA build if an NVIDIA
 driver is installed, else CPU; or pass `cuda` / `cpu`) and the HY-MT1.5 GGUF model.
 `llama_device` in `igt-server.ini` selects `auto`, `cpu` or `cuda`, falling back to the CPU

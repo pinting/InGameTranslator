@@ -63,12 +63,21 @@ pub fn rec_model_for(lang: &str) -> &'static str {
         "lv", "lt", "tr", "id", "ms", "vi", "ca", "eu", "gl", "ga", "cy", "is", "mt", "sq", "af", "sw", "tl", "la",
     ];
     let base = lang.split(['-', '_']).next().unwrap_or("").to_ascii_lowercase();
-    if base == "en" {
-        "en_PP-OCRv5_rec_mobile.onnx"
-    } else if LATIN.contains(&base.as_str()) {
-        "latin_PP-OCRv5_rec_mobile.onnx"
-    } else {
-        "ch_PP-OCRv5_rec_mobile.onnx" // Chinese/Japanese and fallback
+    if LATIN.contains(&base.as_str()) {
+        return "latin_PP-OCRv5_rec_mobile.onnx";
+    }
+    match base.as_str() {
+        "en" => "en_PP-OCRv5_rec_mobile.onnx",
+        "ru" | "uk" | "be" => "eslav_PP-OCRv5_rec_mobile.onnx",
+        "bg" | "sr" | "mk" | "kk" | "mn" => "cyrillic_PP-OCRv5_rec_mobile.onnx",
+        "ar" | "fa" | "ur" => "arabic_PP-OCRv5_rec_mobile.onnx",
+        "hi" | "mr" | "ne" => "devanagari_PP-OCRv5_rec_mobile.onnx",
+        "el" => "el_PP-OCRv5_rec_mobile.onnx",
+        "ko" => "korean_PP-OCRv5_rec_mobile.onnx",
+        "ta" => "ta_PP-OCRv5_rec_mobile.onnx",
+        "te" => "te_PP-OCRv5_rec_mobile.onnx",
+        "th" => "th_PP-OCRv5_rec_mobile.onnx",
+        _ => "ch_PP-OCRv5_rec_mobile.onnx", // Chinese/Japanese and fallback
     }
 }
 
@@ -98,7 +107,9 @@ pub fn load_session(path: &Path, threads: usize) -> Result<Session> {
 impl Ocr {
     pub fn load(dir: &Path, lang: &str, opts: &OcrOptions) -> Result<Ocr> {
         let det_name = if opts.det_server && dir.join(DET_SERVER).exists() { DET_SERVER } else { DET_MOBILE };
-        let fallback = if opts.fallback_below > 0.0 && dir.join(REC_SERVER).exists() {
+        let rec_name = rec_model_for(lang);
+        let cjk_or_latin = ["ch_", "en_", "latin_"].iter().any(|p| rec_name.starts_with(p));
+        let fallback = if cjk_or_latin && opts.fallback_below > 0.0 && dir.join(REC_SERVER).exists() {
             Some((Recognizer::load(&dir.join(REC_SERVER), opts.threads)?, opts.fallback_below))
         } else {
             None

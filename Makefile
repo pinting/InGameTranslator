@@ -42,7 +42,7 @@ server-win: $(DEPS)/onnxruntime-windows/.ok $(DEPS)/vendor/.ok $(DEPS)/rust-wind
 	cp $(DEPS)/onnxruntime-windows/*.dll src/server/igt-server.ini build/server-win-x64/release/
 
 models:
-	scripts/get-models.sh
+	scripts/get-models.sh --defaults
 
 # Bundled with the Windows release: DXVK (Direct3D 8-11 on Vulkan, so the Vulkan layer serves
 # those games too).

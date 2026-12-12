@@ -6,7 +6,8 @@ Two parts: the server (OCR + translation, runs on the CPU) and a small client in
 
 1. Download the models (once, needs internet)
    Windows: server\get-models.bat          Linux: server/get-models.sh
-   Then start the server
+   It asks for each language; just press Enter to take English and Spanish only.
+   Then set source_lang / dest_lang in server/igt-server.ini and start the server
    server/igt-server (Windows: server\igt-server.exe). Settings are in server/igt-server.ini:
    languages (es -> en and en -> es work offline), port, translation engine, OCR speed.
    The server folder is self-contained and can be moved anywhere.
