@@ -15,8 +15,6 @@ DEPS    := build/deps
 CARGO   := cargo build --release --locked --manifest-path src/server/Cargo.toml
 VERSION := $(shell sed -n 's/^version = "\(.*\)"/\1/p' src/server/Cargo.toml)
 DXVK    := 3.2.1
-LLAMA   := b13171
-CUDA    := cuda-12.4
 GITHUB  := https://github.com
 
 .PHONY: all linux windows client-linux client-win-x86 client-win-x64 server-linux server-win models dist test clean
@@ -44,20 +42,14 @@ server-win: $(DEPS)/onnxruntime-windows/.ok $(DEPS)/vendor/.ok $(DEPS)/rust-wind
 	cp $(DEPS)/onnxruntime-windows/*.dll src/server/igt-server.ini build/server-win-x64/release/
 
 models:
-	scripts/fetch_models.sh --llama
+	scripts/fetch_models.sh
 
 # Bundled with the Windows release: DXVK (Direct3D 8-11 on Vulkan, so the Vulkan layer serves
-# those games too) and llama.cpp's server for the optional LLM translator.
+# those games too).
 $(DEPS)/dxvk/.ok:
 	mkdir -p $(@D) && curl -fsSL $(GITHUB)/doitsujin/dxvk/releases/download/v$(DXVK)/dxvk-$(DXVK).tar.gz \
 	  | tar -xz -C $(@D) --strip-components=1
 	curl -fsSL -o $(@D)/LICENSE https://raw.githubusercontent.com/doitsujin/dxvk/v$(DXVK)/LICENSE && touch $@
-
-$(DEPS)/llama-cuda/.ok:
-	mkdir -p $(@D) && cd $(@D) && for z in llama-$(LLAMA)-bin-win-$(CUDA)-x64.zip cudart-llama-bin-win-$(CUDA)-x64.zip; do \
-	  curl -fsSL -o llama.zip $(GITHUB)/ggml-org/llama.cpp/releases/download/$(LLAMA)/$$z && \
-	  python3 -I -m zipfile -e llama.zip . && rm llama.zip || exit 1; done
-	curl -fsSL -o $(@D)/LICENSE https://raw.githubusercontent.com/ggml-org/llama.cpp/$(LLAMA)/LICENSE && touch $@
 
 $(DEPS)/onnxruntime-%/.ok:
 	scripts/fetch_onnxruntime.sh $* $(@D) && touch $@
@@ -75,8 +67,8 @@ $(DEPS)/rust-windows-x64.msi:
 #   vulkan/    vulkan-1.dll + igt_layer.*   copy all three next to a Vulkan game's .exe
 #   dxvk/      DXVK + the vulkan/ files     copy all next to a Direct3D 8-11 game's .exe
 #   server/    igt-server + igt-server.ini + ONNX Runtime + models/ (OCR mobile + server, es<->en)
-#              (Windows also: llama/ llama-server + models/gguf for the LLM translator)
-dist: all models $(DEPS)/dxvk/.ok $(DEPS)/llama-cuda/.ok
+#              (Windows also: get-llama.bat, which downloads llama.cpp and its GGUF model)
+dist: all models $(DEPS)/dxvk/.ok
 	rm -rf dist && mkdir -p dist
 	set -e; for arch in x64 x86; do \
 	  b=build/win-$$arch/src/client; d=dist/InGameTranslator-$(VERSION)-windows/client-$$arch; \
@@ -87,9 +79,7 @@ dist: all models $(DEPS)/dxvk/.ok $(DEPS)/llama-cuda/.ok
 	  cp $(DEPS)/dxvk/LICENSE $$d/dxvk/LICENSE.dxvk; \
 	done
 	$(call package_server,windows,build/server-win-x64/release,igt-server.exe *.dll igt-server.ini)
-	d=dist/InGameTranslator-$(VERSION)-windows/server; mkdir -p $$d/llama && \
-	  (cd $(DEPS)/llama-cuda && cp llama-server.exe llama-server-impl.dll llama.dll llama-common.dll \
-	    mtmd.dll ggml*.dll libomp*.dll cu*.dll LICENSE* $(CURDIR)/$$d/llama/) && cp -r models/gguf $$d/models/
+	cp scripts/get-llama.bat dist/InGameTranslator-$(VERSION)-windows/server/
 	d=dist/InGameTranslator-$(VERSION)-linux/client; mkdir -p $$d && \
 	  cp build/linux/src/client/libigt_layer.so src/client/scripts/*.sh src/client/igt_overlay.ini $$d/ && \
 	  sed 's|"library_path": "[^"]*"|"library_path": "./libigt_layer.so"|' \

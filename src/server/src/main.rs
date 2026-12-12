@@ -173,7 +173,7 @@ fn create_translator(args: &Args, models: &Path, threads: usize) -> Result<Box<d
             };
             // A missing or unusable GPU must never keep the translator from starting.
             Box::new(match LlamaServer::start(&opts, dst) {
-                Err(e) if !matches!(opts.device, LlamaDevice::Cpu) => {
+                Err(e) if !matches!(opts.device, LlamaDevice::Cpu) && e.to_string().starts_with("llama-server ") => {
                     eprintln!("llama-server failed on the GPU ({e:#}); using the CPU");
                     opts.device = LlamaDevice::Cpu;
                     LlamaServer::start(&opts, dst)?

@@ -8,8 +8,8 @@ Two parts: the server (OCR + translation, runs on the CPU) and a small client in
    server/igt-server (Windows: server\igt-server.exe). Settings are in server/igt-server.ini:
    languages (es -> en and en -> es work offline), port, translation engine, OCR speed.
    The server folder is self-contained and can be moved anywhere.
-   Windows also includes an offline LLM translator (HY-MT1.5 with llama.cpp): set
-   translator = llama in the ini. It is slower than the default but handles context better.
+   Windows can also use an offline LLM translator (HY-MT1.5 with llama.cpp): run
+   server\get-llama.bat once (needs internet), then set translator = llama in the ini. It is slower than the default but handles context better.
    It uses an NVIDIA GPU (CUDA 12.4, driver 551 or newer) when there is one; set llama_device
    = cpu or cuda in the ini to choose. Without a usable GPU it runs on the CPU.
 
