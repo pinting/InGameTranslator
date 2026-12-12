@@ -2,7 +2,7 @@
 # Downloads the server models into a models/ folder (default: <repo>/models), the layout the server
 # expects next to its executable:
 #
-#   models/ocr/       PP-OCRv5 mobile detection + recognition (ONNX, from RapidOCR)
+#   models/ocr/       PP-OCRv5 detection + recognition, mobile + server sizes (ONNX, from RapidOCR)
 #   models/opus-mt/   Helsinki-NLP opus-mt translation models (ONNX, quantized, from Xenova)
 #   models/gguf/      optional GGUF model for --translator llama
 #
@@ -42,6 +42,11 @@ fetch "$RAPIDOCR/rec/latin_PP-OCRv5_rec_mobile.onnx" "$DIR/ocr/latin_PP-OCRv5_re
     b20bd37c168a570f583afbc8cd7925603890efbcdc000a59e22c269d160b5f5a
 fetch "$RAPIDOCR/rec/en_PP-OCRv5_rec_mobile.onnx" "$DIR/ocr/en_PP-OCRv5_rec_mobile.onnx" \
     c3461add59bb4323ecba96a492ab75e06dda42467c9e3d0c18db5d1d21924be8
+# Larger server models: fallback recognizer for unsure lines, optional detector
+fetch "$RAPIDOCR/rec/ch_PP-OCRv5_rec_server.onnx" "$DIR/ocr/ch_PP-OCRv5_rec_server.onnx" \
+    e09385400eaaaef34ceff54aeb7c4f0f1fe014c27fa8b9905d4709b65746562a
+fetch "$RAPIDOCR/det/ch_PP-OCRv5_det_server.onnx" "$DIR/ocr/ch_PP-OCRv5_det_server.onnx" \
+    0f8846b1d4bba223a2a2f9d9b44022fbc22cc019051a602b41a7fda9667e4cad
 
 for pair in ${PAIRS//,/ }; do
     echo "Translation (opus-mt-$pair) -> $DIR/opus-mt/$pair"

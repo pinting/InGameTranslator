@@ -56,7 +56,7 @@ $(DEPS)/rust-windows-x64.msi:
 # dist/InGameTranslator-<version>-<platform>/
 #   directx/   d3d9/d3d10/d3d11/d3d12.dll   copy the one the game uses next to its .exe
 #   vulkan/    vulkan-1.dll + igt_layer.*   copy all three next to a Vulkan/DXVK game's .exe
-#   server/    igt-server + igt-server.ini + ONNX Runtime + models/ (OCR, es<->en)
+#   server/    igt-server + igt-server.ini + ONNX Runtime + models/ (OCR mobile + server, es<->en)
 dist: all models
 	rm -rf dist && mkdir -p dist
 	set -e; for arch in x64 x86; do \

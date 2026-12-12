@@ -37,9 +37,24 @@ const REC_BATCH: usize = 6;
 pub struct Ocr {
     det_max_side: usize,
     det: Mutex<Session>,
-    rec: Mutex<Session>,
-    charset: Vec<String>,
+    rec: Recognizer,
+    /// Larger recognizer that re-reads lines the small one is unsure about.
+    fallback: Option<(Recognizer, f32)>,
 }
+
+/// Which models to use; the larger ones are optional downloads.
+pub struct OcrOptions {
+    pub threads: usize,
+    pub det_max_side: usize,
+    /// Use the server-size detector (slower, finds harder text).
+    pub det_server: bool,
+    /// Re-read lines below this confidence with the server-size recognizer, if installed.
+    pub fallback_below: f32,
+}
+
+const DET_MOBILE: &str = "ch_PP-OCRv5_det_mobile.onnx";
+const DET_SERVER: &str = "ch_PP-OCRv5_det_server.onnx";
+const REC_SERVER: &str = "ch_PP-OCRv5_rec_server.onnx";
 
 /// Recognition model for a source language (PP-OCRv5 ships per-script models).
 pub fn rec_model_for(lang: &str) -> &'static str {
@@ -81,18 +96,24 @@ pub fn load_session(path: &Path, threads: usize) -> Result<Session> {
 }
 
 impl Ocr {
-    pub fn load(dir: &Path, lang: &str, threads: usize, det_max_side: usize) -> Result<Ocr> {
-        let det = load_session(&dir.join("ch_PP-OCRv5_det_mobile.onnx"), threads)?;
-        let rec = load_session(&dir.join(rec_model_for(lang)), threads)?;
-        // The character dictionary is embedded in the recognition model's metadata.
-        let chars = rec
-            .metadata()?
-            .custom("character")
-            .ok_or_else(|| anyhow!("recognition model lacks the 'character' metadata"))?;
-        let mut charset = vec![String::new()]; // CTC blank
-        charset.extend(chars.lines().map(str::to_owned));
-        charset.push(" ".into());
-        Ok(Ocr { det_max_side: det_max_side.max(320), det: Mutex::new(det), rec: Mutex::new(rec), charset })
+    pub fn load(dir: &Path, lang: &str, opts: &OcrOptions) -> Result<Ocr> {
+        let det_name = if opts.det_server && dir.join(DET_SERVER).exists() { DET_SERVER } else { DET_MOBILE };
+        let fallback = if opts.fallback_below > 0.0 && dir.join(REC_SERVER).exists() {
+            Some((Recognizer::load(&dir.join(REC_SERVER), opts.threads)?, opts.fallback_below))
+        } else {
+            None
+        };
+        println!(
+            "OCR models: {det_name}, {}{}",
+            rec_model_for(lang),
+            if fallback.is_some() { format!(" (fallback {REC_SERVER})") } else { String::new() }
+        );
+        Ok(Ocr {
+            det_max_side: opts.det_max_side.max(320),
+            det: Mutex::new(load_session(&dir.join(det_name), opts.threads)?),
+            rec: Recognizer::load(&dir.join(rec_model_for(lang)), opts.threads)?,
+            fallback,
+        })
     }
 
     /// Detects and recognizes all text lines, sorted top-to-bottom, left-to-right.
@@ -108,7 +129,18 @@ impl Ocr {
             }
         }
         let crops: Vec<Image> = boxes.iter().map(|&(x0, y0, x1, y1)| img.crop(x0, y0, x1, y1)).collect();
-        let texts = self.recognize(&crops)?;
+        let mut texts = self.rec.recognize(&crops)?;
+        if let Some((fallback, below)) = &self.fallback {
+            let unsure: Vec<usize> = (0..texts.len()).filter(|&i| texts[i].1 < *below).collect();
+            if !unsure.is_empty() {
+                let retry: Vec<Image> = unsure.iter().map(|&i| crops[i].clone()).collect();
+                for (i, better) in unsure.into_iter().zip(fallback.recognize(&retry)?) {
+                    if better.1 > texts[i].1 {
+                        texts[i] = better;
+                    }
+                }
+            }
+        }
         Ok(boxes
             .into_iter()
             .zip(texts)
@@ -179,15 +211,37 @@ impl Ocr {
         }
         Ok(boxes)
     }
+}
+
+
+/// A CTC text-line recognizer with its character dictionary.
+struct Recognizer {
+    session: Mutex<Session>,
+    charset: Vec<String>,
+}
+
+impl Recognizer {
+    fn load(path: &Path, threads: usize) -> Result<Recognizer> {
+        let session = load_session(path, threads)?;
+        // The character dictionary is embedded in the model's metadata.
+        let chars = session
+            .metadata()?
+            .custom("character")
+            .ok_or_else(|| anyhow!("{} lacks the 'character' metadata", path.display()))?;
+        let mut charset = vec![String::new()]; // CTC blank
+        charset.extend(chars.lines().map(str::to_owned));
+        charset.push(" ".into());
+        Ok(Recognizer { session: Mutex::new(session), charset })
+    }
 
     /// CTC recognition of line crops, batched by aspect ratio.
-    fn recognize(&self, crops: &[Image]) -> Result<Vec<(String, f32)>> {
+    pub fn recognize(&self, crops: &[Image]) -> Result<Vec<(String, f32)>> {
         let mut order: Vec<usize> = (0..crops.len()).collect();
         let aspect = |i: usize| crops[i].width as f32 / crops[i].height.max(1) as f32;
         order.sort_by(|&a, &b| aspect(a).total_cmp(&aspect(b)));
 
         let mut results = vec![(String::new(), 0.0f32); crops.len()];
-        let mut rec = self.rec.lock().unwrap();
+        let mut rec = self.session.lock().unwrap();
         for batch in order.chunks(REC_BATCH) {
             let max_ratio = batch.iter().map(|&i| aspect(i)).fold(REC_MIN_WIDTH as f32 / REC_HEIGHT as f32, f32::max);
             let width = (REC_HEIGHT as f32 * max_ratio) as usize;

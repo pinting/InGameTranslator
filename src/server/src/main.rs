@@ -38,6 +38,12 @@ enum Engine {
     Llama,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, ValueEnum)]
+enum DetModel {
+    Mobile,
+    Server,
+}
+
 #[derive(Parser, Debug)]
 #[command(version, about = "InGameTranslator OCR + translation server", args_override_self = true)]
 struct Args {
@@ -68,6 +74,13 @@ struct Args {
     /// Longest side the text detector works at: lower is faster, higher finds smaller text
     #[arg(long, default_value_t = 960)]
     det_max_side: usize,
+    /// Text detector: mobile (fast) or server (slower, finds harder text; needs the download)
+    #[arg(long, value_enum, default_value = "mobile")]
+    det_model: DetModel,
+    /// Re-read lines below this confidence with the larger server recognizer, when installed
+    /// (0 = never)
+    #[arg(long, default_value_t = 0.8)]
+    fallback_below: f32,
     /// Drop OCR lines below this recognition confidence
     #[arg(long, default_value_t = 0.45)]
     min_confidence: f32,
@@ -274,7 +287,13 @@ fn main() -> Result<()> {
     let ort_lib = args.ort_lib.clone().unwrap_or_else(find_ort_lib);
     ocr::init_runtime(&ort_lib)?;
 
-    let ocr = ocr::Ocr::load(&models.join("ocr"), &args.source_lang, threads, args.det_max_side)?;
+    let ocr_options = ocr::OcrOptions {
+        threads,
+        det_max_side: args.det_max_side,
+        det_server: args.det_model == DetModel::Server,
+        fallback_below: args.fallback_below,
+    };
+    let ocr = ocr::Ocr::load(&models.join("ocr"), &args.source_lang, &ocr_options)?;
     let translator = Cached::new(create_translator(&args, &models, threads)?);
     let options = Options {
         min_confidence: args.min_confidence,

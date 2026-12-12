@@ -55,6 +55,11 @@ models) sits next to the executable. It runs on the CPU.
 ./igt-server --help                                   # engines, ports, thresholds
 ```
 
+Settings live in `igt-server.ini` next to the executable (command-line options override it).
+OCR uses the small, fast PP-OCRv5 mobile models; lines they read with low confidence are re-read
+by the larger server recognizer (`fallback_below`), and `det_model = server` swaps in the larger
+detector for text the small one misses.
+
 Offline translation needs the `models/opus-mt/<src>-<dst>` pair (`scripts/fetch_models.sh
 --pairs fr-en`); without it the server falls back to Google Translate. Other engines:
 `--translator online | llm | llama`.
