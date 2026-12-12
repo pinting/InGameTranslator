@@ -4,7 +4,7 @@
 #   winvm.sh client <x86|x64>         configure + build the Windows client with MSVC
 #   winvm.sh setup                    install the Rust toolchain (once)
 #   winvm.sh server                   build the server for x64 (cargo, offline)
-#   winvm.sh run <cmd...>             run a cmd.exe command in the repo (MSVC x64 environment)
+#   winvm.sh run <cmd...>             run a cmd.exe command in the repo (MSVC env, ARCH=x86|x64)
 #   winvm.sh interactive <bat> [secs] run a batch file from the repo on the VM's desktop session
 #   winvm.sh tunnel <port>            expose a local port to the VM (reverse SSH tunnel)
 #
@@ -60,7 +60,7 @@ server)
     msvc x64 "set \"PATH=%ProgramFiles%\\Rust stable MSVC 1.100\\bin;%PATH%\" && cd src\\server && cargo build --release --offline --locked --target-dir $REPO\\build\\server-win-x64 --config \"source.crates-io.replace-with='vendored'\" --config \"source.vendored.directory='$vendor'\" \
         && cd $REPO && @for /d %e in (\"%ProgramFiles(x86)%\\Microsoft Visual Studio\\*\") do @for /d %i in (\"%e\\*\") do @for /d %v in (\"%i\\VC\\Redist\\MSVC\\14.*\") do @for /d %d in (\"%v\\x64\\Microsoft.VC*.CRT\") do @for %f in (msvcp140 msvcp140_1 vcruntime140 vcruntime140_1) do @copy /y \"%d\\%f.dll\" build\\server-win-x64\\release\\ >nul" ;;
 run)
-    shift; msvc x64 "$*" ;;
+    shift; msvc "${ARCH:-x64}" "$*" ;;
 tunnel)
     # Lets the VM reach a port on this machine (e.g. a test server) as its own 127.0.0.1:<port>.
     port="${2:?usage: winvm.sh tunnel <port>}"

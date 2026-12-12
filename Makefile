@@ -4,7 +4,7 @@
 #   make linux      Linux client (Vulkan layer) + server
 #   make windows    Windows clients (x86, x64) + server, built on the VM (scripts/winvm.sh)
 #   make dist       release folders + archives in dist/
-#   make test       unit tests, Vulkan e2e (Xvfb), Direct3D matrix (VM)
+#   make test       unit tests, Vulkan e2e (Xvfb), Direct3D matrix native + DXVK (VM)
 #   make clean      remove build/ and dist/ (downloaded models stay)
 #
 # Windows builds run on a VM over SSH that sees this repository as Z:\ (settings in .env).
@@ -14,6 +14,9 @@ WINVM   := scripts/winvm.sh
 DEPS    := build/deps
 CARGO   := cargo build --release --locked --manifest-path src/server/Cargo.toml
 VERSION := $(shell sed -n 's/^version = "\(.*\)"/\1/p' src/server/Cargo.toml)
+DXVK    := 3.2.1
+LLAMA   := b13171
+GITHUB  := https://github.com
 
 .PHONY: all linux windows client-linux client-win-x86 client-win-x64 server-linux server-win models dist test clean
 
@@ -40,7 +43,20 @@ server-win: $(DEPS)/onnxruntime-windows/.ok $(DEPS)/vendor/.ok $(DEPS)/rust-wind
 	cp $(DEPS)/onnxruntime-windows/*.dll src/server/igt-server.ini build/server-win-x64/release/
 
 models:
-	scripts/fetch_models.sh
+	scripts/fetch_models.sh --llama
+
+# Bundled with the Windows release: DXVK (Direct3D 8-11 on Vulkan, so the Vulkan layer serves
+# those games too) and llama.cpp's server for the optional LLM translator.
+$(DEPS)/dxvk/.ok:
+	mkdir -p $(@D) && curl -fsSL $(GITHUB)/doitsujin/dxvk/releases/download/v$(DXVK)/dxvk-$(DXVK).tar.gz \
+	  | tar -xz -C $(@D) --strip-components=1
+	curl -fsSL -o $(@D)/LICENSE https://raw.githubusercontent.com/doitsujin/dxvk/v$(DXVK)/LICENSE && touch $@
+
+$(DEPS)/llama-windows/.ok:
+	mkdir -p $(@D) && curl -fsSL -o $(@D)/llama.zip \
+	  $(GITHUB)/ggml-org/llama.cpp/releases/download/$(LLAMA)/llama-$(LLAMA)-bin-win-cpu-x64.zip
+	curl -fsSL -o $(@D)/LICENSE https://raw.githubusercontent.com/ggml-org/llama.cpp/$(LLAMA)/LICENSE
+	cd $(@D) && python3 -I -m zipfile -e llama.zip . && rm llama.zip && touch .ok
 
 $(DEPS)/onnxruntime-%/.ok:
 	scripts/fetch_onnxruntime.sh $* $(@D) && touch $@
@@ -55,17 +71,24 @@ $(DEPS)/rust-windows-x64.msi:
 # ------------------------------------------------------------------------------------ release
 # dist/InGameTranslator-<version>-<platform>/      README.txt, LICENSE and:
 #   directx/   d3d9/d3d10/d3d11/d3d12.dll   copy the one the game uses next to its .exe
-#   vulkan/    vulkan-1.dll + igt_layer.*   copy all three next to a Vulkan/DXVK game's .exe
+#   vulkan/    vulkan-1.dll + igt_layer.*   copy all three next to a Vulkan game's .exe
+#   dxvk/      DXVK + the vulkan/ files     copy all next to a Direct3D 8-11 game's .exe
 #   server/    igt-server + igt-server.ini + ONNX Runtime + models/ (OCR mobile + server, es<->en)
-dist: all models
+#              (Windows also: llama/ llama-server + models/gguf for the LLM translator)
+dist: all models $(DEPS)/dxvk/.ok $(DEPS)/llama-windows/.ok
 	rm -rf dist && mkdir -p dist
 	set -e; for arch in x64 x86; do \
-	  d=dist/InGameTranslator-$(VERSION)-windows/client-$$arch; mkdir -p $$d/directx $$d/vulkan; \
-	  cp build/win-$$arch/src/client/d3d*.dll $$d/directx/; \
-	  cp build/win-$$arch/src/client/{vulkan-1.dll,igt_layer.dll,igt_layer.json} $$d/vulkan/; \
-	  cp src/client/scripts/install_layer_win.ps1 $$d/vulkan/; \
+	  b=build/win-$$arch/src/client; d=dist/InGameTranslator-$(VERSION)-windows/client-$$arch; \
+	  mkdir -p $$d/directx $$d/vulkan $$d/dxvk; \
+	  cp $$b/d3d*.dll $$d/directx/; \
+	  cp $$b/{vulkan-1.dll,igt_layer.dll,igt_layer.json} src/client/scripts/install_layer_win.ps1 $$d/vulkan/; \
+	  cp $$b/{vulkan-1.dll,igt_layer.dll,igt_layer.json} $(DEPS)/dxvk/$${arch/x86/x32}/*.dll $$d/dxvk/; \
+	  cp $(DEPS)/dxvk/LICENSE $$d/dxvk/LICENSE.dxvk; \
 	done
 	$(call package_server,windows,build/server-win-x64/release,igt-server.exe *.dll igt-server.ini)
+	d=dist/InGameTranslator-$(VERSION)-windows/server; mkdir -p $$d/llama && \
+	  (cd $(DEPS)/llama-windows && cp llama-server.exe llama-server-impl.dll llama.dll llama-common.dll \
+	    mtmd.dll ggml*.dll libomp.dll LICENSE* $(CURDIR)/$$d/llama/) && cp -r models/gguf $$d/models/
 	d=dist/InGameTranslator-$(VERSION)-linux/client; mkdir -p $$d && \
 	  cp build/linux/src/client/libigt_layer.so src/client/scripts/*.sh $$d/ && \
 	  sed 's|"library_path": "[^"]*"|"library_path": "./libigt_layer.so"|' \
@@ -88,6 +111,7 @@ test: linux client-win-x86 client-win-x64
 	cd src/server && cargo test --release --locked --target-dir ../../build/server-linux
 	python3 src/client/tests/run_e2e_test.py
 	python3 src/client/tests/run_dx_test.py x64 x86
+	python3 src/client/tests/run_dx_test.py x64 x86 --dxvk
 
 clean:
 	rm -rf build/linux build/win-* build/server-* build/dxtest dist

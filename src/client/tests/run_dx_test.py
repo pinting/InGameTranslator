@@ -29,20 +29,33 @@ def winvm(*args, check=True):
     return subprocess.run([WINVM, *args], text=True, capture_output=True, check=check)
 
 
-def run_case(arch: str, api: int) -> bool:
+# DXVK translates these Direct3D versions to Vulkan; it needs these of its DLLs.
+DXVK_DLLS = {9: ["d3d9.dll"], 10: ["d3d10core.dll", "d3d11.dll", "dxgi.dll"], 11: ["d3d11.dll", "dxgi.dll"]}
+
+
+def run_case(arch: str, api: int, dxvk: bool = False) -> bool:
     # The VM sees the repo through the VMware shared folder: stage, run and read results in place.
-    name = f"{arch}-d3d{api}"
+    name = f"{arch}-d3d{api}" + ("-dxvk" if dxvk else "")
     stage = REPO_ROOT / "build" / "dxtest" / name
     shutil.rmtree(stage, ignore_errors=True)
     stage.mkdir(parents=True)
     build = REPO_ROOT / "build" / f"win-{arch}" / "src" / "client"
     shutil.copy(build / "test_dx_app.exe", stage)
-    shutil.copy(build / f"d3d{api}.dll", stage)
+    if dxvk:
+        # The Vulkan route: DXVK's DLLs + the drop-in vulkan-1.dll that loads our layer.
+        dxvk_dir = REPO_ROOT / "build" / "deps" / "dxvk" / ("x64" if arch == "x64" else "x32")
+        for dll in DXVK_DLLS[api]:
+            shutil.copy(dxvk_dir / dll, stage)
+        for f in ("vulkan-1.dll", "igt_layer.dll", "igt_layer.json"):
+            shutil.copy(build / f, stage)
+    else:
+        shutil.copy(build / f"d3d{api}.dll", stage)
     (stage / "run.bat").write_text("\r\n".join([
         "@echo off",
         "pushd %~dp0",
         f"set INGAME_TRANSLATOR_PORT={PORT}",
         "set INGAME_TRANSLATOR_DEBUG=1",
+        "set INGAME_TRANSLATOR_LOG_FILE=%~dp0ingame_translator.log",
         "set INGAME_TRANSLATOR_INTERVAL_MS=200",
         "set INGAME_TRANSLATOR_WIN_W=460",
         "set INGAME_TRANSLATOR_WIN_H=210",
@@ -77,14 +90,16 @@ def run_case(arch: str, api: int) -> bool:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("arch", nargs="*", default=["x64", "x86"])
-    ap.add_argument("--api", default="9,10,11,12")
+    ap.add_argument("--api", default=None, help="comma-separated Direct3D versions")
+    ap.add_argument("--dxvk", action="store_true", help="run through DXVK + the Vulkan layer (needs Vulkan on the VM)")
     args = ap.parse_args()
 
     httpd = start_mock_server(PORT)
     tunnel = subprocess.Popen([WINVM, "tunnel", str(PORT)])
     time.sleep(1.5)
     try:
-        results = [run_case(arch, int(api)) for arch in args.arch for api in args.api.split(",")]
+        apis = args.api or ("9,10,11" if args.dxvk else "9,10,11,12")
+        results = [run_case(arch, int(api), args.dxvk) for arch in args.arch for api in apis.split(",")]
     finally:
         tunnel.terminate()
         httpd.shutdown()

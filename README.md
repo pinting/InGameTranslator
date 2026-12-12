@@ -34,14 +34,15 @@ make linux      # or only one platform
 make windows
 make models     # download the OCR + translation models into models/
 make dist       # release folders + archives in dist/
-make test       # unit tests, Vulkan e2e under Xvfb, Direct3D matrix on the VM
+make test       # unit tests, Vulkan e2e under Xvfb, Direct3D matrix (native + DXVK) on the VM
 ```
 
 Linux needs CMake, Ninja, a C++17 compiler and Rust. Windows binaries are built with MSVC on a
 Windows VM reached over SSH (`scripts/winvm.sh`): the VM sees this repository as `Z:` through a
 VMware shared folder of `$HOME`, so outputs land directly in `build/`. Its connection settings go
 in `.env` (`IGT_WIN_HOST`, `IGT_WIN_USER`, `IGT_WIN_KEY`), which is never committed. The VM needs
-no internet: the Rust toolchain and all crates are handed over through the share.
+no internet: the Rust toolchain and all crates are handed over through the share. For the DXVK
+tests it needs a Vulkan driver; the test VM uses Mesa's lavapipe (CPU) with the Khronos loader.
 
 ## Use
 
@@ -62,7 +63,8 @@ detector for text the small one misses.
 
 Offline translation needs the `models/opus-mt/<src>-<dst>` pair (`scripts/fetch_models.sh
 --pairs fr-en`); without it the server falls back to Google Translate. Other engines:
-`--translator online | llm | llama`.
+`--translator online | llm | llama`. The Windows release bundles `llama-server` and the HY-MT1.5 GGUF
+model, so `translator = llama` works offline there too.
 
 ### Client
 
@@ -71,6 +73,9 @@ Offline translation needs the `models/opus-mt/<src>-<dst>` pair (`scripts/fetch_
 - **Windows, Vulkan (also DXVK / VKD3D-Proton)**: copy the three files of `vulkan/` next to the
   game's executable. The `vulkan-1.dll` there forwards to the system loader and enables the layer
   for that game only. Alternatively, `install_layer_win.ps1` registers the layer for all apps.
+- **Windows, Direct3D 8/9/10/11 through DXVK**: copy everything in `dxvk/` next to the game's
+  executable. DXVK runs the game on Vulkan, and its `vulkan-1.dll` lookup picks up the bundled
+  proxy, so the layer loads with no further setup (needs a Vulkan-capable GPU).
 - **Linux (Vulkan, DXVK, Proton)**: run `client/install_layer.sh`, then start games with
   `ENABLE_INGAME_TRANSLATOR=1` (Steam: `ENABLE_INGAME_TRANSLATOR=1 %command%`).
 
