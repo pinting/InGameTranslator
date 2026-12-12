@@ -64,7 +64,8 @@ detector for text the small one misses.
 Offline translation needs the `models/opus-mt/<src>-<dst>` pair (`scripts/fetch_models.sh
 --pairs fr-en`); without it the server falls back to Google Translate. Other engines:
 `--translator online | llm | llama`. The Windows release bundles `llama-server` and the HY-MT1.5 GGUF
-model, so `translator = llama` works offline there too.
+model, so `translator = llama` works offline there too. It is a CUDA 12.4 build: `llama_device`
+in `igt-server.ini` selects `auto`, `cpu` or `cuda`, falling back to the CPU without a usable GPU.
 
 ### Client
 

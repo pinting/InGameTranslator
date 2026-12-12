@@ -10,6 +10,8 @@ Two parts: the server (OCR + translation, runs on the CPU) and a small client in
    The server folder is self-contained and can be moved anywhere.
    Windows also includes an offline LLM translator (HY-MT1.5 with llama.cpp): set
    translator = llama in the ini. It is slower than the default but handles context better.
+   It uses an NVIDIA GPU (CUDA 12.4, driver 551 or newer) when there is one; set llama_device
+   = cpu or cuda in the ini to choose. Without a usable GPU it runs on the CPU.
 
 2. Add the client to a game
    Windows, Direct3D 9/10/11/12 games:

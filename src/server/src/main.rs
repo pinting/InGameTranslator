@@ -24,7 +24,7 @@ use tiny_http::{Header, Method, Request, Response, Server};
 
 use image::Image;
 use service::{Options, Service};
-use translate::{Cached, Google, LlamaServer, Marian, OpenAiChat, Translate};
+use translate::{Cached, Google, LlamaDevice, LlamaServer, Marian, OpenAiChat, Translate};
 
 #[derive(Clone, Copy, Debug, PartialEq, ValueEnum)]
 enum Engine {
@@ -103,6 +103,9 @@ struct Args {
     /// llama-server binary [default: llama/llama-server next to the executable, else PATH]
     #[arg(long, env = "IGT_LLAMA_SERVER_BIN")]
     llama_server: Option<PathBuf>,
+    /// Where llama-server runs the model: auto (GPU if there is one), cpu or cuda; falls back to the CPU
+    #[arg(long, env = "IGT_LLAMA_DEVICE", value_enum, default_value_t = LlamaDevice::Auto)]
+    llama_device: LlamaDevice,
     /// Layers to offload to the GPU (-1 = all, 0 = CPU only)
     #[arg(long, env = "IGT_LLAMA_GPU_LAYERS", default_value_t = -1, allow_hyphen_values = true)]
     llama_gpu_layers: i32,
@@ -160,14 +163,23 @@ fn create_translator(args: &Args, models: &Path, threads: usize) -> Result<Box<d
         Engine::Llama => {
             let model = args.llama_model.clone().unwrap_or_else(|| models.join("gguf/HY-MT1.5-1.8B-Q4_K_M.gguf"));
             let binary = args.llama_server.clone().unwrap_or_else(find_llama_server);
-            let opts = translate::LlamaOptions {
+            let mut opts = translate::LlamaOptions {
                 binary: &binary,
                 model: &model,
+                device: args.llama_device,
                 gpu_layers: args.llama_gpu_layers,
                 context: args.llama_ctx,
                 threads,
             };
-            Box::new(LlamaServer::start(&opts, dst)?)
+            // A missing or unusable GPU must never keep the translator from starting.
+            Box::new(match LlamaServer::start(&opts, dst) {
+                Err(e) if !matches!(opts.device, LlamaDevice::Cpu) => {
+                    eprintln!("llama-server failed on the GPU ({e:#}); using the CPU");
+                    opts.device = LlamaDevice::Cpu;
+                    LlamaServer::start(&opts, dst)?
+                }
+                started => started?,
+            })
         }
     })
 }

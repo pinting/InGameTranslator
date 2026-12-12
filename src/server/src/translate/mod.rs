@@ -9,7 +9,7 @@ use std::sync::Mutex;
 
 use anyhow::Result;
 
-pub use llm::{LlamaOptions, LlamaServer, OpenAiChat};
+pub use llm::{LlamaDevice, LlamaOptions, LlamaServer, OpenAiChat};
 pub use marian::Marian;
 pub use online::Google;
 

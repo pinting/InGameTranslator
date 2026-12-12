@@ -83,9 +83,17 @@ pub struct LlamaServer {
     agent: ureq::Agent,
 }
 
+#[derive(Clone, Copy, Debug, clap::ValueEnum)]
+pub enum LlamaDevice {
+    Auto,
+    Cpu,
+    Cuda,
+}
+
 pub struct LlamaOptions<'a> {
     pub binary: &'a Path,
     pub model: &'a Path,
+    pub device: LlamaDevice,
     pub gpu_layers: i32,
     pub context: u32,
     pub threads: usize,
@@ -108,6 +116,17 @@ impl LlamaServer {
             .args(["--n-gpu-layers", &gpu_layers.to_string()])
             .stdout(Stdio::null())
             .stderr(Stdio::null());
+        match opts.device {
+            LlamaDevice::Auto => {}
+            // "none" keeps a CUDA build off the GPU entirely.
+            LlamaDevice::Cpu => {
+                cmd.args(["--device", "none"]);
+            }
+            // Naming the device makes llama-server exit when CUDA is not usable.
+            LlamaDevice::Cuda => {
+                cmd.args(["--device", "CUDA0"]);
+            }
+        }
         // llama.cpp ships its backends as shared libraries next to the binary.
         let (var, sep) = if cfg!(windows) { ("PATH", ";") } else { ("LD_LIBRARY_PATH", ":") };
         let old = std::env::var(var).unwrap_or_default();
