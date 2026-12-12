@@ -1,0 +1,32 @@
+InGameTranslator
+================
+
+Reads the text of a running game, translates it and draws the translation into the game.
+Two parts: the server (OCR + translation, runs on the CPU) and a small client inside the game.
+
+1. Start the server
+   server/igt-server (Windows: server\igt-server.exe). Settings are in server/igt-server.ini:
+   languages (es -> en and en -> es work offline), port, translation engine, OCR speed.
+   The server folder is self-contained and can be moved anywhere.
+
+2. Add the client to a game
+   Windows, Direct3D 9/10/11/12 games:
+     copy the matching DLL from client-x64\directx (64-bit games) or client-x86\directx
+     (32-bit games) next to the game's .exe, e.g. d3d11.dll for a Direct3D 11 game.
+   Windows, Vulkan games (also DXVK / VKD3D-Proton):
+     copy the three files vulkan-1.dll, igt_layer.dll and igt_layer.json from
+     client-x64\vulkan (or client-x86\vulkan) next to the game's .exe.
+   Linux (Vulkan, DXVK, Proton):
+     run client/install_layer.sh once, then start games with ENABLE_INGAME_TRANSLATOR=1
+     (Steam launch options: ENABLE_INGAME_TRANSLATOR=1 %command%).
+
+   To remove the client, delete the copied files (Linux: client/uninstall_layer.sh).
+
+3. Keys in game
+   G  pause / resume automatic scanning      H  show source text
+   M  switch display mode                     F8 move / resize the window with the mouse
+   F9 clear
+
+   The client connects to the server at 127.0.0.1:8888. To use another machine, set
+   INGAME_TRANSLATOR_HOST (and INGAME_TRANSLATOR_PORT) in the game's environment.
+   Windows clients log to ingame_translator.log next to the DLL.

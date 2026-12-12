@@ -54,9 +54,11 @@ setup)
     ssh_vm "if not exist \"%ProgramFiles%\\Rust stable MSVC 1.100\\bin\\cargo.exe\" msiexec /i \"$SHARE\\${ROOT#"$HOME"/}\\build\\deps\\rust-windows-x64.msi\" /qn /norestart ALLUSERS=1" ;;
 server)
     # The VM is offline: Rust comes from the MSI and the crates from build/deps/vendor
-    # (both prepared by the Makefile on this side).
+    # (both prepared by the Makefile on this side). ONNX Runtime needs the Visual C++ runtime,
+    # so its redistributable DLLs are placed next to the executable.
     vendor="${REPO//\\//}/build/deps/vendor"
-    msvc x64 "set \"PATH=%ProgramFiles%\\Rust stable MSVC 1.100\\bin;%PATH%\" && cd src\\server && cargo build --release --offline --locked --target-dir $REPO\\build\\server-win-x64 --config \"source.crates-io.replace-with='vendored'\" --config \"source.vendored.directory='$vendor'\"" ;;
+    msvc x64 "set \"PATH=%ProgramFiles%\\Rust stable MSVC 1.100\\bin;%PATH%\" && cd src\\server && cargo build --release --offline --locked --target-dir $REPO\\build\\server-win-x64 --config \"source.crates-io.replace-with='vendored'\" --config \"source.vendored.directory='$vendor'\" \
+        && cd $REPO && @for /d %e in (\"%ProgramFiles(x86)%\\Microsoft Visual Studio\\*\") do @for /d %i in (\"%e\\*\") do @for /d %v in (\"%i\\VC\\Redist\\MSVC\\14.*\") do @for /d %d in (\"%v\\x64\\Microsoft.VC*.CRT\") do @for %f in (msvcp140 msvcp140_1 vcruntime140 vcruntime140_1) do copy /y \"%d\\%f.dll\" build\\server-win-x64\\release\\ >nul" ;;
 run)
     shift; msvc x64 "$*" ;;
 tunnel)

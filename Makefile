@@ -53,7 +53,7 @@ $(DEPS)/rust-windows-x64.msi:
 	curl -fsSL -o $@ https://static.rust-lang.org/dist/rust-$(shell rustc --version | cut -d' ' -f2)-x86_64-pc-windows-msvc.msi
 
 # ------------------------------------------------------------------------------------ release
-# dist/InGameTranslator-<version>-<platform>/
+# dist/InGameTranslator-<version>-<platform>/      README.txt, LICENSE and:
 #   directx/   d3d9/d3d10/d3d11/d3d12.dll   copy the one the game uses next to its .exe
 #   vulkan/    vulkan-1.dll + igt_layer.*   copy all three next to a Vulkan/DXVK game's .exe
 #   server/    igt-server + igt-server.ini + ONNX Runtime + models/ (OCR mobile + server, es<->en)
@@ -67,8 +67,12 @@ dist: all models
 	done
 	$(call package_server,windows,build/server-win-x64/release,igt-server.exe *.dll igt-server.ini)
 	d=dist/InGameTranslator-$(VERSION)-linux/client; mkdir -p $$d && \
-	  cp build/linux/src/client/libigt_layer.so build/linux/src/client/igt_layer.json src/client/scripts/*.sh $$d/
+	  cp build/linux/src/client/libigt_layer.so src/client/scripts/*.sh $$d/ && \
+	  sed 's|"library_path": "[^"]*"|"library_path": "./libigt_layer.so"|' \
+	    build/linux/src/client/igt_layer.json > $$d/igt_layer.json
 	$(call package_server,linux,build/server-linux/release,igt-server *.so igt-server.ini)
+	for p in linux windows; do cp LICENSE scripts/release-readme.txt dist/InGameTranslator-$(VERSION)-$$p/ && \
+	  mv dist/InGameTranslator-$(VERSION)-$$p/release-readme.txt dist/InGameTranslator-$(VERSION)-$$p/README.txt; done
 	cd dist && tar -czf InGameTranslator-$(VERSION)-linux.tar.gz InGameTranslator-$(VERSION)-linux && \
 	  python3 -I -m zipfile -c InGameTranslator-$(VERSION)-windows.zip InGameTranslator-$(VERSION)-windows
 
