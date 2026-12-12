@@ -1,8 +1,0 @@
-{
-	"InstallScripts" : 
-	[
-		"/home/pinting/repos/InGameTranslator/src/clientdx9/build-win/cmake_install.cmake",
-		"/home/pinting/repos/InGameTranslator/src/clientdx9/build-win/igt_core/cmake_install.cmake"
-	],
-	"Parallel" : false
-}

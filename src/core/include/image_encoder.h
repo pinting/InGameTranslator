@@ -15,6 +15,10 @@ enum class PixelFormat {
     RGBA16F,
 };
 
+constexpr size_t BytesPerPixel(PixelFormat format) {
+    return format == PixelFormat::RGBA16F ? 8 : 4;
+}
+
 struct RawBgrFrame {
     uint32_t width = 0;
     uint32_t height = 0;
@@ -25,8 +29,7 @@ constexpr uint32_t kDiffGridW = 64;
 constexpr uint32_t kDiffGridH = 36;
 using FrameDiffGrid = std::array<uint8_t, kDiffGridW * kDiffGridH>;
 
-// Encodes raw top-to-bottom pixel data into a standard 24-bit uncompressed BMP
-// (compatible with EasyOCR / OpenCV cv2.imdecode / Pillow / Windows WIC).
+// Encodes top-to-bottom pixel data into an uncompressed 24-bit BMP (debug dumps).
 std::vector<uint8_t> EncodeBMP24(
     const uint8_t* pixels,
     uint32_t width,
@@ -34,8 +37,8 @@ std::vector<uint8_t> EncodeBMP24(
     size_t row_pitch_bytes,
     PixelFormat format);
 
-// Encodes raw top-to-bottom pixel data into tight BGR24 bytes (optionally downscaled
-// to max_width) for zero-copy decoding (<0.01ms) in src/server/server.py.
+// Converts top-to-bottom pixel data into tight BGR24 bytes, nearest-neighbour downscaled
+// to max_width (0 = keep size). This is the wire format the server expects.
 RawBgrFrame EncodeRawBGR24(
     const uint8_t* pixels,
     uint32_t width,
@@ -44,7 +47,7 @@ RawBgrFrame EncodeRawBGR24(
     PixelFormat format,
     uint32_t max_width = 0);
 
-// Computes a fast 64x36 luminance thumbnail directly from raw Vulkan framebuffer bytes (<0.15ms).
+// Samples a 64x36 luminance thumbnail used to detect unchanged frames.
 FrameDiffGrid ComputeFrameDiffGrid(
     const uint8_t* pixels,
     uint32_t width,

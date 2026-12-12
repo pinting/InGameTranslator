@@ -1,0 +1,9 @@
+error: rustc 1.91.1 is not supported by the following packages:
+  ort@2.0.0-rc.15 requires rustc 1.92
+  ort-sys@2.0.0-rc.15 requires rustc 1.92
+  ort-sys@2.0.0-rc.15 requires rustc 1.92
+  ort-sys@2.0.0-rc.15 requires rustc 1.92
+Either upgrade rustc or select compatible dependency versions with
+`cargo update <name>@<current-ver> --precise <compatible-ver>`
+where `<compatible-ver>` is the latest version supporting rustc 1.91.1
+

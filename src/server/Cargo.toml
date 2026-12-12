@@ -1,0 +1,29 @@
+[package]
+name = "igt-server"
+version = "3.0.0"
+edition = "2021"
+description = "InGameTranslator OCR + translation server (PP-OCRv5 + opus-mt, ONNX Runtime)"
+license-file = "../../LICENSE"
+publish = false
+
+[dependencies]
+anyhow = "1"
+clap = { version = "4", features = ["derive", "env"] }
+ort = { version = "=2.0.0-rc.15", default-features = false, features = ["std", "load-dynamic"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tiny_http = "0.12"
+tokenizers = { version = "0.22", default-features = false, features = ["fancy-regex"] }
+
+# HTTPS for the online engines: rustls on Linux; the system's SChannel on Windows (rustls' C
+# crypto backend does not build from the VM's network share).
+[target.'cfg(windows)'.dependencies]
+ureq = { version = "3", default-features = false, features = ["json", "gzip", "native-tls"] }
+
+[target.'cfg(not(windows))'.dependencies]
+ureq = { version = "3", features = ["json"] }
+
+[profile.release]
+lto = "thin"
+codegen-units = 4
+strip = true

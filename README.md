@@ -2,51 +2,88 @@
 
 <img src="https://github.com/pinting/InGameTranslator/raw/master/screenshot.png" width="800" />
 
-Built using the following projects:
-- <a href="https://github.com/ocornut/imgui">ocornut/imgui</a> (Dear ImGui live translation feed rendered inside a Vulkan / DXVK / VKD3D-Proton layer)
-- <a href="https://github.com/RapidAI/RapidOCR">RapidAI/RapidOCR</a> (PP-OCRv5 ONNX Runtime, CUDA or 0-VRAM CPU)
-- <a href="https://github.com/ggml-org/llama.cpp">ggml-org/llama.cpp</a> via <a href="https://github.com/abetlen/llama-cpp-python">llama-cpp-python</a> (`HY-MT1.5-1.8B-Q4_K_M`, ~1.7 GiB total VRAM with OCR)
-- <a href="https://github.com/OpenNMT/CTranslate2">OpenNMT/CTranslate2</a> & <a href="https://github.com/nidhaloff/deep-translator">nidhaloff/deep-translator</a> (fast CPU / online translation alternatives)
+Reads the text of a running game (OCR), translates it and draws the translation into the game.
+A small client inside the game captures frames and draws the overlay; a local server does the
+OCR and translation.
 
-## How to
+Built with:
+- <a href="https://github.com/ocornut/imgui">ocornut/imgui</a>: the in-game overlay
+- <a href="https://github.com/PaddlePaddle/PaddleOCR">PP-OCRv5</a> models (as packaged by <a href="https://github.com/RapidAI/RapidOCR">RapidOCR</a>) on <a href="https://onnxruntime.ai">ONNX Runtime</a>: OCR
+- <a href="https://github.com/Helsinki-NLP/Opus-MT">Helsinki-NLP opus-mt</a> (ONNX exports by Xenova): offline translation
+- <a href="https://github.com/TsudaKageyu/minhook">MinHook</a>: Direct3D hooks
+- optional: <a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a> `llama-server` with HY-MT1.5, any OpenAI-compatible LLM, or Google Translate
 
-### Build & Release (Linux + Windows Cross-Build)
+## Layout
 
-All builds run on Linux and cross-compile to Windows (`mingw-w64`), releasing self-contained NVIDIA CUDA 13.5 bundles (standalone Python, CUDA/cuDNN, `llama-server`, prefetched `models/`, `server/`, and `client/`) for both Linux and Windows into `dist/`:
-
-```bash
-make
+```
+src/core      shared client library: config, input, HTTP client, ImGui overlay
+src/client    the in-game client
+  hooks/        where frames are intercepted (vulkan.cpp, d3d9.cpp, dxgi.cpp)
+  renderers/    overlay drawing + frame capture per API (vulkan, d3d9, d3d11, d3d12)
+  proxies/      drop-in DLLs (d3d.cpp -> d3d9/10/11/12.dll, vulkan.cpp -> vulkan-1.dll)
+  manifests/    Vulkan layer manifests
+src/server    OCR + translation server (Rust)
+scripts       model / runtime downloads, Windows VM helper
 ```
 
-### Server (`src/server`)
+## Build
 
-Requires Python `3.11+` and [`uv`](https://docs.astral.sh/uv/) (with an up-to-date NVIDIA driver for CUDA acceleration, or `--cpu` for 0-VRAM CPU mode). Start the server with a single command — dependencies sync and models prefetch automatically into the gitignored `models/` folder:
-
-```bash
-# Linux
-./run_server.sh
-
-# Windows (from the dist/ingame-translator-win-x64 release bundle)
-run_server.bat
+```sh
+make            # Linux x64 + Windows x86/x64 clients, Linux + Windows x64 servers
+make linux      # or only one platform
+make windows
+make models     # download the OCR + translation models into models/
+make dist       # release folders + archives in dist/
+make test       # unit tests, Vulkan e2e under Xvfb, Direct3D matrix on the VM
 ```
 
-### Client (`src/client`, Vulkan / DXVK / VKD3D-Proton Layer)
+Linux needs CMake, Ninja, a C++17 compiler and Rust. Windows binaries are built with MSVC on a
+Windows VM reached over SSH (`scripts/winvm.sh`): the VM sees this repository as `Z:` through a
+VMware shared folder of `$HOME`, so outputs land directly in `build/`. Its connection settings go
+in `.env` (`IGT_WIN_HOST`, `IGT_WIN_USER`, `IGT_WIN_KEY`), which is never committed. The VM needs
+no internet: the Rust toolchain and all crates are handed over through the share.
 
-Build and install the implicit Vulkan layer on Linux (covers native Vulkan, DX8–DX11 via DXVK, and DX12 via VKD3D-Proton / Steam Proton — see [src/client/README.md](src/client/README.md) for cross-building Windows and all options):
+## Use
 
-```bash
-make -C src/client linux install
-ENABLE_INGAME_TRANSLATOR=1 ./your_game
+### Server
+
+Copy the `server/` folder of a release anywhere and start it; everything it needs (ONNX Runtime,
+models) sits next to the executable. It runs on the CPU.
+
+```sh
+./igt-server --source-lang es --dest-lang en          # Windows: igt-server.exe ...
+./igt-server --help                                   # engines, ports, thresholds
 ```
+
+Offline translation needs the `models/opus-mt/<src>-<dst>` pair (`scripts/fetch_models.sh
+--pairs fr-en`); without it the server falls back to Google Translate. Other engines:
+`--translator online | llm | llama`.
+
+### Client
+
+- **Windows, Direct3D 9/10/11/12**: copy the matching `directx/d3dXX.dll` next to the game's
+  executable.
+- **Windows, Vulkan (also DXVK / VKD3D-Proton)**: copy the three files of `vulkan/` next to the
+  game's executable. The `vulkan-1.dll` there forwards to the system loader and enables the layer
+  for that game only. Alternatively, `install_layer_win.ps1` registers the layer for all apps.
+- **Linux (Vulkan, DXVK, Proton)**: run `client/install_layer.sh`, then start games with
+  `ENABLE_INGAME_TRANSLATOR=1` (Steam: `ENABLE_INGAME_TRANSLATOR=1 %command%`).
+
+The client connects to `127.0.0.1:8888`; settings come from `INGAME_TRANSLATOR_*` environment
+variables (e.g. `INGAME_TRANSLATOR_HOST`, `INGAME_TRANSLATOR_PORT`, `INGAME_TRANSLATOR_GUI_MODE`).
+The log goes to `ingame_translator.log` next to the DLL on Windows.
 
 ### Controls
 
-By default, new on-screen text is automatically detected and printed with its translation in the compact Dear ImGui feed window (skipping static frames).
+By default, new on-screen text is automatically detected and shown with its translation in a compact feed window (skipping static frames).
 
 - `G` — pause / resume auto-scan (or scan / clear in classic overlay mode)
 - `H` — toggle showing source text alongside translations
-- `M` — cycle UI mode (`ImGui Feed` → `Feed+Overlay` → `Overlay`)
-- `F8` — toggle mouse interaction on the ImGui window (move, resize, click buttons)
+- `M` — cycle UI mode (`Feed` → `Feed+Overlay` → `Overlay`)
+- `F8` — toggle mouse interaction with the feed window (move, resize, click buttons)
+
+On Wayland, where global hotkeys don't reach games, bind `client/igt-ctl.sh <command>` to
+compositor shortcuts instead.
 - `F9` — clear feed history and reset deduplication
 
 ## Contribution

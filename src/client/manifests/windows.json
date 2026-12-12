@@ -1,0 +1,17 @@
+{
+    "file_format_version": "1.2.1",
+    "layer": {
+        "name": "VK_LAYER_INGAME_TRANSLATOR",
+        "type": "GLOBAL",
+        "library_path": ".\\igt_layer.dll",
+        "api_version": "1.3.0",
+        "implementation_version": "3",
+        "description": "InGameTranslator OCR capture and translation overlay (Vulkan, DXVK, VKD3D-Proton)",
+        "functions": {
+            "vkNegotiateLoaderLayerInterfaceVersion": "vkNegotiateLoaderLayerInterfaceVersion"
+        },
+        "disable_environment": {
+            "DISABLE_INGAME_TRANSLATOR": "1"
+        }
+    }
+}

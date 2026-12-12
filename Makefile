@@ -1,63 +1,89 @@
-UNAME_S := $(shell uname -s)
-ifneq ($(UNAME_S),Linux)
-$(error Builds are only supported on Linux (cross-compiling Windows via mingw-w64); detected $(UNAME_S))
-endif
+# InGameTranslator
+#
+#   make            everything: Linux x64 + Windows x86/x64 clients, Linux + Windows x64 servers
+#   make linux      Linux client (Vulkan layer) + server
+#   make windows    Windows clients (x86, x64) + server, built on the VM (scripts/winvm.sh)
+#   make dist       release folders + archives in dist/
+#   make test       unit tests, Vulkan e2e (Xvfb), Direct3D matrix (VM)
+#   make clean      remove build/ and dist/ (downloaded models stay)
+#
+# Windows builds run on a VM over SSH that sees this repository as Z:\ (settings in .env).
 
-UV ?= uv
-MODELS_DIR ?= models
-DIST_TARGETS ?= linux,windows
+SHELL   := bash
+WINVM   := scripts/winvm.sh
+DEPS    := build/deps
+CARGO   := cargo build --release --locked --manifest-path src/server/Cargo.toml
+VERSION := $(shell sed -n 's/^version = "\(.*\)"/\1/p' src/server/Cargo.toml)
 
-.PHONY: all build client client-linux client-windows server dist install uninstall test test-server test-unit test-e2e test-minigame lint format clean distclean
+.PHONY: all linux windows client-linux client-win-x86 client-win-x64 server-linux server-win models dist test clean
 
-all: build
+all: linux windows
+linux: client-linux server-linux
+windows: client-win-x86 client-win-x64 server-win
 
+# ------------------------------------------------------------------------------------ clients
 client-linux:
-	$(MAKE) -C src client-linux
+	cmake -S . -B build/linux -G Ninja -DCMAKE_BUILD_TYPE=Release
+	cmake --build build/linux
 
-client-windows:
-	$(MAKE) -C src client-windows
+client-win-x86 client-win-x64: client-win-%:
+	$(WINVM) client $*
 
-client:
-	$(MAKE) -C src client
+# ------------------------------------------------------------------------------------ servers
+server-linux: $(DEPS)/onnxruntime-linux/.ok
+	$(CARGO) --target-dir build/server-linux
+	cp $(DEPS)/onnxruntime-linux/*.so src/server/igt-server.ini build/server-linux/release/
 
-server:
-	$(MAKE) -C src server
+server-win: $(DEPS)/onnxruntime-windows/.ok $(DEPS)/vendor/.ok $(DEPS)/rust-windows-x64.msi
+	$(WINVM) setup
+	$(WINVM) server
+	cp $(DEPS)/onnxruntime-windows/*.dll src/server/igt-server.ini build/server-win-x64/release/
 
-dist: client server
-	$(UV) run python scripts/build.py --targets $(DIST_TARGETS) --models-dir $(MODELS_DIR)
+models:
+	scripts/fetch_models.sh
 
-build: dist
+$(DEPS)/onnxruntime-%/.ok:
+	scripts/fetch_onnxruntime.sh $* $(@D) && touch $@
 
-install:
-	$(MAKE) -C src install
+# The VM is offline: it gets the Rust toolchain and every crate from here.
+$(DEPS)/vendor/.ok: src/server/Cargo.lock
+	cd src/server && cargo vendor --locked --versioned-dirs ../../$(DEPS)/vendor >/dev/null && touch ../../$@
 
-uninstall:
-	$(MAKE) -C src uninstall
+$(DEPS)/rust-windows-x64.msi:
+	curl -fsSL -o $@ https://static.rust-lang.org/dist/rust-$(shell rustc --version | cut -d' ' -f2)-x86_64-pc-windows-msvc.msi
 
-test-server:
-	$(MAKE) -C src test-server
+# ------------------------------------------------------------------------------------ release
+# dist/InGameTranslator-<version>-<platform>/
+#   directx/   d3d9/d3d10/d3d11/d3d12.dll   copy the one the game uses next to its .exe
+#   vulkan/    vulkan-1.dll + igt_layer.*   copy all three next to a Vulkan/DXVK game's .exe
+#   server/    igt-server + igt-server.ini + ONNX Runtime + models/ (OCR, es<->en)
+dist: all models
+	rm -rf dist && mkdir -p dist
+	set -e; for arch in x64 x86; do \
+	  d=dist/InGameTranslator-$(VERSION)-windows/client-$$arch; mkdir -p $$d/directx $$d/vulkan; \
+	  cp build/win-$$arch/src/client/d3d*.dll $$d/directx/; \
+	  cp build/win-$$arch/src/client/{vulkan-1.dll,igt_layer.dll,igt_layer.json} $$d/vulkan/; \
+	  cp src/client/scripts/install_layer_win.ps1 $$d/vulkan/; \
+	done
+	$(call package_server,windows,build/server-win-x64/release,igt-server.exe *.dll igt-server.ini)
+	d=dist/InGameTranslator-$(VERSION)-linux/client; mkdir -p $$d && \
+	  cp build/linux/src/client/libigt_layer.so build/linux/src/client/igt_layer.json src/client/scripts/*.sh $$d/
+	$(call package_server,linux,build/server-linux/release,igt-server *.so igt-server.ini)
+	cd dist && tar -czf InGameTranslator-$(VERSION)-linux.tar.gz InGameTranslator-$(VERSION)-linux && \
+	  python3 -I -m zipfile -c InGameTranslator-$(VERSION)-windows.zip InGameTranslator-$(VERSION)-windows
 
-test-unit:
-	$(MAKE) -C src test-unit
+# $(call package_server,<platform>,<build dir>,<files>)
+define package_server
+	d=dist/InGameTranslator-$(VERSION)-$(1)/server; mkdir -p $$d/models && \
+	  (cd $(2) && cp $(3) $(CURDIR)/$$d/) && cp -r models/ocr models/opus-mt $$d/models/
+endef
 
-test-e2e:
-	$(MAKE) -C src test-e2e
-
-test-minigame:
-	$(MAKE) -C src test-minigame
-
-test:
-	$(MAKE) -C src test
-
-lint:
-	$(MAKE) -C src lint
-
-format:
-	$(MAKE) -C src format
+# ------------------------------------------------------------------------------------ tests
+test: linux client-win-x86 client-win-x64
+	build/linux/src/core/test_core
+	cd src/server && cargo test --release --locked --target-dir ../../build/server-linux
+	python3 src/client/tests/run_e2e_test.py
+	python3 src/client/tests/run_dx_test.py x64 x86
 
 clean:
-	$(MAKE) -C src clean
-	rm -rf dist/ingame-translator-*
-
-distclean: clean
-	rm -rf dist
+	rm -rf build/linux build/win-* build/server-* build/dxtest dist

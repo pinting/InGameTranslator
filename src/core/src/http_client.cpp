@@ -6,7 +6,9 @@
 #include <sstream>
 
 #ifdef _WIN32
+#ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
+#endif
 #include <windows.h>
 #include <winhttp.h>
 #else
@@ -75,7 +77,7 @@ std::string ToUtf8(const std::wstring& ws) {
 }
 } // namespace
 
-HttpResponse HttpPostBinary(
+HttpResponse HttpPost(
     const std::string& host,
     uint16_t port,
     const std::string& path,
@@ -85,7 +87,7 @@ HttpResponse HttpPostBinary(
     const HttpHeaderList& extra_headers) {
     HttpResponse resp;
     HINTERNET session = WinHttpOpen(
-        L"InGameTranslator-Vulkan/2.0",
+        L"InGameTranslator/3.0",
         WINHTTP_ACCESS_TYPE_NO_PROXY,
         WINHTTP_NO_PROXY_NAME,
         WINHTTP_NO_PROXY_BYPASS,
@@ -233,7 +235,7 @@ std::string DecodeChunkedBody(const std::string& raw) {
 
 } // namespace
 
-HttpResponse HttpPostBinary(
+HttpResponse HttpPost(
     const std::string& host,
     uint16_t port,
     const std::string& path,
@@ -302,7 +304,7 @@ HttpResponse HttpPostBinary(
     std::ostringstream req;
     req << "POST " << req_path << " HTTP/1.1\r\n"
         << "Host: " << host << ":" << port << "\r\n"
-        << "User-Agent: InGameTranslator-Vulkan/2.0\r\n"
+        << "User-Agent: InGameTranslator/3.0\r\n"
         << "Content-Type: " << content_type << "\r\n"
         << "Content-Length: " << payload.size() << "\r\n";
     for (const auto& kv : extra_headers) {

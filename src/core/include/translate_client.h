@@ -1,17 +1,20 @@
 #pragma once
 
 #include "config.h"
+#include "image_encoder.h"
 
 #include <condition_variable>
 #include <cstdint>
 #include <deque>
 #include <mutex>
+#include <optional>
 #include <string>
 #include <thread>
 #include <vector>
 
 namespace igt {
 
+// One OCR line returned by the server, in swapchain pixel coordinates.
 struct TranslationEntry {
     int x = 0;
     int y = 0;
@@ -30,18 +33,14 @@ struct FeedItem {
     std::string translation;
 };
 
-enum class ClientStatus {
-    Ready,
-    InProgress,
-    Done,
-    Error,
-};
+enum class ClientStatus { Ready, Busy, Done, Error };
 
 struct ClientSnapshot {
     ClientStatus status = ClientStatus::Ready;
     std::vector<TranslationEntry> entries;
     std::vector<FeedItem> feed;
     uint64_t feed_revision = 0;
+    uint64_t frames_skipped = 0;
     std::string last_error;
     float last_ocr_ms = 0.0f;
     float last_translate_ms = 0.0f;
@@ -49,12 +48,20 @@ struct ClientSnapshot {
     std::string engine_name;
 };
 
-// Parses the JSON array returned by src/server/server.py into TranslationEntry items.
-bool ParseTranslationJson(
-    const std::string& json_text,
-    std::vector<TranslationEntry>& out_entries,
-    std::string& out_error);
+// A CPU copy of a presented back buffer, handed over by a graphics backend.
+struct CapturedFrame {
+    std::vector<uint8_t> pixels;
+    uint32_t width = 0;
+    uint32_t height = 0;
+    size_t row_pitch = 0;
+    PixelFormat format = PixelFormat::BGRA8;
+    bool forced = false; // bypass the frame-diff check
+};
 
+// Parses the JSON array returned by the server into TranslationEntry items.
+bool ParseTranslationJson(const std::string& json_text, std::vector<TranslationEntry>& out, std::string& error);
+
+// Background worker: frame diff -> downscale -> HTTP POST -> feed/overlay state.
 class TranslateClient {
 public:
     explicit TranslateClient(const Config& cfg);
@@ -63,59 +70,44 @@ public:
     TranslateClient(const TranslateClient&) = delete;
     TranslateClient& operator=(const TranslateClient&) = delete;
 
-    void Start();
-    void Stop();
+    // Replaces any frame still waiting to be processed.
+    void SubmitFrame(CapturedFrame frame);
 
-    // Enqueues an encoded BMP screenshot for async HTTP POST to the Python backend.
-    void SubmitScreenshot(std::vector<uint8_t> bmp_bytes);
-
-    // Enqueues zero-copy raw BGR24 bytes for ultra-fast decoding in src/server/server.py.
-    // coord_scale_x/y map OCR boxes back to swapchain resolution when frames are downscaled.
-    void SubmitRawFrame(
-        std::vector<uint8_t> bgr24_bytes,
-        uint32_t width,
-        uint32_t height,
-        float coord_scale_x = 1.0f,
-        float coord_scale_y = 1.0f);
-
-    // Returns true if a request is currently in flight or queued.
+    // True while a frame is queued or a request is in flight.
     bool IsBusy() const;
 
-    // Clears displayed entries & scrolling feed history and notifies server /reset.
-    void ClearEntries();
+    // Clears entries, feed and diff history and asks the server to /reset its dedup state.
+    void Clear();
 
     ClientSnapshot GetSnapshot() const;
 
 private:
-    struct PendingRequest {
-        std::vector<uint8_t> payload;
-        bool is_raw_bgr = false;
-        uint32_t raw_width = 0;
-        uint32_t raw_height = 0;
-        float coord_scale_x = 1.0f;
-        float coord_scale_y = 1.0f;
-    };
-
     void WorkerLoop();
-    static std::string NowTimeString();
-    static std::string NormalizeForDedup(const std::string& s);
+    void Process(CapturedFrame& frame);
+    void ApplyResponse(std::vector<TranslationEntry> entries);
 
-    Config cfg_;
+    const Config cfg_;
     mutable std::mutex mutex_;
     std::condition_variable cv_;
     std::thread worker_;
-    bool running_ = false;
-    bool has_pending_request_ = false;
-    bool pending_reset_ = false;
+    bool running_ = true;
+    bool reset_requested_ = false;
     bool in_flight_ = false;
-    PendingRequest pending_;
+    std::optional<CapturedFrame> pending_;
 
+    // Worker-thread only
+    std::optional<FrameDiffGrid> last_grid_;
+    bool dumped_screenshot_ = false;
+
+    // Shared state (guarded by mutex_)
     ClientStatus status_ = ClientStatus::Ready;
     std::vector<TranslationEntry> entries_;
     std::deque<FeedItem> feed_;
     std::deque<std::string> recent_norms_;
     uint64_t next_seq_ = 1;
     uint64_t feed_revision_ = 0;
+    uint64_t frames_skipped_ = 0;
+    bool clear_diff_ = false;
     std::string last_error_;
     float last_ocr_ms_ = 0.0f;
     float last_translate_ms_ = 0.0f;

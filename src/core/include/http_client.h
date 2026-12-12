@@ -18,9 +18,9 @@ struct HttpResponse {
 
 using HttpHeaderList = std::vector<std::pair<std::string, std::string>>;
 
-// Performs an HTTP/1.1 POST request with raw binary payload and optional custom headers.
+// Blocking HTTP/1.1 POST of a binary payload with optional extra headers.
 // Zero external shared library dependencies: POSIX sockets on Linux, WinHTTP on Windows.
-HttpResponse HttpPostBinary(
+HttpResponse HttpPost(
     const std::string& host,
     uint16_t port,
     const std::string& path,

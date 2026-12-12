@@ -1,7 +1,0 @@
-LIBRARY VkLayer_ingame_translator
-EXPORTS
-    vkNegotiateLoaderLayerInterfaceVersion
-    vkGetInstanceProcAddr
-    vkGetDeviceProcAddr
-    InGameTranslator_GetInstanceProcAddr
-    InGameTranslator_GetDeviceProcAddr

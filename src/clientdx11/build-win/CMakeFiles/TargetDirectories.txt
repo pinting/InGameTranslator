@@ -1,7 +1,0 @@
-/home/pinting/repos/InGameTranslator/src/clientdx/build-win/CMakeFiles/igt_dx_imgui.dir
-/home/pinting/repos/InGameTranslator/src/clientdx/build-win/CMakeFiles/igt_d3d11.dir
-/home/pinting/repos/InGameTranslator/src/clientdx/build-win/CMakeFiles/edit_cache.dir
-/home/pinting/repos/InGameTranslator/src/clientdx/build-win/CMakeFiles/rebuild_cache.dir
-/home/pinting/repos/InGameTranslator/src/clientdx/build-win/igt_core/CMakeFiles/igt_core.dir
-/home/pinting/repos/InGameTranslator/src/clientdx/build-win/igt_core/CMakeFiles/edit_cache.dir
-/home/pinting/repos/InGameTranslator/src/clientdx/build-win/igt_core/CMakeFiles/rebuild_cache.dir

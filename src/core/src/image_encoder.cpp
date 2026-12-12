@@ -102,7 +102,7 @@ std::vector<uint8_t> EncodeBMP24(
         return {};
     }
 
-    const size_t min_bpp = (format == PixelFormat::RGBA16F) ? 8 : 4;
+    const size_t min_bpp = BytesPerPixel(format);
     if (row_pitch_bytes < static_cast<size_t>(width) * min_bpp) {
         row_pitch_bytes = static_cast<size_t>(width) * min_bpp;
     }
@@ -154,7 +154,7 @@ RawBgrFrame EncodeRawBGR24(
     RawBgrFrame frame;
     if (!pixels || width == 0 || height == 0) return frame;
 
-    const size_t bpp = (format == PixelFormat::RGBA16F) ? 8 : 4;
+    const size_t bpp = BytesPerPixel(format);
     if (row_pitch_bytes < static_cast<size_t>(width) * bpp) {
         row_pitch_bytes = static_cast<size_t>(width) * bpp;
     }
@@ -206,7 +206,7 @@ FrameDiffGrid ComputeFrameDiffGrid(
     FrameDiffGrid grid{};
     if (!pixels || width == 0 || height == 0) return grid;
 
-    const size_t bpp = (format == PixelFormat::RGBA16F) ? 8 : 4;
+    const size_t bpp = BytesPerPixel(format);
     if (row_pitch_bytes < static_cast<size_t>(width) * bpp) {
         row_pitch_bytes = static_cast<size_t>(width) * bpp;
     }

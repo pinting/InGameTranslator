@@ -1,0 +1,5 @@
+LIBRARY igt_layer
+EXPORTS
+    vkNegotiateLoaderLayerInterfaceVersion
+    InGameTranslator_GetInstanceProcAddr
+    InGameTranslator_GetDeviceProcAddr

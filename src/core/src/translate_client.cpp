@@ -1,4 +1,5 @@
 #include "translate_client.h"
+
 #include "http_client.h"
 #include "logger.h"
 
@@ -7,6 +8,8 @@
 #include <cmath>
 #include <cstdlib>
 #include <ctime>
+#include <fstream>
+#include <unordered_map>
 
 namespace igt {
 
@@ -176,151 +179,19 @@ private:
     size_t pos_ = 0;
 };
 
-float ParseHeaderFloat(const std::unordered_map<std::string, std::string>& hdrs, const char* key) {
-    auto it = hdrs.find(key);
-    if (it == hdrs.end()) return 0.0f;
-    try {
-        return std::stof(it->second);
-    } catch (...) {
-        return 0.0f;
-    }
-}
-
-} // namespace
-
-bool ParseTranslationJson(
-    const std::string& json_text,
-    std::vector<TranslationEntry>& out_entries,
-    std::string& out_error) {
-    out_entries.clear();
-    out_error.clear();
-
-    JsonCursor cur(json_text);
-    if (!cur.Consume('[')) {
-        out_error = "Expected JSON array '['";
-        return false;
-    }
+// Parses an optional string field ("null" maps to an empty string).
+bool ParseOptionalString(JsonCursor& cur, std::string& out) {
     cur.SkipWs();
-    if (cur.Peek() == ']') {
-        cur.Get();
-        return true;
+    if (cur.Peek() == 'n') {
+        out.clear();
+        return cur.SkipValue();
     }
-
-    while (true) {
-        if (!cur.Consume('{')) {
-            out_error = "Expected object '{' inside array";
-            return false;
-        }
-        TranslationEntry entry;
-        bool has_x = false, has_y = false, has_w = false, has_h = false;
-
-        cur.SkipWs();
-        if (cur.Peek() != '}') {
-            while (true) {
-                std::string key;
-                if (!cur.ParseString(key)) {
-                    out_error = "Expected string key in object";
-                    return false;
-                }
-                if (!cur.Consume(':')) {
-                    out_error = "Expected ':' after key";
-                    return false;
-                }
-
-                if (key == "x") {
-                    double v = 0.0;
-                    if (!cur.ParseNumber(v)) { out_error = "Invalid 'x'"; return false; }
-                    entry.x = static_cast<int>(std::lround(v));
-                    has_x = true;
-                } else if (key == "y") {
-                    double v = 0.0;
-                    if (!cur.ParseNumber(v)) { out_error = "Invalid 'y'"; return false; }
-                    entry.y = static_cast<int>(std::lround(v));
-                    has_y = true;
-                } else if (key == "w") {
-                    double v = 0.0;
-                    if (!cur.ParseNumber(v)) { out_error = "Invalid 'w'"; return false; }
-                    entry.w = static_cast<float>(v);
-                    has_w = true;
-                } else if (key == "h") {
-                    double v = 0.0;
-                    if (!cur.ParseNumber(v)) { out_error = "Invalid 'h'"; return false; }
-                    entry.h = static_cast<float>(v);
-                    has_h = true;
-                } else if (key == "id") {
-                    double v = 0.0;
-                    if (!cur.ParseNumber(v)) { out_error = "Invalid 'id'"; return false; }
-                    entry.id = static_cast<int>(std::lround(v));
-                } else if (key == "is_new") {
-                    if (!cur.ParseBool(entry.is_new)) { out_error = "Invalid 'is_new'"; return false; }
-                } else if (key == "message") {
-                    cur.SkipWs();
-                    if (cur.Peek() == 'n') {
-                        if (!cur.SkipValue()) return false;
-                        entry.message.clear();
-                    } else if (!cur.ParseString(entry.message)) {
-                        out_error = "Invalid 'message'";
-                        return false;
-                    }
-                } else if (key == "translation") {
-                    cur.SkipWs();
-                    if (cur.Peek() == 'n') {
-                        if (!cur.SkipValue()) return false;
-                        entry.translation.clear();
-                    } else if (!cur.ParseString(entry.translation)) {
-                        out_error = "Invalid 'translation'";
-                        return false;
-                    }
-                } else {
-                    if (!cur.SkipValue()) {
-                        out_error = "Failed to skip unknown field '" + key + "'";
-                        return false;
-                    }
-                }
-
-                cur.SkipWs();
-                if (cur.Peek() == ',') {
-                    cur.Get();
-                    continue;
-                }
-                if (!cur.Consume('}')) {
-                    out_error = "Expected '}' at end of object";
-                    return false;
-                }
-                break;
-            }
-        } else {
-            cur.Get();
-        }
-
-        if (has_x && has_y && has_w && has_h && (!entry.message.empty() || !entry.translation.empty())) {
-            out_entries.push_back(std::move(entry));
-        }
-
-        cur.SkipWs();
-        if (cur.Peek() == ',') {
-            cur.Get();
-            continue;
-        }
-        if (!cur.Consume(']')) {
-            out_error = "Expected ']' at end of array";
-            return false;
-        }
-        break;
-    }
-
-    return true;
+    return cur.ParseString(out);
 }
 
-TranslateClient::TranslateClient(const Config& cfg) : cfg_(cfg) {}
-
-TranslateClient::~TranslateClient() {
-    Stop();
-}
-
-std::string TranslateClient::NowTimeString() {
-    std::time_t now = std::time(nullptr);
-    struct tm tm_now {};
+std::string NowTimeString() {
+    const std::time_t now = std::time(nullptr);
+    std::tm tm_now{};
 #ifdef _WIN32
     localtime_s(&tm_now, &now);
 #else
@@ -328,109 +199,121 @@ std::string TranslateClient::NowTimeString() {
 #endif
     char buf[16];
     std::strftime(buf, sizeof(buf), "%H:%M:%S", &tm_now);
-    return std::string(buf);
+    return buf;
 }
 
-std::string TranslateClient::NormalizeForDedup(const std::string& s) {
+// Lower-cased alphanumerics separated by single spaces; used to deduplicate the feed.
+std::string NormalizeForDedup(const std::string& s) {
     std::string out;
     out.reserve(s.size());
-    bool last_space = true;
     for (unsigned char c : s) {
         if (std::isalnum(c) || c >= 0x80) {
             out.push_back(static_cast<char>(c < 0x80 ? std::tolower(c) : c));
-            last_space = false;
-        } else if (!last_space) {
+        } else if (!out.empty() && out.back() != ' ') {
             out.push_back(' ');
-            last_space = true;
         }
     }
     while (!out.empty() && out.back() == ' ') out.pop_back();
     return out;
 }
 
-void TranslateClient::Start() {
-    std::lock_guard<std::mutex> lock(mutex_);
-    if (running_) return;
-    running_ = true;
+void WriteFile(const std::string& path, const std::vector<uint8_t>& bytes) {
+    std::ofstream ofs(path, std::ios::binary);
+    ofs.write(reinterpret_cast<const char*>(bytes.data()), static_cast<std::streamsize>(bytes.size()));
+}
+
+} // namespace
+
+bool ParseTranslationJson(const std::string& json_text, std::vector<TranslationEntry>& out, std::string& error) {
+    out.clear();
+    error.clear();
+
+    JsonCursor cur(json_text);
+    if (!cur.Consume('[')) return error = "Expected JSON array", false;
+    if (cur.Consume(']')) return true;
+
+    do {
+        if (!cur.Consume('{')) return error = "Expected object inside array", false;
+        TranslationEntry entry;
+        int geometry_fields = 0;
+
+        if (!cur.Consume('}')) {
+            do {
+                std::string key;
+                if (!cur.ParseString(key) || !cur.Consume(':')) return error = "Malformed object key", false;
+
+                double num = 0.0;
+                bool ok = true;
+                if (key == "x" || key == "y" || key == "w" || key == "h" || key == "id") {
+                    ok = cur.ParseNumber(num);
+                    if (key == "x") entry.x = static_cast<int>(std::lround(num));
+                    if (key == "y") entry.y = static_cast<int>(std::lround(num));
+                    if (key == "w") entry.w = static_cast<float>(num);
+                    if (key == "h") entry.h = static_cast<float>(num);
+                    if (key == "id") entry.id = static_cast<int>(std::lround(num));
+                    if (key != "id") ++geometry_fields;
+                } else if (key == "is_new") {
+                    ok = cur.ParseBool(entry.is_new);
+                } else if (key == "message") {
+                    ok = ParseOptionalString(cur, entry.message);
+                } else if (key == "translation") {
+                    ok = ParseOptionalString(cur, entry.translation);
+                } else {
+                    ok = cur.SkipValue();
+                }
+                if (!ok) return error = "Invalid value for '" + key + "'", false;
+            } while (cur.Consume(','));
+            if (!cur.Consume('}')) return error = "Expected '}' at end of object", false;
+        }
+
+        if (geometry_fields == 4 && (!entry.message.empty() || !entry.translation.empty())) {
+            out.push_back(std::move(entry));
+        }
+    } while (cur.Consume(','));
+
+    if (!cur.Consume(']')) return error = "Expected ']' at end of array", false;
+    return true;
+}
+
+// ---------------------------------------------------------------------------------------------
+
+TranslateClient::TranslateClient(const Config& cfg) : cfg_(cfg) {
     worker_ = std::thread(&TranslateClient::WorkerLoop, this);
 }
 
-void TranslateClient::Stop() {
+TranslateClient::~TranslateClient() {
     {
         std::lock_guard<std::mutex> lock(mutex_);
-        if (!running_) return;
         running_ = false;
-        has_pending_request_ = false;
-        pending_reset_ = false;
     }
     cv_.notify_all();
-    if (worker_.joinable()) {
-        worker_.join();
+    if (worker_.joinable()) worker_.join();
+}
+
+void TranslateClient::SubmitFrame(CapturedFrame frame) {
+    {
+        std::lock_guard<std::mutex> lock(mutex_);
+        pending_ = std::move(frame);
     }
+    cv_.notify_one();
 }
 
 bool TranslateClient::IsBusy() const {
     std::lock_guard<std::mutex> lock(mutex_);
-    return in_flight_ || has_pending_request_;
+    return in_flight_ || pending_.has_value();
 }
 
-void TranslateClient::SubmitScreenshot(std::vector<uint8_t> bmp_bytes) {
-    {
-        std::lock_guard<std::mutex> lock(mutex_);
-        if (!running_) {
-            running_ = true;
-            worker_ = std::thread(&TranslateClient::WorkerLoop, this);
-        }
-        pending_.payload = std::move(bmp_bytes);
-        pending_.is_raw_bgr = false;
-        pending_.raw_width = 0;
-        pending_.raw_height = 0;
-        pending_.coord_scale_x = 1.0f;
-        pending_.coord_scale_y = 1.0f;
-        has_pending_request_ = true;
-        status_ = ClientStatus::InProgress;
-        last_error_.clear();
-    }
-    cv_.notify_one();
-}
-
-void TranslateClient::SubmitRawFrame(
-    std::vector<uint8_t> bgr24_bytes,
-    uint32_t width,
-    uint32_t height,
-    float coord_scale_x,
-    float coord_scale_y) {
-    {
-        std::lock_guard<std::mutex> lock(mutex_);
-        if (!running_) {
-            running_ = true;
-            worker_ = std::thread(&TranslateClient::WorkerLoop, this);
-        }
-        pending_.payload = std::move(bgr24_bytes);
-        pending_.is_raw_bgr = true;
-        pending_.raw_width = width;
-        pending_.raw_height = height;
-        pending_.coord_scale_x = (coord_scale_x > 0.0f) ? coord_scale_x : 1.0f;
-        pending_.coord_scale_y = (coord_scale_y > 0.0f) ? coord_scale_y : 1.0f;
-        has_pending_request_ = true;
-        status_ = ClientStatus::InProgress;
-        last_error_.clear();
-    }
-    cv_.notify_one();
-}
-
-void TranslateClient::ClearEntries() {
+void TranslateClient::Clear() {
     {
         std::lock_guard<std::mutex> lock(mutex_);
         entries_.clear();
         feed_.clear();
         recent_norms_.clear();
-        ++feed_revision_;
         last_error_.clear();
-        pending_reset_ = true;
-        if (!has_pending_request_ && !in_flight_) {
-            status_ = ClientStatus::Ready;
-        }
+        ++feed_revision_;
+        reset_requested_ = true;
+        clear_diff_ = true;
+        if (!in_flight_) status_ = ClientStatus::Ready;
     }
     cv_.notify_one();
 }
@@ -442,6 +325,7 @@ ClientSnapshot TranslateClient::GetSnapshot() const {
     snap.entries = entries_;
     snap.feed.assign(feed_.begin(), feed_.end());
     snap.feed_revision = feed_revision_;
+    snap.frames_skipped = frames_skipped_;
     snap.last_error = last_error_;
     snap.last_ocr_ms = last_ocr_ms_;
     snap.last_translate_ms = last_translate_ms_;
@@ -451,141 +335,134 @@ ClientSnapshot TranslateClient::GetSnapshot() const {
 }
 
 void TranslateClient::WorkerLoop() {
-    while (true) {
-        PendingRequest req;
+    for (;;) {
+        std::optional<CapturedFrame> frame;
         bool do_reset = false;
-        bool do_req = false;
         {
             std::unique_lock<std::mutex> lock(mutex_);
-            cv_.wait(lock, [this]() { return !running_ || has_pending_request_ || pending_reset_; });
-            if (!running_) break;
-            if (pending_reset_) {
-                do_reset = true;
-                pending_reset_ = false;
+            cv_.wait(lock, [this] { return !running_ || pending_ || reset_requested_; });
+            if (!running_) return;
+            std::swap(do_reset, reset_requested_);
+            if (clear_diff_) {
+                last_grid_.reset();
+                clear_diff_ = false;
             }
-            if (has_pending_request_) {
-                req = std::move(pending_);
-                has_pending_request_ = false;
-                do_req = true;
+            if (pending_) {
+                frame = std::move(pending_);
+                pending_.reset();
                 in_flight_ = true;
-                status_ = ClientStatus::InProgress;
             }
         }
 
         if (do_reset) {
-            std::vector<uint8_t> empty;
-            HttpPostBinary(cfg_.server_host, cfg_.server_port, "/reset", empty, "text/plain", 3000);
+            HttpPost(cfg_.server_host, cfg_.server_port, "/reset", {}, "text/plain", 3000);
         }
+        if (frame) Process(*frame);
 
-        if (!do_req) continue;
+        std::lock_guard<std::mutex> lock(mutex_);
+        in_flight_ = false;
+    }
+}
 
-        HttpHeaderList headers;
-        std::string content_type = "image/bmp";
-        if (req.is_raw_bgr) {
-            content_type = "application/octet-stream";
-            headers.emplace_back("X-Image-Width", std::to_string(req.raw_width));
-            headers.emplace_back("X-Image-Height", std::to_string(req.raw_height));
-            headers.emplace_back("X-Image-Format", "bgr24");
-        }
-
-        IGT_LOG_DEBUG("POST %zu bytes (%s) -> http://%s:%u/",
-                      req.payload.size(), content_type.c_str(),
-                      cfg_.server_host.c_str(), cfg_.server_port);
-
-        HttpResponse resp = HttpPostBinary(
-            cfg_.server_host,
-            cfg_.server_port,
-            "/",
-            req.payload,
-            content_type,
-            cfg_.request_timeout_ms,
-            headers);
-
-        if (!resp.ok) {
-            IGT_LOG_ERROR("Translation request failed: %s", resp.error.c_str());
+void TranslateClient::Process(CapturedFrame& frame) {
+    const FrameDiffGrid grid =
+        ComputeFrameDiffGrid(frame.pixels.data(), frame.width, frame.height, frame.row_pitch, frame.format);
+    if (!frame.forced && last_grid_ && cfg_.diff_threshold > 0.0f) {
+        const float diff = ComputeFrameGridDiff(grid, *last_grid_);
+        if (diff < cfg_.diff_threshold) {
+            IGT_LOG_DEBUG("Frame unchanged (diff=%.2f < %.2f), skipping OCR", diff, cfg_.diff_threshold);
             std::lock_guard<std::mutex> lock(mutex_);
-            in_flight_ = false;
-            if (!has_pending_request_) {
-                status_ = ClientStatus::Error;
-                last_error_ = resp.error;
-            }
-            continue;
-        }
-
-        std::vector<TranslationEntry> parsed;
-        std::string parse_err;
-        if (!ParseTranslationJson(resp.body, parsed, parse_err)) {
-            IGT_LOG_ERROR("Failed to parse server JSON: %s (body: %.200s)",
-                          parse_err.c_str(), resp.body.c_str());
-            std::lock_guard<std::mutex> lock(mutex_);
-            in_flight_ = false;
-            if (!has_pending_request_) {
-                status_ = ClientStatus::Error;
-                last_error_ = parse_err;
-            }
-            continue;
-        }
-
-        if (req.coord_scale_x != 1.0f || req.coord_scale_y != 1.0f) {
-            for (auto& e : parsed) {
-                e.x = static_cast<int>(std::lround(static_cast<float>(e.x) * req.coord_scale_x));
-                e.y = static_cast<int>(std::lround(static_cast<float>(e.y) * req.coord_scale_y));
-                e.w *= req.coord_scale_x;
-                e.h *= req.coord_scale_y;
-            }
-        }
-
-        float ocr_ms = ParseHeaderFloat(resp.headers, "x-igt-ocr-ms");
-        float tr_ms = ParseHeaderFloat(resp.headers, "x-igt-translate-ms");
-        float tot_ms = ParseHeaderFloat(resp.headers, "x-igt-total-ms");
-        std::string eng;
-        auto eng_it = resp.headers.find("x-igt-engine");
-        if (eng_it != resp.headers.end()) eng = eng_it->second;
-
-        std::string ts = NowTimeString();
-        {
-            std::lock_guard<std::mutex> lock(mutex_);
-            in_flight_ = false;
-            last_ocr_ms_ = ocr_ms;
-            last_translate_ms_ = tr_ms;
-            last_total_ms_ = tot_ms;
-            if (!eng.empty()) engine_name_ = eng;
-
-            if (!has_pending_request_) {
-                entries_ = parsed;
-                last_error_.clear();
-
-                // Append genuinely new entries to the scrolling ImGui feed
-                bool appended_any = false;
-                for (const auto& e : parsed) {
-                    if (!e.is_new) continue;
-                    std::string norm = NormalizeForDedup(e.message.empty() ? e.translation : e.message);
-                    if (norm.empty()) continue;
-                    if (std::find(recent_norms_.begin(), recent_norms_.end(), norm) != recent_norms_.end()) {
-                        continue;
-                    }
-                    recent_norms_.push_back(norm);
-                    while (recent_norms_.size() > 64) recent_norms_.pop_front();
-
-                    FeedItem item;
-                    item.seq = next_seq_++;
-                    item.timestamp = ts;
-                    item.message = e.message;
-                    item.translation = e.translation.empty() ? e.message : e.translation;
-                    feed_.push_back(std::move(item));
-                    while (static_cast<int>(feed_.size()) > cfg_.feed_max_items) {
-                        feed_.pop_front();
-                    }
-                    appended_any = true;
-                }
-                if (appended_any) {
-                    ++feed_revision_;
-                }
-
-                status_ = (!entries_.empty() || !feed_.empty()) ? ClientStatus::Done : ClientStatus::Ready;
-            }
+            ++frames_skipped_;
+            return;
         }
     }
+    last_grid_ = grid;
+
+    if (!dumped_screenshot_ && !cfg_.dump_screenshot_path.empty()) {
+        dumped_screenshot_ = true;
+        WriteFile(cfg_.dump_screenshot_path,
+                  EncodeBMP24(frame.pixels.data(), frame.width, frame.height, frame.row_pitch, frame.format));
+        IGT_LOG_INFO("Dumped captured frame to %s", cfg_.dump_screenshot_path.c_str());
+    }
+
+    RawBgrFrame bgr = EncodeRawBGR24(frame.pixels.data(), frame.width, frame.height, frame.row_pitch,
+                                     frame.format, cfg_.max_capture_width);
+    frame.pixels = {}; // release the full-size copy before the (slow) request
+    if (bgr.bgr24.empty()) return;
+
+    {
+        std::lock_guard<std::mutex> lock(mutex_);
+        status_ = ClientStatus::Busy;
+    }
+
+    const HttpHeaderList headers = {
+        {"X-Image-Width", std::to_string(bgr.width)},
+        {"X-Image-Height", std::to_string(bgr.height)},
+        {"X-Image-Format", "bgr24"},
+    };
+    IGT_LOG_DEBUG("POST %zu bytes (%ux%u bgr24) -> %s:%u", bgr.bgr24.size(), bgr.width, bgr.height,
+                  cfg_.server_host.c_str(), cfg_.server_port);
+    const HttpResponse resp = HttpPost(cfg_.server_host, cfg_.server_port, "/", bgr.bgr24,
+                                       "application/octet-stream", cfg_.request_timeout_ms, headers);
+
+    std::vector<TranslationEntry> entries;
+    std::string error = resp.ok ? std::string() : resp.error;
+    if (resp.ok && !ParseTranslationJson(resp.body, entries, error)) {
+        IGT_LOG_ERROR("Bad server JSON: %s (body: %.200s)", error.c_str(), resp.body.c_str());
+    }
+    if (!error.empty()) {
+        IGT_LOG_ERROR("Translation request failed: %s", error.c_str());
+        std::lock_guard<std::mutex> lock(mutex_);
+        status_ = ClientStatus::Error;
+        last_error_ = error;
+        last_grid_.reset(); // retry the same frame once the server is back
+        return;
+    }
+
+    // Map OCR boxes from the downscaled upload back to swapchain pixels.
+    const float sx = static_cast<float>(frame.width) / static_cast<float>(bgr.width);
+    const float sy = static_cast<float>(frame.height) / static_cast<float>(bgr.height);
+    for (TranslationEntry& e : entries) {
+        e.x = static_cast<int>(std::lround(static_cast<float>(e.x) * sx));
+        e.y = static_cast<int>(std::lround(static_cast<float>(e.y) * sy));
+        e.w *= sx;
+        e.h *= sy;
+    }
+
+    auto header_float = [&](const char* key) {
+        const auto it = resp.headers.find(key);
+        return it == resp.headers.end() ? 0.0f : static_cast<float>(std::atof(it->second.c_str()));
+    };
+    std::lock_guard<std::mutex> lock(mutex_);
+    last_ocr_ms_ = header_float("x-igt-ocr-ms");
+    last_translate_ms_ = header_float("x-igt-translate-ms");
+    last_total_ms_ = header_float("x-igt-total-ms");
+    if (const auto it = resp.headers.find("x-igt-engine"); it != resp.headers.end()) engine_name_ = it->second;
+    ApplyResponse(std::move(entries));
+}
+
+// Called with mutex_ held.
+void TranslateClient::ApplyResponse(std::vector<TranslationEntry> entries) {
+    const std::string timestamp = NowTimeString();
+    bool appended = false;
+    for (const TranslationEntry& e : entries) {
+        if (!e.is_new) continue;
+        std::string norm = NormalizeForDedup(e.message.empty() ? e.translation : e.message);
+        if (norm.empty() || std::find(recent_norms_.begin(), recent_norms_.end(), norm) != recent_norms_.end()) {
+            continue;
+        }
+        recent_norms_.push_back(std::move(norm));
+        if (recent_norms_.size() > 64) recent_norms_.pop_front();
+
+        feed_.push_back({next_seq_++, timestamp, e.message, e.translation.empty() ? e.message : e.translation});
+        while (static_cast<int>(feed_.size()) > cfg_.feed_max_items) feed_.pop_front();
+        appended = true;
+    }
+    if (appended) ++feed_revision_;
+
+    entries_ = std::move(entries);
+    last_error_.clear();
+    status_ = (entries_.empty() && feed_.empty()) ? ClientStatus::Ready : ClientStatus::Done;
 }
 
 } // namespace igt

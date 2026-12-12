@@ -1,0 +1,20 @@
+# <ordinal> <name>, as exported by the system d3d12.dll (NONAME = ordinal only).
+99 NONAME
+100 GetBehaviorValue
+101 D3D12CreateDevice
+102 D3D12GetDebugInterface
+103 SetAppCompatStringPointer
+104 D3D12CoreCreateLayeredDevice
+105 D3D12CoreGetLayeredDeviceSize
+106 D3D12CoreRegisterLayers
+107 D3D12CreateRootSignatureDeserializer
+108 D3D12CreateVersionedRootSignatureDeserializer
+109 D3D12DeviceRemovedExtendedData
+110 D3D12EnableExperimentalFeatures
+111 D3D12GetInterface
+112 D3D12PIXEventsReplaceBlock
+113 D3D12PIXGetThreadInfo
+114 D3D12PIXNotifyWakeFromFenceSignal
+115 D3D12PIXReportCounter
+116 D3D12SerializeRootSignature
+117 D3D12SerializeVersionedRootSignature

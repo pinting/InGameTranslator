@@ -1,35 +1,27 @@
-cmake_minimum_required(VERSION 3.16)
-project(InGameTranslatorCore VERSION 2.0.0 LANGUAGES CXX)
+# Platform-agnostic client core: config, input, HTTP client, frame encoding and the ImGui overlay UI.
 
-set(CMAKE_CXX_STANDARD 17)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
-set(CMAKE_CXX_EXTENSIONS OFF)
+add_library(igt_core STATIC
+    src/config.cpp
+    src/http_client.cpp
+    src/image_encoder.cpp
+    src/input.cpp
+    src/logger.cpp
+    src/overlay.cpp
+    src/translate_client.cpp
+)
+target_include_directories(igt_core PUBLIC include)
+target_link_libraries(igt_core PUBLIC igt_imgui)
+igt_warnings(igt_core)
 
-if(NOT TARGET igt_core)
-    add_library(igt_core STATIC
-        src/config.cpp
-        src/logger.cpp
-        src/image_encoder.cpp
-        src/font_atlas.cpp
-        src/http_client.cpp
-        src/translate_client.cpp
-        src/input.cpp
-    )
+find_package(Threads REQUIRED)
+if(WIN32)
+    target_link_libraries(igt_core PUBLIC winhttp Threads::Threads)
+else()
+    target_link_libraries(igt_core PUBLIC Threads::Threads ${CMAKE_DL_LIBS})
+endif()
 
-    set_target_properties(igt_core PROPERTIES
-        POSITION_INDEPENDENT_CODE ON
-        CXX_VISIBILITY_PRESET hidden
-        VISIBILITY_INLINES_HIDDEN ON
-    )
-
-    target_include_directories(igt_core PUBLIC
-        "${CMAKE_CURRENT_SOURCE_DIR}/include"
-        "${CMAKE_CURRENT_SOURCE_DIR}/third_party"
-    )
-
-    if(WIN32)
-        target_link_libraries(igt_core PUBLIC winhttp)
-    else()
-        target_link_libraries(igt_core PUBLIC pthread dl)
-    endif()
+if(IGT_BUILD_TESTS AND NOT WIN32)
+    add_executable(test_core tests/test_core.cpp)
+    target_link_libraries(test_core PRIVATE igt_core)
+    add_test(NAME core COMMAND test_core)
 endif()

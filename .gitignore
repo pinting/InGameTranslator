@@ -1,16 +1,13 @@
-.vscode
-.venv/
-.ruff_cache/
-.pytest_cache/
-models/
-dist/
-src/client/build/
-src/client/build-*/
-src/server/__pycache__/
-src/server/report.txt
-scripts/__pycache__/
+# Secrets (VM connection settings)
+.env
 
-# CMake build directories
-src/*/build/
-src/*/build-win/
-src/*/build-msvc/
+# Build outputs, downloads and releases
+build/
+dist/
+models/
+
+# Local tooling
+.venv/
+.vscode/
+__pycache__/
+report.txt
