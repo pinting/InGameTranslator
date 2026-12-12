@@ -65,6 +65,7 @@ private:
     void DrawFeedWindow();
     void DrawInPlaceOverlay();
     void DrawStatusBadge();
+    void Cycle();
     void ClearAll();
 
     const char* backend_name_;
@@ -77,9 +78,7 @@ private:
     // UI state
     GuiMode mode_;
     bool auto_scan_;
-    bool show_source_;
-    bool show_translations_ = true;
-    bool interactive_ = false;
+    int corner_ = 0; // 0 bottom-right, 1 bottom-left, 2 top-left, 3 top-right
     bool force_next_scan_ = false;
     uint64_t seen_feed_revision_ = 0;
 

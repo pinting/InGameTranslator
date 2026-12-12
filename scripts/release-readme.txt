@@ -28,9 +28,10 @@ Two parts: the server (OCR + translation, runs on the CPU) and a small client in
    To remove the client, delete the copied files (Linux: client/uninstall_layer.sh).
 
 3. Keys in game
-   G  pause / resume automatic scanning      H  show source text
-   M  switch display mode                     F8 move / resize the window with the mouse
-   F9 clear
+   M  move the window to the next screen corner; after the fourth, switch the display mode
+
+   Panel size and colour (also per game executable) are set in igt_overlay.ini, which sits
+   next to the client DLL / .so.
 
    The client connects to the server at 127.0.0.1:8888. To use another machine, set
    INGAME_TRANSLATOR_HOST (and INGAME_TRANSLATOR_PORT) in the game's environment.

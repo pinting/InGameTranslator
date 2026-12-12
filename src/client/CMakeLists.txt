@@ -8,6 +8,9 @@
 
 include_directories(${CMAKE_CURRENT_SOURCE_DIR})
 
+# Default overlay settings, next to the built client libraries.
+configure_file(igt_overlay.ini igt_overlay.ini COPYONLY)
+
 # ------------------------------------------------------------------------------- Vulkan layer
 add_library(igt_imgui_vulkan STATIC ../third_party/imgui/backends/imgui_impl_vulkan.cpp)
 target_link_libraries(igt_imgui_vulkan PUBLIC igt_imgui igt_vulkan_headers)

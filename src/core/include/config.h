@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <optional>
 #include <string>
 
 namespace igt {
@@ -20,12 +21,8 @@ struct Config {
     uint16_t server_port = 8888;
     int request_timeout_ms = 30000;
 
-    // Hotkeys
-    std::string translate_key = "G";
-    std::string toggle_key = "H";
+    // Hotkey
     std::string mode_key = "M";
-    std::string interact_key = "F8";
-    std::string clear_key = "F9";
 
     // Scanning
     GuiMode gui_mode = GuiMode::Feed;
@@ -37,11 +34,16 @@ struct Config {
     // Feed window
     int feed_max_items = 60;
     bool show_source_in_feed = true;
-    float window_x = -1.0f; // < 0 means bottom-right corner
-    float window_y = -1.0f;
     float window_w = 460.0f;
-    float window_h = 240.0f;
+    float window_h = 480.0f;
     float window_alpha = 0.90f;
+
+    // Panel colour (0xRRGGBB); every UI colour is derived from it. "Name.exe = #rrggbb" lines
+    // override it for the game running in that executable.
+    uint32_t color = 0x4775AD;
+    std::optional<uint32_t> exe_color;
+    std::string exe_name; // of the running game
+    uint32_t PanelColor() const { return exe_color.value_or(color); }
 
     // Appearance
     std::string font_path;            // empty: discover a system font
@@ -59,7 +61,8 @@ struct Config {
     bool allow_evdev = false;
 };
 
-// Defaults <- config.ini (INGAME_TRANSLATOR_CONFIG or the per-user path) <- INGAME_TRANSLATOR_* env.
+// Defaults <- igt_overlay.ini next to the client library <- config.ini (INGAME_TRANSLATOR_CONFIG
+// or the per-user path) <- INGAME_TRANSLATOR_* env.
 Config LoadConfig();
 
 // Applies "key = value" lines (INI sections and #/; comments are ignored).

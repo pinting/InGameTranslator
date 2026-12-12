@@ -80,9 +80,9 @@ dist: all models $(DEPS)/dxvk/.ok $(DEPS)/llama-windows/.ok
 	set -e; for arch in x64 x86; do \
 	  b=build/win-$$arch/src/client; d=dist/InGameTranslator-$(VERSION)-windows/client-$$arch; \
 	  mkdir -p $$d/directx $$d/vulkan $$d/dxvk; \
-	  cp $$b/d3d*.dll $$d/directx/; \
-	  cp $$b/{vulkan-1.dll,igt_layer.dll,igt_layer.json} src/client/scripts/install_layer_win.ps1 $$d/vulkan/; \
-	  cp $$b/{vulkan-1.dll,igt_layer.dll,igt_layer.json} $(DEPS)/dxvk/$${arch/x86/x32}/*.dll $$d/dxvk/; \
+	  cp $$b/d3d*.dll src/client/igt_overlay.ini $$d/directx/; \
+	  cp $$b/{vulkan-1.dll,igt_layer.dll,igt_layer.json} src/client/scripts/install_layer_win.ps1 src/client/igt_overlay.ini $$d/vulkan/; \
+	  cp $$b/{vulkan-1.dll,igt_layer.dll,igt_layer.json} $(DEPS)/dxvk/$${arch/x86/x32}/*.dll src/client/igt_overlay.ini $$d/dxvk/; \
 	  cp $(DEPS)/dxvk/LICENSE $$d/dxvk/LICENSE.dxvk; \
 	done
 	$(call package_server,windows,build/server-win-x64/release,igt-server.exe *.dll igt-server.ini)
@@ -90,7 +90,7 @@ dist: all models $(DEPS)/dxvk/.ok $(DEPS)/llama-windows/.ok
 	  (cd $(DEPS)/llama-windows && cp llama-server.exe llama-server-impl.dll llama.dll llama-common.dll \
 	    mtmd.dll ggml*.dll libomp.dll LICENSE* $(CURDIR)/$$d/llama/) && cp -r models/gguf $$d/models/
 	d=dist/InGameTranslator-$(VERSION)-linux/client; mkdir -p $$d && \
-	  cp build/linux/src/client/libigt_layer.so src/client/scripts/*.sh $$d/ && \
+	  cp build/linux/src/client/libigt_layer.so src/client/scripts/*.sh src/client/igt_overlay.ini $$d/ && \
 	  sed 's|"library_path": "[^"]*"|"library_path": "./libigt_layer.so"|' \
 	    build/linux/src/client/igt_layer.json > $$d/igt_layer.json
 	$(call package_server,linux,build/server-linux/release,igt-server *.so igt-server.ini)

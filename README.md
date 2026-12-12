@@ -87,14 +87,22 @@ The log goes to `ingame_translator.log` next to the DLL on Windows.
 
 By default, new on-screen text is automatically detected and shown with its translation in a compact feed window (skipping static frames).
 
-- `G` — pause / resume auto-scan (or scan / clear in classic overlay mode)
-- `H` — toggle showing source text alongside translations
-- `M` — cycle UI mode (`Feed` → `Feed+Overlay` → `Overlay`)
-- `F8` — toggle mouse interaction with the feed window (move, resize, click buttons)
+- `M` — move the window to the next screen corner; after the fourth corner, switch the UI mode
+  (`Feed` → `Feed+Overlay` → `Overlay`)
 
-On Wayland, where global hotkeys don't reach games, bind `client/igt-ctl.sh <command>` to
-compositor shortcuts instead.
-- `F9` — clear feed history and reset deduplication
+On Wayland, where global hotkeys don't reach games, bind `client/igt-ctl.sh <command>`
+(`mode`, `pause`, `auto`, `force_scan`, `clear`) to compositor shortcuts instead.
+
+### Appearance
+
+`igt_overlay.ini`, next to the client library, sets the panel size (`window_w`, `window_h`) and
+its colour, from which all other colours are derived:
+
+```ini
+color = #4775AD
+[colors]
+FalloutNV.exe = #B8792E
+```
 
 ## Contribution
 

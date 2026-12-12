@@ -91,8 +91,7 @@ void TestConfigParser() {
         # comment line
         host = 192.168.1.10
         port = 9999
-        translate_key = F9
-        toggle_key = F10
+        mode_key = F9
         backdrop = false
         gui_mode = overlay
         scan_interval_ms = 5
@@ -101,12 +100,17 @@ void TestConfigParser() {
 
     assert(cfg.server_host == "192.168.1.10");
     assert(cfg.server_port == 9999);
-    assert(cfg.translate_key == "F9");
-    assert(cfg.toggle_key == "F10");
+    assert(cfg.mode_key == "F9");
     assert(cfg.draw_backdrop == false);
     assert(cfg.gui_mode == GuiMode::Overlay);
     assert(cfg.scan_interval_ms == Config{}.scan_interval_ms); // out-of-range values are ignored
     assert(cfg.debug_log == true);
+
+    Config colors;
+    colors.exe_name = "falloutnv.EXE";
+    ParseConfigText("color = #102030 ; comment\n[colors]\nFalloutNV.exe=#B8792E\nOther.exe=#ffffff\n", colors);
+    assert(colors.color == 0x102030);
+    assert(colors.PanelColor() == 0xB8792E);
 
     std::printf("[PASS] TestConfigParser\n");
 }
@@ -264,8 +268,6 @@ void TestControlSocketInput() {
     cfg.control_socket = sock_path;
 
     InputController input(cfg);
-    const PollRequest req{};
-
     auto send_cmd = [&](const char* cmd) {
         int fd = ::socket(AF_UNIX, SOCK_DGRAM, 0);
         assert(fd >= 0);
@@ -278,20 +280,20 @@ void TestControlSocketInput() {
         ::close(fd);
     };
 
-    send_cmd("scan");
-    auto a1 = input.Poll(req);
-    assert(a1[Hotkey::Translate] && !a1[Hotkey::Toggle] && !a1[Hotkey::Clear]);
+    send_cmd("mode");
+    auto a1 = input.Poll();
+    assert(a1.cycle && !a1.clear);
 
-    send_cmd("toggle");
-    auto a2 = input.Poll(req);
-    assert(!a2[Hotkey::Translate] && a2[Hotkey::Toggle] && !a2[Hotkey::Clear]);
+    send_cmd("force_scan");
+    auto a2 = input.Poll();
+    assert(!a2.cycle && a2.force_scan);
 
     send_cmd("clear\npause");
-    auto a3 = input.Poll(req);
-    assert(!a3[Hotkey::Translate] && a3[Hotkey::Clear] && a3.auto_off);
+    auto a3 = input.Poll();
+    assert(!a3.cycle && a3.clear && a3.auto_off);
 
-    auto a4 = input.Poll(req);
-    assert(!a4[Hotkey::Clear] && !a4.auto_off);
+    auto a4 = input.Poll();
+    assert(!a4.clear && !a4.auto_off);
     std::printf("[PASS] TestControlSocketInput\n");
 }
 

@@ -9,6 +9,7 @@
 #include <cfloat>
 #include <cmath>
 #include <cstdio>
+#include <cstring>
 #include <fstream>
 #include <vector>
 
@@ -16,13 +17,20 @@ namespace igt {
 
 namespace {
 
-constexpr ImU32 kTextColor = IM_COL32(236, 244, 255, 255);
 constexpr ImU32 kShadowColor = IM_COL32(0, 0, 0, 220);
-constexpr ImU32 kBackdropColor = IM_COL32(8, 12, 20, 205);
-const ImVec4 kSourceColor(0.62f, 0.88f, 0.66f, 0.92f);
-const ImVec4 kTranslationColor(0.55f, 0.85f, 1.00f, 1.00f);
-const ImVec4 kTimestampColor(0.50f, 0.58f, 0.68f, 0.85f);
 const ImVec4 kErrorColor(1.00f, 0.42f, 0.35f, 1.00f);
+
+// A variation of the panel colour: same hue, with saturation scaled and brightness replaced.
+ImVec4 Shade(uint32_t rgb, float saturation, float value, float alpha = 1.0f) {
+    float h = 0.0f, s = 0.0f, v = 0.0f;
+    ImGui::ColorConvertRGBtoHSV(((rgb >> 16) & 0xFF) / 255.0f, ((rgb >> 8) & 0xFF) / 255.0f, (rgb & 0xFF) / 255.0f,
+                                h, s, v);
+    ImVec4 out(0.0f, 0.0f, 0.0f, alpha);
+    ImGui::ColorConvertHSVtoRGB(h, std::min(1.0f, s * saturation), value, out.x, out.y, out.z);
+    return out;
+}
+
+ImU32 Backdrop(uint32_t rgb) { return ImGui::ColorConvertFloat4ToU32(Shade(rgb, 0.9f, 0.09f, 0.80f)); }
 
 bool FileExists(const std::string& path) {
     return !path.empty() && std::ifstream(path).good();
@@ -68,9 +76,10 @@ const ImWchar* GlyphRanges(ImFontAtlas* atlas, const std::string& set) {
     return kLatin;
 }
 
-void ApplyTheme(float window_alpha) {
+void ApplyTheme(uint32_t rgb, float window_alpha) {
     ImGuiStyle& st = ImGui::GetStyle();
-    st.WindowRounding = 8.0f;
+    st.WindowRounding = 0.0f;
+    st.WindowBorderSize = 1.0f;
     st.ChildRounding = 5.0f;
     st.FrameRounding = 4.0f;
     st.ScrollbarRounding = 6.0f;
@@ -79,19 +88,14 @@ void ApplyTheme(float window_alpha) {
     st.ScrollbarSize = 10.0f;
 
     ImVec4* c = st.Colors;
-    c[ImGuiCol_WindowBg] = ImVec4(0.05f, 0.07f, 0.11f, window_alpha);
-    c[ImGuiCol_ChildBg] = ImVec4(0.03f, 0.05f, 0.08f, 0.65f);
-    c[ImGuiCol_Border] = ImVec4(0.28f, 0.46f, 0.68f, 0.65f);
-    c[ImGuiCol_TitleBg] = ImVec4(0.07f, 0.11f, 0.18f, 0.97f);
-    c[ImGuiCol_TitleBgActive] = ImVec4(0.09f, 0.15f, 0.25f, 0.98f);
-    c[ImGuiCol_Text] = ImVec4(0.92f, 0.96f, 1.00f, 1.00f);
-    c[ImGuiCol_TextDisabled] = ImVec4(0.55f, 0.63f, 0.72f, 1.00f);
-    c[ImGuiCol_Button] = ImVec4(0.15f, 0.25f, 0.38f, 0.85f);
-    c[ImGuiCol_ButtonHovered] = ImVec4(0.22f, 0.38f, 0.58f, 0.95f);
-    c[ImGuiCol_ButtonActive] = ImVec4(0.18f, 0.48f, 0.72f, 1.00f);
-    c[ImGuiCol_Separator] = ImVec4(0.25f, 0.36f, 0.50f, 0.45f);
-    c[ImGuiCol_ScrollbarBg] = ImVec4(0.04f, 0.05f, 0.08f, 0.40f);
-    c[ImGuiCol_ScrollbarGrab] = ImVec4(0.25f, 0.42f, 0.62f, 0.75f);
+    c[ImGuiCol_WindowBg] = Shade(rgb, 0.8f, 0.12f, window_alpha);
+    c[ImGuiCol_ChildBg] = Shade(rgb, 0.8f, 0.08f, 0.65f);
+    c[ImGuiCol_Border] = Shade(rgb, 1.0f, 0.68f, 0.85f);
+    c[ImGuiCol_Text] = Shade(rgb, 0.12f, 0.97f);
+    c[ImGuiCol_TextDisabled] = Shade(rgb, 0.35f, 0.66f);
+    c[ImGuiCol_Separator] = Shade(rgb, 1.0f, 0.50f, 0.55f);
+    c[ImGuiCol_ScrollbarBg] = Shade(rgb, 0.8f, 0.07f, 0.40f);
+    c[ImGuiCol_ScrollbarGrab] = Shade(rgb, 1.0f, 0.55f, 0.75f);
 }
 
 // ImGui colors are authored in sRGB. On sRGB render targets the GPU encodes again on write,
@@ -116,14 +120,14 @@ void LinearizeVertexColors(ImDrawData* dd) {
     }
 }
 
-const char* StatusLabel(const ClientSnapshot& snap, bool auto_scan, ImVec4& color) {
+const char* StatusLabel(const ClientSnapshot& snap, bool auto_scan, uint32_t rgb, ImVec4& color) {
     switch (snap.status) {
         case ClientStatus::Error: color = kErrorColor; return "ERROR";
-        case ClientStatus::Busy: color = ImVec4(1.00f, 0.90f, 0.42f, 1.0f); return "SCAN";
+        case ClientStatus::Busy: color = Shade(rgb, 0.45f, 1.00f); return "SCAN";
         default: break;
     }
-    if (auto_scan) return color = ImVec4(0.40f, 0.94f, 0.58f, 1.0f), "AUTO";
-    return color = ImVec4(0.95f, 0.72f, 0.35f, 1.0f), "PAUSED";
+    if (auto_scan) return color = Shade(rgb, 0.80f, 0.95f), "AUTO";
+    return color = Shade(rgb, 0.30f, 0.70f), "PAUSED";
 }
 
 } // namespace
@@ -132,8 +136,7 @@ Overlay::Overlay(const char* backend_name)
     : backend_name_(backend_name),
       cfg_(LoadConfig()),
       mode_(cfg_.gui_mode),
-      auto_scan_(cfg_.auto_scan),
-      show_source_(cfg_.show_source_in_feed) {
+      auto_scan_(cfg_.auto_scan) {
     IMGUI_CHECKVERSION();
     ImGuiContext* previous = ImGui::GetCurrentContext();
     ctx_ = ImGui::CreateContext();
@@ -154,7 +157,7 @@ Overlay::Overlay(const char* backend_name)
         io.Fonts->AddFontDefault(&font_cfg);
         IGT_LOG_WARN("No TrueType font found; using the built-in ImGui font");
     }
-    ApplyTheme(cfg_.window_alpha);
+    ApplyTheme(cfg_.PanelColor(), cfg_.window_alpha);
     ImGui::SetCurrentContext(previous);
 
     input_ = std::make_unique<InputController>(cfg_);
@@ -183,40 +186,26 @@ void Overlay::ClearAll() {
     IGT_LOG_INFO("Cleared translation feed and overlay");
 }
 
+// Walks the window through the four screen corners, then moves on to the next GUI mode.
+void Overlay::Cycle() {
+    if (mode_ != GuiMode::Overlay && corner_ < 3) {
+        ++corner_;
+    } else {
+        corner_ = 0;
+        mode_ = NextGuiMode(mode_);
+    }
+    IGT_LOG_INFO("GUI mode: %s, corner %d", GuiModeName(mode_), corner_);
+}
+
 void Overlay::HandleInput() {
     const InputActions& a = actions_;
-    if (a[Hotkey::Interact]) {
-        interactive_ = !interactive_;
-        IGT_LOG_INFO("ImGui mouse interaction: %s", interactive_ ? "ON" : "OFF");
-    }
-    if (a[Hotkey::Mode]) {
-        mode_ = NextGuiMode(mode_);
-        IGT_LOG_INFO("GUI mode: %s", GuiModeName(mode_));
-    }
-    if (a[Hotkey::Toggle]) {
-        bool& flag = (mode_ == GuiMode::Overlay) ? show_translations_ : show_source_;
-        flag = !flag;
-        IGT_LOG_INFO("Toggled %s: %s", mode_ == GuiMode::Overlay ? "overlay translations" : "feed source text",
-                     flag ? "ON" : "OFF");
-    }
+    if (a.cycle) Cycle();
     if (a.auto_on || a.auto_off) {
         auto_scan_ = a.auto_on;
         IGT_LOG_INFO("Auto-scan: %s", auto_scan_ ? "ON" : "PAUSED");
     }
-    if (a[Hotkey::Clear]) ClearAll();
+    if (a.clear) ClearAll();
     if (a.force_scan) force_next_scan_ = true;
-
-    if (a[Hotkey::Translate]) {
-        if (mode_ == GuiMode::Overlay && !auto_scan_) {
-            // Classic overlay: first press scans, second press clears.
-            if (snap_.entries.empty()) force_next_scan_ = true;
-            else ClearAll();
-        } else {
-            auto_scan_ = !auto_scan_;
-            force_next_scan_ |= auto_scan_;
-            IGT_LOG_INFO("Auto-scan: %s", auto_scan_ ? "ON" : "PAUSED");
-        }
-    }
 }
 
 FrameDecision Overlay::BeginFrame(const Surface& surface) {
@@ -225,7 +214,7 @@ FrameDecision Overlay::BeginFrame(const Surface& surface) {
     last_frame_ = now;
     surface_ = surface;
 
-    actions_ = input_->Poll({interactive_, surface.window, surface.width, surface.height});
+    actions_ = input_->Poll();
     snap_ = client_->GetSnapshot();
     HandleInput();
 
@@ -252,14 +241,6 @@ ImDrawData* Overlay::Render() {
     ImGuiIO& io = ImGui::GetIO();
     io.DisplaySize = ImVec2(static_cast<float>(surface_.width), static_cast<float>(surface_.height));
     io.DeltaTime = delta_time_;
-    io.MouseDrawCursor = interactive_;
-    if (interactive_ && actions_.mouse_valid) {
-        io.AddMousePosEvent(actions_.mouse_x, actions_.mouse_y);
-        io.AddMouseButtonEvent(ImGuiMouseButton_Left, actions_.mouse_left);
-    } else {
-        io.AddMousePosEvent(-FLT_MAX, -FLT_MAX);
-        io.AddMouseButtonEvent(ImGuiMouseButton_Left, false);
-    }
 
     ImGui::NewFrame();
     if (mode_ != GuiMode::Feed) DrawInPlaceOverlay();
@@ -276,16 +257,15 @@ ImDrawData* Overlay::Render() {
 void Overlay::DrawFeedWindow() {
     const float sw = static_cast<float>(surface_.width);
     const float sh = static_cast<float>(surface_.height);
-    const float win_w = std::min(cfg_.window_w, std::max(200.0f, sw - 24.0f));
-    const float win_h = std::min(cfg_.window_h, std::max(120.0f, sh - 24.0f));
-    const float x = cfg_.window_x >= 0.0f ? cfg_.window_x : std::max(12.0f, sw - win_w - 16.0f);
-    const float y = cfg_.window_y >= 0.0f ? cfg_.window_y : std::max(12.0f, sh - win_h - 16.0f);
-    ImGui::SetNextWindowPos(ImVec2(x, y), ImGuiCond_FirstUseEver);
-    ImGui::SetNextWindowSize(ImVec2(win_w, win_h), ImGuiCond_FirstUseEver);
+    const float win_w = std::min(cfg_.window_w, sw);
+    const float win_h = std::min(cfg_.window_h, sh);
+    // Docked flush against the screen edges.
+    const ImVec2 pivot(corner_ == 0 || corner_ == 3 ? 1.0f : 0.0f, corner_ <= 1 ? 1.0f : 0.0f);
+    ImGui::SetNextWindowPos(ImVec2(sw * pivot.x, sh * pivot.y), ImGuiCond_Always, pivot);
+    ImGui::SetNextWindowSize(ImVec2(win_w, win_h), ImGuiCond_Always);
 
-    ImGuiWindowFlags flags = ImGuiWindowFlags_NoFocusOnAppearing | ImGuiWindowFlags_NoNav |
-                             ImGuiWindowFlags_NoCollapse;
-    if (!interactive_) flags |= ImGuiWindowFlags_NoInputs;
+    const ImGuiWindowFlags flags = ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove |
+                                   ImGuiWindowFlags_NoInputs | ImGuiWindowFlags_NoFocusOnAppearing;
 
     char title[160];
     if (snap_.last_total_ms > 0.0f) {
@@ -296,24 +276,16 @@ void Overlay::DrawFeedWindow() {
     }
 
     if (ImGui::Begin(title, nullptr, flags)) {
+        ImGui::PushStyleColor(ImGuiCol_Text, Shade(cfg_.PanelColor(), 0.7f, 1.0f));
+        ImGui::TextUnformatted(title, std::strstr(title, "###"));
+        ImGui::PopStyleColor();
+        ImGui::Separator();
         ImVec4 status_color;
-        const char* status = StatusLabel(snap_, auto_scan_, status_color);
+        const char* status = StatusLabel(snap_, auto_scan_, cfg_.PanelColor(), status_color);
         ImGui::TextColored(status_color, "[%s]", status);
         if (snap_.last_ocr_ms > 0.0f) {
             ImGui::SameLine();
             ImGui::TextDisabled("OCR %.0f ms  TR %.0f ms", snap_.last_ocr_ms, snap_.last_translate_ms);
-        }
-        if (interactive_) {
-            ImGui::SameLine();
-            if (ImGui::SmallButton(auto_scan_ ? "Pause" : "Auto")) auto_scan_ = !auto_scan_;
-            ImGui::SameLine();
-            if (ImGui::SmallButton("Scan")) force_next_scan_ = true;
-            ImGui::SameLine();
-            if (ImGui::SmallButton(show_source_ ? "Src:On" : "Src:Off")) show_source_ = !show_source_;
-            ImGui::SameLine();
-            if (ImGui::SmallButton("Mode")) mode_ = NextGuiMode(mode_);
-            ImGui::SameLine();
-            if (ImGui::SmallButton("Clear")) ClearAll();
         }
         ImGui::Separator();
 
@@ -326,23 +298,18 @@ void Overlay::DrawFeedWindow() {
                 ImGui::Separator();
             }
             if (snap_.feed.empty()) {
-                if (auto_scan_) {
-                    ImGui::TextDisabled("Watching the screen for new text... (%s: pause, %s: clear)",
-                                        cfg_.translate_key.c_str(), cfg_.clear_key.c_str());
-                } else {
-                    ImGui::TextDisabled("Paused. Press %s to resume auto-scan.", cfg_.translate_key.c_str());
-                }
+                ImGui::TextDisabled(auto_scan_ ? "Watching the screen for new text..." : "Auto-scan paused.");
             }
             for (size_t i = 0; i < snap_.feed.size(); ++i) {
                 const FeedItem& item = snap_.feed[i];
-                if (show_source_ && !item.message.empty()) {
-                    ImGui::TextColored(kTimestampColor, "%s", item.timestamp.c_str());
+                if (cfg_.show_source_in_feed && !item.message.empty()) {
+                    ImGui::TextColored(Shade(cfg_.PanelColor(), 0.5f, 0.60f), "%s", item.timestamp.c_str());
                     ImGui::SameLine();
-                    ImGui::PushStyleColor(ImGuiCol_Text, kSourceColor);
+                    ImGui::PushStyleColor(ImGuiCol_Text, Shade(cfg_.PanelColor(), 0.30f, 0.80f));
                     ImGui::TextWrapped("%s", item.message.c_str());
                     ImGui::PopStyleColor();
                 }
-                ImGui::PushStyleColor(ImGuiCol_Text, kTranslationColor);
+                ImGui::PushStyleColor(ImGuiCol_Text, Shade(cfg_.PanelColor(), 0.60f, 1.00f));
                 ImGui::TextWrapped("%s", item.translation.c_str());
                 ImGui::PopStyleColor();
                 if (i + 1 < snap_.feed.size()) ImGui::Separator();
@@ -354,10 +321,7 @@ void Overlay::DrawFeedWindow() {
         }
         ImGui::EndChild();
 
-        ImGui::TextDisabled("%s:%s  %s:Src  %s:%s  %s:Mouse%s  %s:Clear", cfg_.translate_key.c_str(),
-                            auto_scan_ ? "Pause" : "Auto", cfg_.toggle_key.c_str(), cfg_.mode_key.c_str(),
-                            GuiModeName(mode_), cfg_.interact_key.c_str(), interactive_ ? "*" : "",
-                            cfg_.clear_key.c_str());
+        ImGui::TextDisabled("%s: move / mode (%s)", cfg_.mode_key.c_str(), GuiModeName(mode_));
     }
     ImGui::End();
 }
@@ -368,7 +332,7 @@ void Overlay::DrawInPlaceOverlay() {
     const float max_w = std::max(64.0f, static_cast<float>(surface_.width) - 16.0f);
 
     for (const TranslationEntry& e : snap_.entries) {
-        const std::string& text = (show_translations_ && !e.translation.empty()) ? e.translation : e.message;
+        const std::string& text = !e.translation.empty() ? e.translation : e.message;
         if (text.empty()) continue;
 
         // Start near the OCR box height and shrink until the wrapped text roughly fits the box.
@@ -383,23 +347,23 @@ void Overlay::DrawInPlaceOverlay() {
         const ImVec2 pos(static_cast<float>(e.x), static_cast<float>(e.y));
         if (cfg_.draw_backdrop) {
             dl->AddRectFilled(ImVec2(pos.x - 4.0f, pos.y - 2.0f), ImVec2(pos.x + extent.x + 4.0f, pos.y + extent.y + 2.0f),
-                              kBackdropColor, 4.0f);
+                              Backdrop(cfg_.PanelColor()), 4.0f);
         }
         dl->AddText(font, size, ImVec2(pos.x + 1.0f, pos.y + 1.0f), kShadowColor, text.c_str(), nullptr, wrap);
-        dl->AddText(font, size, pos, kTextColor, text.c_str(), nullptr, wrap);
+        dl->AddText(font, size, pos, ImGui::ColorConvertFloat4ToU32(Shade(cfg_.PanelColor(), 0.12f, 0.97f)), text.c_str(), nullptr, wrap);
     }
 }
 
 void Overlay::DrawStatusBadge() {
     if (!cfg_.show_status_badge) return;
     ImVec4 color;
-    const char* status = StatusLabel(snap_, auto_scan_, color);
+    const char* status = StatusLabel(snap_, auto_scan_, cfg_.PanelColor(), color);
     char label[48];
     std::snprintf(label, sizeof(label), "IGT %s", status);
 
     ImDrawList* dl = ImGui::GetForegroundDrawList();
     const ImVec2 size = ImGui::CalcTextSize(label);
-    dl->AddRectFilled(ImVec2(6.0f, 6.0f), ImVec2(18.0f + size.x, 12.0f + size.y), kBackdropColor, 6.0f);
+    dl->AddRectFilled(ImVec2(6.0f, 6.0f), ImVec2(18.0f + size.x, 12.0f + size.y), Backdrop(cfg_.PanelColor()), 6.0f);
     dl->AddText(ImVec2(12.0f, 9.0f), ImGui::ColorConvertFloat4ToU32(color), label);
 }
 

@@ -92,9 +92,9 @@ def main() -> int:
             print("[e2e] frame diff skipped static frames")
 
             # Keys are polled once per frame: hold the key like a human would.
-            subprocess.run(["xdotool", "keydown", "h", "sleep", "0.15", "keyup", "h"], env=env, check=True)
+            subprocess.run(["xdotool", "keydown", "m", "sleep", "0.15", "keyup", "m"], env=env, check=True)
             time.sleep(0.15)
-            for cmd in ("mode", "mode", "mode", "interact", "clear"):
+            for cmd in ("mode",) * 7 + ("clear",):
                 send_ctl(sock, cmd)
                 time.sleep(0.12)
             time.sleep(1.8)  # past the swapchain recreation (~frame 80)
@@ -122,8 +122,8 @@ def main() -> int:
         assert first["white"] > 500, f"captured frame lacks the white text: {first}"
         assert len(MockServer.frames) >= 2, "force_scan after resize never reached the server"
         assert MockServer.resets >= 1, "clear did not reset the server"
-        for needle in ("Dear ImGui Vulkan overlay initialized", "Toggled feed source text",
-                       "ImGui mouse interaction: ON", "GUI mode: Overlay"):
+        for needle in ("Dear ImGui Vulkan overlay initialized", "GUI mode: Feed, corner 1",
+                       "GUI mode: Overlay"):
             assert needle in err, f"missing log line: {needle}\n" + "\n".join(l for l in err.splitlines() if "InGameTranslator" in l)
         assert "Recreated swapchain" in out
 
